@@ -45,7 +45,7 @@ on:
 env:
   # ⛔ بصمة المرشح (الجولة ٢٦) — المصدر الواحد لكل النتائج ⭐
   #    (لازم يتحدّث لما المرشح يتغيّر ⭐)
-  OCTA_CANDIDATE_SHA: '70ba5202ef3b1b7436fbdaad44b628ac36cee9cc'
+  OCTA_CANDIDATE_SHA: '106566b24d162d635d82d193415037a21be905a0'
   # ⭐⭐⭐ (R32) ⭐⭐⭐ بصمة **أدوات القياس** ⭐ ⭐⭐ (مثبّتة ⭐) ⭐
   OCTA_CI_TOOLS_SHA256: 'cc407ba0a5b84055afdfe9389498ab2518c9e7c6c82ead8f5baea5dd80621d67'
 
