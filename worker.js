@@ -943,6 +943,13 @@ function sessionHash(tok) {
 /* ⏱ مدد الأحكام المخزّنة داخل الـisolate (بالمللي) */
 const SESSION_OK_TTL_MS = 300000;   /* ٥ دقايق — جلسة متأكَّد منها */
 const SESSION_NO_TTL_MS = 30000;    /* ٣٠ ثانية — جلسة مرفوضة */
+/* ⭐⭐⭐ R32-e4 (٢٩ نوفمبر ٢٠٢٦) ⭐⭐⭐ — مدد الحكم السالب ⭐
+   📌 المشكلة ⭐: الحكم السالب (جلسة مرفوضة ⭐) كان بيتخزَّن **٣٠ ثانية** ⭐
+      ⇒ لو الجلسة اتقفلت بعد ثانية ⭐ ⇒ العامل بيرفض تاني ⭐ ٣٠ ثانية ⭐
+      ⇒ ⇒ رحلة المعاينة بتتعطّل ⭐ ⇒ ⇒ ⇒ عرض «3/32» ⭐.
+   ✅ الحل ⭐: في **المعاينة بس** ⭐ ⇒ مدد الحكم السالب **٣ ثوانٍ** ⭐
+      ⇒ ⇒ ⇒ الإنتاج **زي ما هو** ⭐ (٣٠ ثانية ⭐ ما اتغيّرش ⭐). */
+const SESSION_NO_TTL_MS_PREVIEW = 3000;  /* ٣ ثوانٍ — المعاينة بس ⭐ */
 /* ⛔ الأحكام تُخزَّن بالهاش (مش بالتوكن) · والحد الأقصى ٥٠٠ مفتاح */
 const SESSION_VERDICTS = {};
 let SESSION_VERDICT_KEYS = [];
@@ -1016,8 +1023,12 @@ async function verifySession(request, env, pathname, url) {
   const cached = SESSION_VERDICTS[key];
   if (cached && now < cached.until) return cached.verdict;
   const v = await askSessionAuthority(cred, env, url);
+  /* ⭐⭐⭐ R32-e4 ⭐⭐⭐ — مدد الحكم السالب ⭐ ٣ ثوانٍ في المعاينة ⭐ و٣٠ في الإنتاج ⭐ */
+  const isPreview = !!(env && env.OCTA_PREVIEW_SELF_API === 'on');
   const ttl = v.ok ? SESSION_OK_TTL_MS
-    : (v.state === 'invalid' ? SESSION_NO_TTL_MS : 0);
+    : (v.state === 'invalid'
+        ? (isPreview ? SESSION_NO_TTL_MS_PREVIEW : SESSION_NO_TTL_MS)
+        : 0);
   if (ttl > 0) {
     SESSION_VERDICTS[key] = { until: now + ttl, verdict: v };
     SESSION_VERDICT_KEYS.push(key);
