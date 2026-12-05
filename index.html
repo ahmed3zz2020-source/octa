@@ -102,116 +102,129 @@ window.__octaDiag = function () {
    واضحة: «السيرفر بينزل، جرب كمان شوية» — بدل الصمت.
 ══════════════════════════════════════════════════════════════ */
 window.octaGuardApi = function(){
+    /* ⭐⭐⭐ ٥ ديسمبر ٢٠٢٦ — الحارس بقى صبور وما بيعلنش «السيرفر بينزل» على أول تأخير
+       📌 السبب (مُقاس على الإنتاج): الفحص كان **نداء واحد** بمهلة **٦ ث** وبيعدّي من
+       📌   طابور الطلبات + السيرفر بيخدم طلب واحد في المرة (gunicorn --workers 1)
+       📌   ⇒ أي زحمة عند الفتح (~٣٧ طلب) = بانر أحمر كاذب والسيرفر شغّال.
+       📌 ✅ الحل: ① يخرج **برّه الطابور** (OCTA_RAW_FETCH — نفس حل /api/auth/me)
+       📌   ② مهلة ٢٠ ث بدل ٦ (تغطي cold start) ③ **٣ فشل متتاليين** قبل أي بانر
+       📌   ④ تمييز «الاتصال بطيء» (مهلة/شبكة) عن «السيرفر بينزل» (٥٠٢/٥٠٣). */
     var base = (typeof window !== 'undefined' && window.OCTA_API) || '';
-    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    var to = setTimeout(function(){ if (ctrl) try{ctrl.abort();}catch(e){} }, 6000);
-    fetch(base + '/api/health', { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
-    .then(function(r){
-    clearTimeout(to);
-    if (r && r.ok) {
-    /* ⛌⛌ ٢٤ أكتوبر ٢٠٢٦ — الباك رجع ⇒ نشيل العلامة.
-    📌 ⛌ العلامة كانت بتتخزّن وتفضل عالقة ⇒ الصيانة
-    📌 ⛌ ⛌ ما بتظهرش تاني حتى بعد ما الباك يرجع.
-    📌 ⛌ ⛌ ⛌ الحل: نشيلها + نعمل reload نضيف. */
-    try { sessionStorage.removeItem('octa_api_down'); } catch(e){}
-    return null;
-    }
-    throw 0;
-    })
-    .catch(function(){
-    /* ⛔⛔⛔ ٢٥ أكتوبر ٢٠٢٦ — ⭐⭐⭐ إصلاح «البانر المتفي»
-    📌 السبب: الشريط كان `position:fixed;bottom:0` ⇒ بيفوق آخر
-    📌   صف في كارت المؤشر والسوق، والمستخدم مبيعرفش ليه.
-    📌 ⛌⛌⛌ كمان كان فيه زرار «إخفاء» بيحفظ في sessionStorage
-    📌   بس **مافيش حاجة بتقرا** ⇒ بعد الـreload بيرجع تاني.
-    📌 ⛌⛌⛌ وكمان الـpoll كل ١٠ ثواني بيعمل location.replace
-    📌   ⇒ الصفحة بتتحدّد ⇒ البانر بيرجع ⇒ «بيظهر ويختفي».
-    ✅ الحل:
-    ① الشريط بقى **جوه الصفحة** (مش fixed) ⇒ ما بيغطّيش حاجة.
-    ② «إخفاء» بقى بيحفظ في sessionStorage **والفلاش بيقراه** ⇒
-       مش بيرجع تاني في نفس الجلسة.
-    ③ الـpoll بقى **بيحدّث الشريط في مكانه** من غير reload.
-    */
-    /* ⛌ المستخدم ضغط «إخفاء» قبل كده في نفس الجلسة ⇒ متظهرش تاني. */
-    try { if (sessionStorage.getItem('octa_api_down') === '1') return; } catch(e){}
-    try { sessionStorage.setItem('octa_api_down','1'); } catch(e){}
+    var raw = (typeof window !== 'undefined' && window.OCTA_RAW_FETCH) || window.fetch;
+    var TIMEOUT = 20000, GAP = 2000, NEED = 3;
+    var fails = 0, banner = null, poll = null;
 
-    var d = document.createElement('div');
-    d.id = 'octaApiDown';
-    /* ⛌ ⛌ ⛌ مش fixed! — جوّه تدفّق الصفحة العادي.
-    ⛌ بياخد عرض الصفحة كامل ويقف فوق المحتوى،
-    ⛌ فما بيغطّيش آخر صف في أي كارت. */
-    d.style.cssText = 'position:relative;z-index:60;'
-     + 'background:#7a2b16;color:#ffd9c9;padding:10px 12px;margin:0 0 10px;'
-     + 'display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;'
-     + 'font:600 13.5px/1.5 system-ui;text-align:center;border-radius:12px';
-    d.innerHTML = '<span>⚠️ السيرفر بينزل — الأدوات اللي محتاجته هتطلع فاضية. '
-     + 'الفلتر شغّال ببيانات مباشرة.</span>'
-     + '<button id="octaApiRetry" style="background:#2563eb;color:#fff;border:0;padding:8px 16px;'
-     + 'border-radius:8px;font:700 13px system-ui;cursor:pointer">\u062a\u062c\u062f\u064a\u062f</button>'
-     + '<button id="octaApiSkip" style="background:transparent;color:#ffd9c9;border:1px solid #a4543a;'
-     + 'padding:8px 14px;border-radius:8px;font:700 13px system-ui;cursor:pointer">إخفاء</button>';
+    function once(){
+      var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      var to = setTimeout(function(){ if (ctrl) try { ctrl.abort(); } catch(e){} }, TIMEOUT);
+      var p;
+      try {
+        p = raw.call(window, base + '/api/health', {
+          cache: 'no-store',
+          credentials: 'same-origin',
+          signal: ctrl ? ctrl.signal : undefined
+        });
+      } catch (e) {
+        clearTimeout(to);
+        return Promise.reject(e);
+      }
+      return Promise.resolve(p).then(function(r){
+        clearTimeout(to);
+        if (r && r.ok) return true;
+        var err = new Error('http ' + (r ? r.status : '?'));
+        err.httpStatus = r ? r.status : 0;
+        throw err;
+      }, function(err){
+        clearTimeout(to);
+        throw err || new Error('network');
+      });
+    }
 
-    /* ⛔⛔⛔ فين بالظبط؟ — **تحت الهيدر** و**فوق المحتوى**.
-    ⛌ جوّه تدفّق الصفحة ⇒ ما بيغطّيش أي كارت.
-    ⛌ ⛌⛌⛌ الأهم: مش قبل الـgate ولا جوه الـgate
-    ⛌ ⛌⛌⛌ (الـgate بيتشال بعد الدخول ⇒ الشريط هيتشال معاه).
-    ⛌ ⛌⛌⛌ فبنحطه **بعد شريط الأذرع** مباشرة. */
-    try {
-    var placed = false;
-    var anchors = ['armsBar', 'page-home', 'page-engine'];
-    for (var ai = 0; ai < anchors.length && !placed; ai++) {
-    var a = document.getElementById(anchors[ai]);
-    if (a && a.parentNode) { a.parentNode.insertBefore(d, a.nextSibling); placed = true; }
+    function hideBanner(){
+      if (poll) { try { clearInterval(poll); } catch(e){} poll = null; }
+      if (banner && banner.parentNode) { try { banner.parentNode.removeChild(banner); } catch(e){} }
+      banner = null;
+      try { sessionStorage.removeItem('octa_api_down'); } catch(e){}
     }
-    if (!placed) {
-    var body = document.body;
-    var first = body.firstElementChild;
-    if (first && first.parentNode === body) body.insertBefore(d, first);
-    else body.appendChild(d);
-    }
-    } catch (e) { try { document.body.appendChild(d); } catch (e2) { } }
 
-    /* ⛔⛔ ٢٥ أكتوبر ٢٠٢٦ — ⭐ الـpoll بقى **من غير reload**.
-    📌 قبل كده: كل ١٠ ثواني لو الباك رجع ⇒ location.replace()
-    📌 ⇒ الصفحة بتتحدّد ⇒ البانر بيرجع ⇒ «بيظهر ويختفي».
-    ✅ دلوقتي: بنغيّر نص الشريط بس، والصفحة ما بتتحدّدش. */
-    var tick = 0;
-    var span = d.querySelector('span');
-    var poll = setInterval(function(){
-    tick++;
-    fetch(base + '/api/health', { cache: 'no-store' })
-    .then(function(r){
-    if (r && r.ok) {
-    clearInterval(poll);
-    try { sessionStorage.removeItem('octa_api_down'); } catch(e){}
-    /* ⛌ ⛌ ⛌ ما بنعملش reload — بنشيل الشريط ونسيب الصفحة. */
-    if (d && d.parentNode) d.parentNode.removeChild(d);
-    }
-    })
-    .catch(function(){ });
-    if (span) {
-    if (tick === 3) span.textContent = 'لسه بنستنى السيرفر…';
-    if (tick === 6) span.textContent = 'الخدمة بترجع دلوقتي — استنى ثواني.';
-    }
-    }, 10000);
+    function showBanner(kind){
+      if (banner) return;
+      /* ⛔ المستخدم ضغط «إخفاء» قبل كده في نفس الجلسة ⇒ متظهرش تاني. */
+      try { if (sessionStorage.getItem('octa_api_down') === '1') return; } catch(e){}
+      try { sessionStorage.setItem('octa_api_down','1'); } catch(e){}
 
-    var b = document.getElementById('octaApiRetry');
-    if (b) b.onclick = function(){
-    clearInterval(poll);
-    try { sessionStorage.removeItem('octa_api_down'); } catch(e){}
-    if (d && d.parentNode) d.parentNode.removeChild(d);
-    location.reload();
-    };
-    /* ⛔ «إخفاء» — يقفل الشريط ويفضل مقفول في نفس الجلسة.
-    ⛌ ⛌ (العلم في sessionStorage + الفلاش بيقراه ⇒ مش بيرجع) */
-    var sk = document.getElementById('octaApiSkip');
-    if (sk) sk.onclick = function(){
-    clearInterval(poll);
-    try { sessionStorage.setItem('octa_api_down','1'); } catch(e){}
-    if (d && d.parentNode) d.parentNode.removeChild(d);
-    };
-    });
+      var d = document.createElement('div');
+      d.id = 'octaApiDown';
+      /* ⛔ مش fixed — جوّه تدفّق الصفحة عشان ما بيغطّيش أي كارت. */
+      d.style.cssText = 'position:relative;z-index:60;'
+       + 'background:#7a2b16;color:#ffd9c9;padding:10px 12px;margin:0 0 10px;'
+       + 'display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;'
+       + 'font:600 13.5px/1.5 system-ui;text-align:center;border-radius:12px';
+      var msg = (kind === 'down')
+        ? '⚠️ السيرفر بينزل — الأدوات اللي محتاجته هتطلع فاضية. الفلتر شغّال ببيانات مباشرة.'
+        : '⚠️ الاتصال بطيء — بنحاول تاني. البيانات هتظهر أول ما توصل.';
+      d.innerHTML = '<span>' + msg + '</span>'
+       + '<button id="octaApiRetry" style="background:#2563eb;color:#fff;border:0;padding:8px 16px;'
+       + 'border-radius:8px;font:700 13px system-ui;cursor:pointer">تجديد</button>'
+       + '<button id="octaApiSkip" style="background:transparent;color:#ffd9c9;border:1px solid #a4543a;'
+       + 'padding:8px 14px;border-radius:8px;font:700 13px system-ui;cursor:pointer">إخفاء</button>';
+
+      try {
+        var placed = false;
+        var anchors = ['armsBar', 'page-home', 'page-engine'];
+        for (var ai = 0; ai < anchors.length && !placed; ai++) {
+          var a = document.getElementById(anchors[ai]);
+          if (a && a.parentNode) { a.parentNode.insertBefore(d, a.nextSibling); placed = true; }
+        }
+        if (!placed) {
+          var body = document.body;
+          var first = body.firstElementChild;
+          if (first && first.parentNode === body) body.insertBefore(d, first);
+          else body.appendChild(d);
+        }
+      } catch (e) { try { document.body.appendChild(d); } catch (e2) { } }
+      banner = d;
+
+      /* ⭐ الـpoll بيحدّث الشريط في مكانه من غير reload. */
+      var tick = 0;
+      var span = d.querySelector('span');
+      poll = setInterval(function(){
+        tick++;
+        once().then(function(){ hideBanner(); }, function(){ });
+        if (span) {
+          if (tick === 3) span.textContent = 'لسه بنستنى السيرفر…';
+          if (tick === 6) span.textContent = 'الخدمة بترجع دلوقتي — استنى ثواني.';
+        }
+      }, 10000);
+
+      var b = document.getElementById('octaApiRetry');
+      if (b) b.onclick = function(){ hideBanner(); location.reload(); };
+      var sk = document.getElementById('octaApiSkip');
+      if (sk) sk.onclick = function(){
+        if (poll) { try { clearInterval(poll); } catch(e){} poll = null; }
+        if (banner && banner.parentNode) { try { banner.parentNode.removeChild(banner); } catch(e){} }
+        banner = null;
+      };
+    }
+
+    function round(){
+      once().then(function(){
+        fails = 0;
+        if (banner) hideBanner();
+        else { try { sessionStorage.removeItem('octa_api_down'); } catch(e){} }
+      }, function(err){
+        fails++;
+        if (fails >= NEED) {
+          /* ٥٠٢/٥٠٣ من السيرفر = «واقع» · مهلة/شبكة = «بطيء» */
+          var isDown = !!(err && err.httpStatus >= 500);
+          showBanner(isDown ? 'down' : 'slow');
+          return;
+        }
+        setTimeout(round, GAP);
+      });
+    }
+
+    round();
     }
 
 /* ⛔ الاستدعاء لازم يبقى **برّه** بلوك الـdiag.
