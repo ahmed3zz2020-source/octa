@@ -1361,6 +1361,15 @@ function marketSkeletonHTML() {
     '</div>';
 }
 /* ⭐ كارت واحد لكل ذراع — السوق له هيكل مخصوص */
+/* ⭐⭐⭐ ١٤ ديسمبر ٢٠٢٦ — حالة بنجيب الداتا (مش فراغ أبيض) */
+function marketLockedHTML() {
+  return '<div class="mkt-locked">' +
+    '<div class="mkt-locked-t">⏳ بنجيب بيانات السوق…</div>' +
+    '<div class="mkt-locked-s">لو المحتوى محمي، بنتأكد من حسابك في الخلفية، والداتا هتظهر حالًا.</div>' +
+    '<button class="mkt-locked-b" onclick="try{ if (typeof armMarket===\u0027\u0027function) armMarket(document.getElementById(\u0027armBody\u0027)); }catch(e){}">🔄 إعادة المحاولة</button>' +
+    '</div>';
+}
+/* ⭐ كارت واحد لكل ذراع — السوق له هيكل مخصوص */
 function armLoadingHTML(arm) {
   return (arm === 'market') ? marketSkeletonHTML()
     : '<div class="opps-loading">🔄 جاري التحميل...</div>';
@@ -1424,7 +1433,20 @@ function showArmView(arm) {
   try { document.body.classList.remove('sp-lock'); } catch (e) { }
   window.SI_ARM = arm;
   const bEl = document.getElementById('armBody');
-  if (bEl) bEl.innerHTML = armLoadingHTML(arm);
+  if (bEl) {
+  bEl.innerHTML = armLoadingHTML(arm);
+  /* ⭐⭐⭐ ١٤ ديسمبر ٢٠٢٦ — صمام: لو الـskeleton فضل معلق (طلب بطيء)
+     ⇒ رسالة صريحة بدل هيكل يدور للأبد. */
+  try {
+  var _armSk = arm;
+  setTimeout(function () {
+  try {
+  if (!_armSk || !bEl || !bEl.parentNode) return;
+  if (bEl.querySelector('.mkt-skel')) bEl.innerHTML = marketLockedHTML();
+  } catch (e) { }
+  }, 9000);
+  } catch (e) { }
+  }
   // نخفي كل الصفحات
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -2504,6 +2526,18 @@ async function _armMarketRun(box) {  const [d, tk, rank] = await Promise.all([
   apiGet('/api/rank?limit=400', 20000).catch(() => ({results:[]})),
   ]);
   if (tk && tk.ticker && tk.ticker.length) _armMarketRetry = 0;
+  /* ⭐⭐⭐ ١٤ ديسمبر ٢٠٢٦ — ⭐⭐⭐ حالة صريحة بدل الفراغ الأبيض
+     📌 السبب: البوابة ممكن تفتح التطبيق قبل التأكد (سيرفر بطيء) ⇒
+       المسارات المحمية ترجع 401 ⇒ الكارت يطلع فاضي أبيض.
+     📌 الحل: رسالة صريحة + زر إعادة + إعادة محاولة تلقائية. */
+  var _mhas = !!(tk && tk.ticker && tk.ticker.length)
+    || !!(d && d.top10 && d.top10.length)
+    || !!(rank && rank.results && rank.results.length);
+  if (!_mhas) {
+  box.innerHTML = marketLockedHTML();
+  setTimeout(function () { try { if (typeof armMarket === 'function') armMarket(box); } catch (e) { } }, 7000);
+  return;
+  }
   const gold = (() => {
   try {
   const m = {}; for (const t of (tk.ticker||[])) m[t.id] = t;

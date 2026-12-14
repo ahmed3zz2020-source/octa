@@ -176,8 +176,13 @@ if (typeof window !== 'undefined'){
   setInterval(function () {
   try {
   var el = document.querySelector('#armBody .mini-v');
-  if (!el) return;
-  if ((el.innerText || '').trim() !== '—') { window.__octaMktWait = 12000; window.__octaMktNext = 0; return; }
+  var _mbody = document.getElementById('armBody');
+  /* ⭐⭐⭐ ١٤ ديسمبر ٢٠٢٦ — ⭐⭐⭐ الفاضي (مش بس «—») ⇒ إعادة بناء
+     📌 السبب: لو جسم الذراع فاضي (كارت أبيض) أو فيه skeleton بس ⇒
+       مفيش .mini-v ⇒ المراقب كان بيعمل return ومبيعيدش بناء حاجة ⇒
+       الصفحة فضلت فاضية لحد ما المستخدم يعمل refresh بيده. */
+  var _mempty = !_mbody || !(_mbody.innerHTML || '').trim() || !!_mbody.querySelector('.mkt-skel');
+  if (!_mempty && el && (el.innerText || '').trim() !== '—') { window.__octaMktWait = 12000; window.__octaMktNext = 0; return; }
   var _now = Date.now();
   /* ⭐⭐⭐ ١٤ ديسمبر ٢٠٢٦ — F-009: منع تكرار الطلبات التقيلة
   📌 السبب: كل محاولة بتجيب /api/rank?limit=400 (≈٨٠٠ ك.ب) ⇒

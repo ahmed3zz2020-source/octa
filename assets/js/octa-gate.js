@@ -2739,6 +2739,19 @@ var flow = { email: '', code: '', unlock: '', cd: 0, cdTimer: null, tries: 0,
   if (b && b.token && b.user) put(b.token, b.user);
   } catch (e) { }
   clearHint();
+  /* ⭐⭐⭐ ١٤ ديسمبر ٢٠٢٦ — ⭐⭐⭐ الإصلاح النهائي: البوابة بتأكد في الخلفية
+     ⇒ التطبيق لازم يعيد تحميل الداتا المحمية فورًا.
+     📌 بدون السطر ده: البوابة تفتح التطبيق بس (سيرفر بطيء) ⇒ المسارات
+       المحمية ترجع 401 ⇒ كارت السوق يفضل فاضي أبيض، والصفحة مش
+       بتتحدث إلا لو المستخدم عمل refresh بيده. */
+  try { document.dispatchEvent(new CustomEvent('octa:authed')); } catch (e) { }
+  try { if (typeof window.octaReloadData === 'function') window.octaReloadData(); } catch (e) { }
+  try {
+  if (typeof armMarket === 'function') {
+  var _ab = document.getElementById('armBody');
+  if (_ab) { Promise.resolve(armMarket(_ab)).catch(function () { }); }
+  }
+  } catch (e) { }
   });
   } catch (e) { }
   }).catch(function () { });
