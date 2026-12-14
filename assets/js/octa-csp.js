@@ -45,19 +45,18 @@
 
   ⛌ الحل  نقرأ ENFORCE فعلاً  ولو false  نقدر
   نعمل report-only بدل ما نمنع. */
+  /* ⭐⭐⭐ ١٤ ديسمبر ٢٠٢٦ — F-007: شيلنا تركيب الـreport-only من الـmeta
+  📌 السبب (مقاس على الإنتاج): المتصفح بيقول:
+  📌   «The report-only Content Security Policy ... was delivered via a
+  📌    <meta> element, which is disallowed. The policy has been ignored.»
+  📌   ⇒ الـCSP **مش شغال خالص** (ولا report-only) + خطأ console كل مرة.
+  📌 ✅ الحل:-policy بيتبعت كـHTTP header (الطريقة الصح للمتصفح) ⇒
+  📌   المراقبة شغالة فعلاً + مفيش خطأ console.
+  📌   (الـheader في _headers · والقائمة الكاملة في index.html meta) */
   if (!ENFORCE) {
-  try {
-  var csp = readMeta();
-  if (csp) {
-  csp = csp.replace(/report-uri[^;]*;?\s*/gi, '')
-  .replace(/frame-ancestors[^;]*;?\s*/gi, '');
-  var el = document.createElement('meta');
-  el.setAttribute('http-equiv', 'Content-Security-Policy-Report-Only');
-  el.setAttribute('content', csp);
-  document.head.appendChild(el);
-  }
-  } catch (e) { }
-  return;  /* ⛔ متركّبش حاجة  الصفحة تشتغل عادي */
+  /* ⛔ متركّبش حاجة بالـmeta — المتصفح بيتجاهلها وبيطلع خطأ.
+     الـreport-only بقى في الهيدر (شوف _headers). */
+  return;
   }
   var csp2 = readMeta();
   if (!csp2) return;

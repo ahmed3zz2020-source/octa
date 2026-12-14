@@ -1343,6 +1343,29 @@ const ARM_MAP = {
 
 let CURRENT_ARM = 'market';
 
+/* ════════════════════════════════════════════════════════════
+   🦴 هيكل تحميل كارت السوق (skeleton) — F-003
+   📌 ١٤ ديسمبر ٢٠٢٦ — الكارت كان فاضي أبيض (سطر «جاري التحميل»
+   📌   بس) لحد ما الداتا توصل (٣٠+ ثانية على ٣G) ⇒ المستخدم
+   📌   شايف فراغ مش واثق إن الموقع شغال.
+   📌 ✅ الحل: هيكل مضيء يحكي شكل الكارت قبل وصول الداتا.
+   ════════════════════════════════════════════════════════════ */
+function marketSkeletonHTML() {
+  const b = '<div class="mkt-skel-box"><i></i><i></i></div>';
+  return '<div class="mkt-skel">' +
+    '<div class="mkt-skel-card"><div class="mkt-skel-h"></div>' +
+    '<div class="mkt-skel-row">' + b + b + b + b + '</div></div>' +
+    '<div class="mkt-skel-card"><div class="mkt-skel-h"></div>' +
+    '<div class="mkt-skel-row">' + b + b + b + b + '</div></div>' +
+    '<div class="mkt-skel-note">🔄 بنجيب بيانات السوق…</div>' +
+    '</div>';
+}
+/* ⭐ كارت واحد لكل ذراع — السوق له هيكل مخصوص */
+function armLoadingHTML(arm) {
+  return (arm === 'market') ? marketSkeletonHTML()
+    : '<div class="opps-loading">🔄 جاري التحميل...</div>';
+}
+
 /* ══════════ شاشة الذراع — كل ذراع هشوية مختلفة ══════════ */
 function openArm(arm) {
   const cfg = ARM_MAP[arm];
@@ -1401,7 +1424,7 @@ function showArmView(arm) {
   try { document.body.classList.remove('sp-lock'); } catch (e) { }
   window.SI_ARM = arm;
   const bEl = document.getElementById('armBody');
-  if (bEl) bEl.innerHTML = '<div class="opps-loading">🔄 جاري التحميل...</div>';
+  if (bEl) bEl.innerHTML = armLoadingHTML(arm);
   // نخفي كل الصفحات
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
@@ -1417,7 +1440,7 @@ function showArmView(arm) {
   document.getElementById('armHeroQ').textContent = cfg.q;
   document.getElementById('armHeroLead').textContent = cfg.lead;
   document.getElementById('armHeroIco').textContent = cfg.icon;
-  document.getElementById('armBody').innerHTML = '<div class="opps-loading">🔄 جاري التحميل...</div>';
+  document.getElementById('armBody').innerHTML = armLoadingHTML(arm);
   window.scrollTo({top: 0, behavior: 'smooth'});
 }
 
@@ -1516,7 +1539,10 @@ async function apiGet(path, timeout, retry) {
      (كل الكروت «—») ومفيش أي محاولة تانية ⇒ المستخدم ميت.
      📌 الحل: نحاول تاني بتباعد متزايد لحد ~٩٠ ثانية. */
   if (retry && typeof window !== 'undefined' && window.fetchRetry) {
-  return await window.fetchRetry(OCTA_API + path);
+  /* ⭐ ١٤ ديسمبر ٢٠٢٦ — F-002: كنا بنتجاهل `t` خالص في وضع إعادة
+     📌   المحاولة ⇒ /api/rank كان بيمشي بـ٩ ثوانٍ بس.
+     📌 ✅ الحل: نمرّر المهلة المطلوبة للمهنة الجديدة. */
+  return await window.fetchRetry(OCTA_API + path, { __octaTimeout: t });
   }
   const ctl = new AbortController();
   const tm = setTimeout(() => ctl.abort(), t);

@@ -25,6 +25,14 @@
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-origin
+  ⭐⭐⭐ ١٤ ديسمبر ٢٠٢٦ — F-007: سياسة المراقبة (CSP report-only) كـheader
+  📌 السبب: الـCSP كان متركّب كـ<meta> ⇒ المتصفح بيقول «The policy
+  📌   has been ignored» (بيتجاهلها خالص) + خطأ console كل زيارة.
+  📌 ✅ الحل: الـreport-only لازم يتبعت بالهيدر (الطريقة الصح) ⇒ بقى
+  📌   شغال فعلاً + مفيش خطأ console.
+  📌 ⚠️ 'unsafe-inline' في script-src مؤقت — لحد ما نشيل الـonclick
+  📌   من الـHTML (الـheader موجود أصلاً في _headers).
+  Content-Security-Policy-Report-Only: default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'self'; frame-src 'self' https://*.tradingview.com https://*.tradingview-widget.com https://s.tradingview.com https://s3.tradingview.com https://www.tradingview.com; img-src 'self' data: blob: https://*.tradingview.com https://*.tradingview-widget.com https://static.cloudflareinsights.com; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://s3.tradingview.com https://static.cloudflareinsights.com; connect-src 'self' https://octa-prices-production-4ccb.up.railway.app https://scanner.tradingview.com https://*.tradingview.com https://*.tradingview-widget.com https://news.google.com https://api.rss2json.com https://foudalens.com https://api.cors.lol https://feeds.finance.yahoo.com https://cloudflareinsights.com https://static.cloudflareinsights.com; media-src 'self' blob:; worker-src 'self' blob:
 
 # ⛔⛔ صفحة الـHTML ما تتخزّنش أبداً.
 #    Cloudflare كان بيقدّم نسخة قديمة للمتصفح، فالمستخدم بيشغّل

@@ -1630,7 +1630,76 @@
   background: linear-gradient(180deg, rgba(10,25,41,.98) 0%, rgba(10,25,41,.94) 100%);
   backdrop-filter: blur(18px);
   border-bottom: 1px solid var(--line);
+  /* ⛔⛔ ١٤ ديسمبر ٢٠٢٦ — F-004: الهيدر كان بيختفي تحت شريط
+     📌   عنوان كروم (الموبايل) وبيكسر الـanchor links.
+     📌   السبب: `viewport-fit=cover` مفعّل ⇒ الـviewport بيبدأ تحت
+     📌   شريط الحالة/العنوان ⇒ sticky top:0 بيخفي جوّه الشريط.
+     📌 ✅ الحل: padding-top بمقدار الـsafe-area + scroll-padding-top
+     📌   عشان أي scrollTo يوقف تحت الهيدر مش وراه. */
+  padding-top: env(safe-area-inset-top, 0px);
   }
+  html { scroll-padding-top: 150px; }
+
+  /* ══════════════════════════════════════════════════════════════
+  🌐 شريط «بنحاول تاني» أثناء إعادة الاتصال (نقل من css-gold.css)
+  📌 ١٤ ديسمبر ٢٠٢٦ — F-001: كان fixed + top ⇒ **بيغطي الشعار
+     والبحث في الهيدر** وقت إعادة المحاولة على شبكة بطيئة.
+     ✅ الحل: ينزل تحت (bottom) + z-index أقل من المودالات (13000).
+     (pointer-events:none ⇒ ما بيمنعش الضغط على أي حاجة)
+  ══════════════════════════════════════════════════════════════ */
+  #octa-nethint {
+  display: none;
+  position: fixed;
+  top: auto;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9000;
+  background: var(--pri2);
+  color: var(--txt);
+  border: 1px solid var(--goldLine);
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: .8rem;
+  font-weight: 800;
+  box-shadow: var(--sh3);
+  pointer-events: none;
+  max-width: calc(100vw - 24px);
+  text-align: center;
+  }
+
+  /* ══════════════════════════════════════════════════════════════
+  🦴 هيكل التحميل (skeleton) — كارت السوق أثناء الجلب
+  📌 ١٤ ديسمبر ٢٠٢٦ — F-003: الكارت كان فاضي أبيض (سطر «جاري
+     التحميل» بس) لحد ما الداتا توصل على ٣G.
+     ✅ الحل: هيكل مضيء يحكي مكان الكارت قبل ما الداتا توصل.
+  ══════════════════════════════════════════════════════════════ */
+  .mkt-skel { padding: 14px 13px 18px; }
+  .mkt-skel-card {
+    border: 1px solid var(--line); border-radius: 13px;
+    padding: 14px; margin-bottom: 12px;
+    background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.01));
+  }
+  .mkt-skel-h {
+    height: 13px; width: 42%; border-radius: 7px; margin-bottom: 14px;
+    background: linear-gradient(90deg, rgba(255,255,255,.06) 25%, rgba(255,255,255,.16) 37%, rgba(255,255,255,.06) 63%);
+    background-size: 400% 100%; animation: mktShimmer 1.3s ease infinite;
+  }
+  .mkt-skel-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(142px, 1fr)); gap: 9px; }
+  .mkt-skel-box {
+    border-radius: 11px; padding: 12px 10px;
+    border: 1px solid var(--line);
+    background: linear-gradient(90deg, rgba(255,255,255,.05) 25%, rgba(255,255,255,.14) 37%, rgba(255,255,255,.05) 63%);
+    background-size: 400% 100%; animation: mktShimmer 1.3s ease infinite;
+  }
+  .mkt-skel-box i { display: block; height: 9px; border-radius: 5px; background: rgba(255,255,255,.10); margin-bottom: 9px; }
+  .mkt-skel-box i:last-child { width: 62%; margin: 0; }
+  .mkt-skel-note { text-align: center; color: var(--muted); font-size: .78rem; font-weight: 700; padding: 4px 0 2px; }
+  @keyframes mktShimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+  body.light .mkt-skel-card { background: rgba(10,25,41,.03); }
+  body.light .mkt-skel-box { background: linear-gradient(90deg, rgba(10,25,41,.05) 25%, rgba(10,25,41,.11) 37%, rgba(10,25,41,.05) 63%); background-size: 400% 100%; }
+  body.light .mkt-skel-h { background: linear-gradient(90deg, rgba(10,25,41,.06) 25%, rgba(10,25,41,.14) 37%, rgba(10,25,41,.06) 63%); background-size: 400% 100%; }
+  body.light .mkt-skel-box i { background: rgba(10,25,41,.09); }
   .octa-brand {
   display: flex; align-items: center; justify-content: space-between;
   gap: 16px; padding: 14px 22px;

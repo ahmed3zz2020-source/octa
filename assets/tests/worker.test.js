@@ -88,6 +88,20 @@ const FILES = {
   'assets/js/octa-gate.js': '/* gate */',
 };
 
+/* ══════════════════════════════════════════════════════════════
+  🔐 جلسة وهمية
+  📌 ١٤ ديسمبر ٢٠٢٦ — الـworker بقى يحمي **كل** مسارات الـAPI
+     غير العامة بـ401 (زائر من غير جلسة). ⇒ الاختبارات اللي
+     كانت بتطلب /api/prices من غير كوكي كانت بترجع 401 قبل ما
+     توصل للـmock ⇒ ٤ اختبارات كانت فاشلة (مش من الـmock).
+  ✅ الحل: نضيف كوكي جلسة للاختبارات دي (والاختبار اللي كان
+     فاشل «من غير سبب» كمان — كان بيمر بالصدفة).
+  ══════════════════════════════════════════════════════════════ */
+const SESSION = { 'Cookie': 'octa_token=test.session.token' };
+function withSession(headers) {
+  return Object.assign({}, SESSION, headers || {});
+}
+
 /* ═══════════════════════════════════════════════════════════
    🚪 ① البوابة
    ═══════════════════════════════════════════════════════════ */
@@ -224,7 +238,7 @@ test('الـproxy بيرجّع حالة الـAPI زي ما هي', async () => {
   });
   const w = makeWorker();
   const env = { ASSETS: makeAssets(FILES) };
-  const r = await w.fetch(req('https://octashares.com/api/prices'), env);
+  const r = await w.fetch(req('https://octashares.com/api/prices', { headers: withSession() }), env);
   assert.equal(r.status, 401);
 });
 
@@ -237,7 +251,7 @@ test('الـquery string بيوصل للـAPI زي ما هو', async () => {
   };
   const w = makeWorker();
   const env = { ASSETS: makeAssets(FILES) };
-  await w.fetch(req('https://octashares.com/api/markets?market=egypt'), env);
+  await w.fetch(req('https://octashares.com/api/markets?market=egypt', { headers: withSession() }), env);
   assert.ok(seen.includes('market=egypt'), seen);
 });
 
@@ -308,7 +322,7 @@ test('⛔ سيرفر بطيء (٧ ثواني) ⇒ الـworker يرجّع ٢٠٠
   const w = makeWorker();
   const env = { ASSETS: makeAssets(FILES) };
   const t0 = Date.now();
-  const r = await w.fetch(req('https://octashares.com/api/prices'), env);
+  const r = await w.fetch(req('https://octashares.com/api/prices', { headers: withSession() }), env);
   const dt = Date.now() - t0;
   assert.equal(r.status, 200,
     'السيرفر البطيء اتحوّل لخطأ بدل ما يرد — الرجوع: ' + r.status);
@@ -324,7 +338,7 @@ test('السيرفر واقع فعلاً ⇒ ٥٠٢ بعد ٣ محاولات (م
   };
   const w = makeWorker();
   const env = { ASSETS: makeAssets(FILES) };
-  const r = await w.fetch(req('https://octashares.com/api/prices'), env);
+  const r = await w.fetch(req('https://octashares.com/api/prices', { headers: withSession() }), env);
   assert.equal(r.status, 502);
   const body = await r.text();
   assert.ok(body.includes('api-proxy-failed'), body.slice(0, 120));
@@ -344,7 +358,7 @@ test('السيرفر بيرجّع ٥٠٠ مرتين وبعدين ٢٠٠ ⇒ ال
   };
   const w = makeWorker();
   const env = { ASSETS: makeAssets(FILES) };
-  const r = await w.fetch(req('https://octashares.com/api/prices'), env);
+  const r = await w.fetch(req('https://octashares.com/api/prices', { headers: withSession() }), env);
   assert.equal(r.status, 200, 'الـworker محاولش يرجع من الـ500');
   assert.equal(calls, 3, 'عدد المحاولات: ' + calls);
 });

@@ -111,19 +111,40 @@ function phaseOf(mk){
 📌 ⛔ مع المراقب كل ٨ ثواني (بتعيد بناء الكارت الفاضي) ⇒ البيانات
 📌   بتكمّل لوحدها من غير ما المستخدم يستنى. */
 const OCTA_RETRY_DELAYS = [1200, 3000];
+/* ⭐⭐⭐ ١٤ ديسمبر ٢٠٢٦ — F-002: مهلة تتكيّف مع حجم الداتا
+📌 السبب (مقاس): ٩ ثواني ثابتة كانت بتقطع الطلبات التقيلة على ٣G
+📌   (/api/prices ≈ ٨٣٦ ك.ب · /api/markets ≈ ٨٢١ ك.ب) ⇒ كل
+📌   محاولة بتفشل ⇒ «فقاعة شبكة بطيئة» + كارت السوق فاضي لحد
+📌   ما المراقب كل ٨ ثواني يعيد المحاولة.
+📌 ✅ الحل: مهلة أعلى للمسارات التقيلة + زيادة ٨ ث لكل محاولة
+📌   جديدة (يعني المحاولة التالتة أطول) — والطلب الحي (مش
+📌   المتأخر) بيوصل ⇒ الكارت بيتملا من أول مرة.
+📌 📌 الـoverride (اختياري): لو صاحب الطلب عايز مهلة معيّنة
+📌   (زي apiGet) بنستخدم الأعلى بينه وبين الأساس. */
+const OCTA_HEAVY_RE = /\/api\/(prices|markets|rank|dashboard|data|stock|signals|strategies|movers)/;
+const OCTA_TIMEOUT_LIGHT = 9000;
+const OCTA_TIMEOUT_HEAVY = 18000;
+const OCTA_TIMEOUT_STEP = 8000;
+function octaTimeoutFor(url, attempt, override){
+  const heavy = OCTA_HEAVY_RE.test(String(url || ''));
+  let base = heavy ? OCTA_TIMEOUT_HEAVY : OCTA_TIMEOUT_LIGHT;
+  if (override && override > base) base = override;
+  return base + Math.max(0, attempt | 0) * OCTA_TIMEOUT_STEP;
+}
 async function fetchRetry(url, opts, tries){
   const n = Math.max(1, tries || OCTA_RETRY_DELAYS.length + 1);
   let lastErr = null;
   for (let i = 0; i < n; i++){
     try{
-      /* ⛔⛔ مهلة لكل محاولة (٩ ثواني) — تغطي cold start (≈١٢s)
-         ⛌   عبر إعادة المحاولة جوه الـworker (٦s×٣). */
+      /* ⛔⛔ مهلة لكل محاولة — بتتكيف مع حجم الداتا (شوف فوق) */
       let ctrl = null;
+      const _tmo = octaTimeoutFor(url, i, (opts && opts.__octaTimeout) || 0);
       if (typeof AbortController !== 'undefined'){
         ctrl = new AbortController();
-        var _to = setTimeout(function(){ try { ctrl.abort(); } catch(e){} }, 9000);
+        var _to = setTimeout(function(){ try { ctrl.abort(); } catch(e){} }, _tmo);
       }
       let o2 = Object.assign({}, opts || {});
+      delete o2.__octaTimeout;
       if (ctrl) o2.signal = ctrl.signal;
       const r = await octaFetch(url, o2);
       if (ctrl) clearTimeout(_to);
@@ -134,7 +155,11 @@ async function fetchRetry(url, opts, tries){
     }catch(e){ lastErr = e; }
     if (i < n - 1){
       const d = OCTA_RETRY_DELAYS[Math.min(i, OCTA_RETRY_DELAYS.length - 1)];
-      try { octaNetHint('⟳ الشبكة بطيئة — بنحاول تاني…'); } catch(x){}
+      /* ⭐ ١٤ ديسمبر ٢٠٢٦ — الفقاعة من المحاولة التانية بس
+         📌 السبب: أول فشل غالباً مجرد شبكة بطيئة (مش سيرفر واقع)
+         📌   ⇒ هيّرع المستخدم من غير داعي. من المحاولة التانية
+         📌   فصاعداً (فشل تاني) ⇒ يستاهل المستخدم ينبّه. */
+      if (i >= 1) { try { octaNetHint('⟳ الشبكة بطيئة — بنحاول تاني…'); } catch(x){} }
       await new Promise(function(r){ setTimeout(r, d); });
     }
   }
@@ -152,9 +177,17 @@ if (typeof window !== 'undefined'){
   try {
   var el = document.querySelector('#armBody .mini-v');
   if (!el) return;
-  if ((el.innerText || '').trim() !== '—') return;
+  if ((el.innerText || '').trim() !== '—') { window.__octaMktWait = 12000; window.__octaMktNext = 0; return; }
   var _now = Date.now();
-  if (window.__octaMktLast && (_now - window.__octaMktLast) < 12000) return;
+  /* ⭐⭐⭐ ١٤ ديسمبر ٢٠٢٦ — F-009: منع تكرار الطلبات التقيلة
+  📌 السبب: كل محاولة بتجيب /api/rank?limit=400 (≈٨٠٠ ك.ب) ⇒
+  📌   ٤ محاولات = ٣٫٢ ميجا زيادة على ٣G + ٤ أخطاء console لو
+  📌   المسار محمي والـsession مش صالح.
+  📌 ✅ الحل: رجوع تصاعدي (١٢ → ٢٤ → ٤٨ → ٦٠ ثانية) بدل ١٢ ثابتة. */
+  var _wait = window.__octaMktWait || 12000;
+  if (window.__octaMktNext && _now < window.__octaMktNext) return;
+  window.__octaMktNext = _now + _wait;
+  window.__octaMktWait = Math.min(60000, _wait * 2);
   window.__octaMktLast = _now;
   if (typeof armMarket === 'function') {
   Promise.resolve(armMarket(document.getElementById('armBody'))).catch(function () { });

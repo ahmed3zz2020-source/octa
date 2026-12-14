@@ -21,12 +21,22 @@ BASE="https://octashares.com"
 REPO="ahmed3zz2020-source/octa"
 TMP=$(mktemp -d)
 UA="Mozilla/5.0 (X11; Linux x86_64) octa-sync"
+# ⭐ ١٤ ديسمبر ٢٠٢٦ — مسار المستودع (عشان نلاقي index.html المحلي
+#   من غير ما نكون داخل مجلده).
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 
 echo "═══════════════════════════════════════════════════════"
 echo "  فحص المزامنة — $(date '+%Y-%m-%d %H:%M')"
 echo "═══════════════════════════════════════════════════════"
 
-curl -sfL --compressed --max-time 60 -A "$UA" "$BASE/" -o "$TMP/index.html" || { echo "❌ الموقع مش راد — استنى"; exit 1; }
+# ⛔⛔ ١٤ ديسمبر ٢٠٢٦ — F-005 (الانحراف الكاذب):
+#   السبب: جذر الإنتاج "/" بيقدّم market.html (الصفحة العامة) للزائر
+#   المجهول — مش index.html (التطبيق) ⇒ أي مقارنة بين الجذر
+#   وindex.html بتطلع اختلاف كاذب.
+#   ✅ الحل: نجيب التطبيق من مسار SPA ("/tools") اللي بيقدّم index.html
+#   للجميع ⇒ المقارنة صح. (والبوابة بتفضل زي ما هي)
+curl -sfL --compressed --max-time 60 -A "$UA" "$BASE/" -o "$TMP/root.html" || { echo "❌ الموقع مش راد — استنى"; exit 1; }
+curl -sfL --compressed --max-time 60 -A "$UA" "$BASE/tools?_sync=$(date +%s)" -o "$TMP/index.html" || cp "$TMP/root.html" "$TMP/index.html"
 
 # ⛔⛔⛔ (١٠ نوفمبر ٢٠٢٦) إصلاح نقطة كاذبة في الحارس:
 #   جذر الموقع "/" بقى بيقدّم market.html (الصفحة العامة) مش index.html
@@ -60,6 +70,32 @@ DRIFT=0
 LOST=0
 AHEAD=0
 LIST=""
+
+# ⭐⭐⭐ ١٤ ديسمبر ٢٠٢٦ — F-006: مقارنة ختم النسخة
+#   📌 السبب: الفحص بالمحتوى بس كان بيقول «GitHub متقدّم» من غير
+#      رقم ⇒ صعب نعرف الإنتاج متأخّر قد إيه.
+#   ✅ الحل: نقارن ختم البناء (BUILD) المحلي بالمخدوم ⇒ رقم واضح.
+LOCAL_BUILD=$(grep -oE "BUILD = 'v=[0-9]+'" "$SCRIPT_DIR/index.html" 2>/dev/null | head -1 | grep -oE 'v=[0-9]+' || true)
+LIVE_BUILD=$(grep -oE "BUILD = 'v=[0-9]+'" "$TMP/index.html" 2>/dev/null | head -1 | grep -oE 'v=[0-9]+' || true)
+if [ -n "$LOCAL_BUILD" ] && [ -n "$LIVE_BUILD" ]; then
+  if [ "$LOCAL_BUILD" = "$LIVE_BUILD" ]; then
+    echo "  ✅ ختم النسخة مطابق ($LIVE_BUILD)"
+  else
+    # ⭐ ملاحظة: كل نشر بيعيد بناء الختم (دقيقة جديدة) ⇒ الفرق في
+    #   الدقيقة بعد النشر طبيعي. المهم = **التاريخ**: لو تاريخ
+    #   الإنتاج أقدم ⇒ الإنتاج متأخّر فعلاً (F-006).
+    LOCAL_DAY=${LOCAL_BUILD#v=}; LOCAL_DAY=${LOCAL_DAY:0:8}
+    LIVE_DAY=${LIVE_BUILD#v=};  LIVE_DAY=${LIVE_DAY:0:8}
+    if [ "$LIVE_DAY" != "$LOCAL_DAY" ]; then
+      echo "  🚨 ختم النسخة: الإنتاج=$LIVE_BUILD · المستودع=$LOCAL_BUILD ⇒ الإنتاج متأخّر (نشر معلّق)"
+      LIST="$LIST\n  🚨 ختم النسخة"
+    else
+      echo "  ℹ️  ختم النسخة: الإنتاج=$LIVE_BUILD · المستودع=$LOCAL_BUILD (نفس اليوم — طبيعي بعد النشر)"
+    fi
+  fi
+else
+  echo "  ⚠️  ختم النسخة مش مقروء (المحلي='${LOCAL_BUILD}' · المخدوم='${LIVE_BUILD}')"
+fi
 
 for f in $FILES; do
   curl -sfL --compressed --max-time 40 -A "$UA" "$BASE/$f" -o "$TMP/live" || continue
