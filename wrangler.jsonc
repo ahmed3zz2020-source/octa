@@ -59,9 +59,9 @@
      📌   (ما بنمسحش بيانات حد تاني).
      ⚠️ ملاحظة: الربط ده **معاينة بس** — الإنتاج مالوش DO.
      📌   لازم اللي عنده R35/R36 يحفظ شغله في المستودع. */
-  "durable_objects": [
-    { "name": "PREVIEW_STORE", "class_name": "PreviewStore" }
-  ],
+  "durable_objects": {
+    "PREVIEW_STORE": { "class_name": "PreviewStore" }
+  },
   "vars": {
     /* 🚪 البوابة (شاشة الدخول) — ON في المعاينة والإنتاج. */
     "OCTA_GATE": "on",
