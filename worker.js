@@ -603,7 +603,7 @@ function withSiteOrigin(html, origin) {
  📌 ⛌ ⛌ ⇒ المستخدم بيفتح نسخة قديمة (bootstrap مفقود · إصلاحات مفقودة)
  📌 ✅ الحل: header `Cache-Control: no-cache` في الطلب ⇒ الـedge يعمل bypass
  ════════════════════════════════════════════════════════════════ */
-async function assetsFresh(env, request, opts) {
+async function assetsFresh(env, request) {
   const r = new Request(request.url, request);
   const _url = new URL(request.url);
   const h = new Headers(r.headers);
@@ -612,13 +612,26 @@ async function assetsFresh(env, request, opts) {
      📌   الجديدة = رابط جديد ⇒ الكاش الآمن صحيح.
      📌 ❌ قبل كده: no-store على كل حاجة ⇒ **٣ ميجا بتتحمّل كل زيارة**
      📌   ⇒ على الموبايل = ١٥-٤٠ ثانية انتظار ⛔ (ده سبب «٣٥ ثانية»).
-     📌 ✅ الحل: نطلب من الـedge النسخة المخزّنة (مش no-cache).
-     📌   (الـHTML لسه no-store — هو اللي فيه الختم الجديد.) */
-  const _static = opts && opts.static === true;
-  if (!_static) {
-    h.set('Cache-Control', 'no-cache');
-    h.set('Pragma', 'no-cache');
-  }
+     📌 ✅ الحل: نطلب من الـedge النسخة المخزّنة (مش no-store).
+     📌   (الـHTML لسه no-store — هو اللي فيه الختم الجديد.)
+     ⛔⛔⛔ ١٤ ديسمبر ٢٠٢٦ — F-010: الافتراض ده كان غلط.
+     📌   الختم مبيكسرش كاش الـedge هنا لأن المسار بيتنضّف من الـquery
+     📌   قبل الطلب ⇒ المفتاح = المسار بس ⇒ الـedge بيقدّم النسخة
+     📌   القديمة (المتخزّنة) لحد ما سنة الكاش تنتهي. */
+  /* ⭐⭐⭐ ١٤ ديسمبر ٢٠٢٦ — F-010: دايمًا نطلب إعادة التحقق من الـedge
+     📌 السبب: الـquery (ختم ?v=) بيتشال من المسار قبل الطلب من ASSETS
+     📌   ⇒ مفتاح كاش الـedge = المسار من غير الختم ⇒ الختم الجديد
+     📌   مبيكسرش الكاش ⇒ الـedge بيقدّم النسخة القديمة لحد ما سنة
+     📌   الكاش تنتهي.
+     📌 الأثر المقيس: الإنتاج كان بيقدّم octa.css من ١٤ نوفمبر و
+     📌   octa-app.js من ١٥ نوفمبر، رغم إن الـHTML كان من ١٤ ديسمبر
+     📌   ⇒ إصلاح الصفحة الفاضية على الموبايل (F-001..F-004) كان
+     📌   مش شايف للزائر أصلاً.
+     ✅ الحل: no-cache في الطلب ⇒ إعادة تحقق سريعة من نفس الـedge
+     📌   (من غير إعادة تحميل للزائر). والمتصفح لسه بيخزّن سنة من
+     📌   الـرد (immutable) والرابط الجديد (?v=) = كاش جديد آمن. */
+  h.set('Cache-Control', 'no-cache');
+  h.set('Pragma', 'no-cache');
   /* ⛔⛔⛔ ٢٥ أكتوبر ٢٠٢٦ — ⭐ bypass كامل للـedge cache
   📌 ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌
   📌 ⛌ ⛌.cf.cacheEverything=false + cacheTtl=0 ⇒ المتصفح/الـedge
@@ -2088,7 +2101,9 @@ async function handle(request, env, ctx) {
       return new Response(pageHtml, { status: res.status, headers: h });
     }
     if (/\.(js|mjs|css)$/.test(url.pathname)) {
-      const res = await assetsFresh(env, request, { static: true });
+      /* ⭐⭐⭐ ١٤ ديسمبر ٢٠٢٦ — F-010: بدون static ⇒ إعادة تحقق دايمًا
+         📌   (شوف assetsFresh) ⇒ النشر الجديد بيوصل للزائر فورًا. */
+      const res = await assetsFresh(env, request);
       const h = new Headers(res.headers);
       /* ⛌⛌⛌ لازم نمسح كل الـcache-control القديم ونحط واحد
        📌 ⛌ ⛌ ⛌ (لأن الـ_headers بيحط ٣ قواعد متلاصقة)

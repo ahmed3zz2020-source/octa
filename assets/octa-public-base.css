@@ -1,0 +1,961 @@
+/* ═══════════════════════════════════════════════════════════════
+   🪶 octa-public-base.css — الشرائح الأساسية للصفحة العامة
+   ───────────────────────────────────────────────────────────────
+   📌 ليه الملف ده؟
+      الصفحة العامة (market.html) كانت بتحمّل octa.css كله
+      (٤٠٧ ك.ب) و٩٧٪ من قواعده ما بتلمسش أي عنصر فيها.
+      ⛔ على شبكة ٣G الطلب ده وحده كان بياخد ~٤٫٥ ثانية.
+   ✅ الملف ده = نفس قواعد octa.css اللي بتلمس الصفحة العامة فعلاً
+      (مقيسة على الصفحة الحيّة + كل الحالات بعد التفاعل)
+      + كل بلوكات @media/@keyframes/@font-face/@supports.
+   ⛔ التطبيق الرئيسي (index.html) لسه بيحمّل octa.css كامل —
+      متلمسش هنا. الصفحة العامة بس (market.html) هي اللي بتستخدم ده.
+   📌 مرتّب بنفس ترتيب octa.css الأصلي ⇒ ترتيب الـcascade زي ما هو.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ═══════════════════════════════════════════════════
+  OCTA — التنسيق الكامل (مستخرج من index.html)
+  الحجم: 244KB
+  ═══════════════════════════════════════════════════ */
+
+/* ═══ CSS block 0 ═══ */
+  /* ✅ المتغيرات (:root + body.light) كلها في assets/octa-tokens.css — المصدر الوحيد.
+   ⛔ ٢٥ أكتوبر ٢٠٢٦: كانت هنا بلوكات مكرّرة كانت بتكسد الثيمين. */  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+  /* 🛡️ خلفية الـhtml — لو الـbody اتعطل، الألوان ماتبقاش بيضاء */
+  html { background: var(--pri);
+  /* ⛔⛔⛔ قفل انزلاق الصفحة أفقياً على التابلت.
+     السبب: الـbody كان عنده overflow-x:hidden والـhtml لأ — فبيبقى الـbody
+     صندوق تمرير جوّه نفسه. أول ما المستخدم يحبّ شريط أفقي (mktbar/filters/toolbar)
+     السحب بيسلّم للـbody، والصفحة كلها بتتزحلقش يمين/شمال جنب. مرجع التصميم:
+     screenshot بتاع أحمد على التابلت.
+     `clip` مش `hidden` لأن clip ما بيعملش صندوق تمرير خالص. */
+  overflow-x: clip; overscroll-behavior-x: none; }
+
+  body.light { background: #f4f6f9; }
+
+  html.light { background: #f4f6f9; }
+
+  body {
+  background: radial-gradient(ellipse at top, var(--pri2) 0%, var(--pri) 70%);
+  color: var(--txt);
+  font-family: 'Cairo', 'Tajawal', system-ui, -apple-system, sans-serif;
+  line-height: 1.6; overflow-x: clip; overscroll-behavior-x: none;
+  min-height: 100vh;
+  }
+
+  button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+
+  input, select { font-family: inherit; }
+
+  img { max-width: 100%; display: block; }
+
+  a { color: inherit; text-decoration: none; }
+
+  @keyframes tickerScroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+  }
+
+  @media (max-width: 600px) { .quick-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  @media (max-width: 700px) {
+  .tm-split { grid-template-columns: 1fr; }
+  .tm-toolbar { flex-direction: column; align-items: stretch; }
+  .tm-meta { justify-content: center; }
+  }
+
+  @keyframes tvFade { from { opacity: 0; } to { opacity: 1; } }
+
+  @media (max-width: 640px) {
+  .tv-modal-box { max-height: 95vh; }
+  .tv-modal-head { flex-wrap: wrap; }
+  .tv-modal-title { font-size: 0.92rem; }
+  }
+
+  @media (max-width: 640px) {
+  .df-label { min-width: 100%; }
+  .div-table { font-size: 0.78rem; }
+  }
+
+  /* ============ OCTA AI ANIMATION ============ */
+  @keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.15); opacity: 0.7; }
+  }
+
+  @media (max-width: 700px) {
+  .compare-tv-section { grid-template-columns: 1fr; }
+  }
+
+  @keyframes pulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:0.4; transform:scale(1.3); } }
+
+  @media (max-width: 480px) {
+  .oc-disc { padding: 12px 13px; }
+  .oc-disc-l { font-size: .74rem; line-height: 2.1; }
+  }
+
+
+  /* ============ ANIM ============ */
+  @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (max-width: 700px) {
+  .intel-grid-2 { grid-template-columns: 1fr; }
+  .intel-price { font-size: 1.8rem; }
+  .score-circle { width: 100px; height: 100px; }
+  .score-circle .sc-val { font-size: 1.6rem; }
+  }
+
+  @media (min-width: 760px) { .dash-tbl-hint { display: none; } }
+
+  @media (min-width: 560px) {
+    .sh-summary { grid-template-columns: repeat(4, 1fr); }
+    .sh-controls { flex-direction: row; align-items: center; }
+    .sh-input { flex: 1 1 auto; width: auto; }
+    .sh-select { flex: 0 0 150px; width: auto; }
+  }
+
+  /* ⛔⛔⛔ الموبايل  الأذرع الثمانية  ماكانوش بيظهروا
+  غير أربع  والباقي بيختفي تحت  من غير scroll.
+  ⛌ الحل  صف واحد  وتمرير أفقي  زي كل التطبيقات.
+  ⛌ بإصبعك  swipe  شوف الباقي  ونص بعدي بيوضح
+  إن في حاجة زيادة. */
+  @media (max-width: 760px) {
+  .arms-bar {
+  display: flex;
+  grid-template-columns: none;
+  gap: 8px;
+  padding: 0 12px 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;}
+  .arms-bar::-webkit-scrollbar { display: none; }
+  .arm-btn {
+  flex: 0 0 auto;
+  min-width: 82px;
+  scroll-snap-align: start;
+  }
+  /* ⭐ تلميح  «في فلاتر بعدي»  عشان المستخدم يعرف
+  إن عليه يمرر  مش فاكر إن في حاجة مخفية. */
+  .arms-bar::after {
+  content: '';
+  flex: 0 0 4px;
+  }
+  }
+
+
+  @media (max-width: 640px) {
+  .si-hero { padding: 18px; }
+  .si-price { font-size: 2rem; }
+  .si-code { font-size: 1.35rem; }
+  .si-tab { padding: 8px 12px; font-size: .78rem; }
+  }
+
+  @media (max-width:560px){ .si-stats { grid-template-columns: repeat(2,1fr); } }
+
+  @media (max-width:760px){ .ob-wrap { grid-template-columns: 1fr; } }
+
+  @keyframes obpulse { 0%,100%{ opacity:1 } 50%{ opacity:.25 } }
+
+
+
+  /* ══════════════════════════════════════════════════════════════
+  📱 الموبايل — تصميم مختلف تماماً
+  الهيدر كان بياخد 36% من الشاشة → ضغطناه لـ ~150px + إخفاء تلقائي
+  ══════════════════════════════════════════════════════════════ */
+  @media (max-width: 760px) {
+
+  /* ① الهيدر — سياسات أفقية — صف واحد */
+  .octa-brand { padding: 7px 12px; gap: 8px; }
+  .octa-logo { gap: 6px !important; }
+  .octa-logo .octa-mark { width: 30px !important; height: 30px !important; font-size: 1rem !important;
+  border-radius: 9px !important; line-height: 1; }
+  .octa-logo:hover .octa-mark { transform: none; }
+  .octa-wordmark .w1 { font-size: 1.05rem; }
+  .octa-wordmark .w2 { display: none; }  /* الوصف الإنجليزي */
+  .octa-clock { display: none; }  /* كارت الساعة */
+  .theme-toggle { width: 34px; height: 34px; font-size: .92rem; }
+  .top-bar { display: none !important; }  /* الشريط القديم المكرر */
+
+  /* ② الأذرع — صف أفقي واحد قابل للسحب */
+  .arms-bar {
+  display: flex !important; gap: 6px; padding: 4px 12px 6px !important;
+  overflow-x: auto; scroll-snap-type: x proximity;
+  scrollbar-width: none; -ms-overflow-style: none;
+  overscroll-behavior-x: contain;}
+  .arms-bar::-webkit-scrollbar { display: none; }
+  .arm-btn {
+  flex: 0 0 auto; scroll-snap-align: start;
+  flex-direction: row; gap: 6px; padding: 7px 11px; min-width: 0;
+  border-radius: 11px;
+  }
+  .arm-btn .a-ico { font-size: 1.02rem; }
+  .arm-btn .a-name { font-size: .72rem; }
+  .arm-btn .a-num {
+  position: static; min-width: 14px; height: 14px; line-height: 14px;
+  font-size: .52rem; background: rgba(212,175,55,.16);
+  }
+  .arm-btn:hover { transform: none; }
+
+  /* ③ شريط الأدوات — ينطوي ورا زرار */
+  .toolbar-wrap {
+  padding: 0; border-top: 1px solid var(--line); position: relative;
+  display: flex; flex-direction: column;  /* عمودي عشان الزرار مغطيّش الأزرار */
+  }
+  /* ⛌ القواعد القديمة هنا كانت بتلغي كل الـtoolbar وتخبّي ⚙️.
+  دلوقتي الكود الجديد (آخر الملف) هو اللي يتحكّم. */
+  .m-tools-btn { display: flex !important; order: 1; }
+  .toolbar { order: 2; }
+  .tool-btn { padding: 7px 12px; font-size: .76rem; }
+
+  /* ④ إخفاء تلقائي عند النزول
+  ⛌ الكود القديم كان بيعمل translateY(-100%) على الـtopbar كله،
+  فشريط الأدوات كان بيختفي معاه — وده اللي كان بيحصل على الموبايل.
+  دلوقتي بنقفل الصفّين الفوقانيين بس (الشعار + الأذرع)
+  وشريط الأدوات بيفضل ظاهر في آخر الهيدر. */
+  .octa-topbar .octa-brand {
+  max-height: 520px; opacity: 1; overflow: hidden;
+  transition: max-height .25s cubic-bezier(.4,0,.2,1), opacity .18s linear;
+  }
+  /* ⛔⛔⛔ ⭐ السبب 
+  ⛌ `overflow: hidden`  كان معمول على الـ.arms-bar كمان
+  وده كان بيلغي التمرير الأفقي  فالأذرع
+  الباقية  «٤»  كانت ثابتة  ومش بتتحرك.
+  ⛔ الحل  الـarms-bar  ياخد overflow: auto  مش hidden. */
+  .octa-topbar .arms-bar {
+  max-height: 520px; opacity: 1; overflow-x: auto; overflow-y: hidden;
+  transition: max-height .25s cubic-bezier(.4,0,.2,1), opacity .18s linear;
+  overscroll-behavior-x: contain;}
+  /* ⛔⛔⛔ اتعطّل 2026-10-15 — قرار المستخدم.
+     كان: .octa-topbar.hide-top .octa-brand, .arms-bar { max-height:0; opacity:0 }
+     ⛔ الـmax-height بيعمل إعادة تخطيط للصفحة كلها (reflow)، فأي وقفة
+        في السكرول كانت بتخلي شريط الأدوات يقفز.
+     ⛔ الهيدر ثابت دلوقتي. القواعد دي محفوظة كمرجع بس مش مفعّلة —
+        لو حبيت ترجّعها، شيل علامة ⛔ من السطر اللي تحت وحيّد التحقّق. */
+  .octa-topbar.hide-top .octa-brand,
+  .octa-topbar.hide-top .arms-bar { /* ⛔ معطّل — مفيش انكماش */ }
+  .m-scrim { display: none; position: fixed; inset: 0; background: rgba(4,10,18,.5); z-index: 55; }
+  .m-scrim.on { display: block; }
+
+  /* ⑤ البطاقات — مساحات أوسع */
+  .uc-body { padding: 0 13px 13px; }
+  .uc { margin-bottom: 9px; }
+  .os-top { grid-template-columns: repeat(auto-fill, minmax(142px,1fr)); gap: 9px; }
+  .os-card { padding: 12px 10px; }
+  .pt-hero { padding: 16px 14px 14px; }
+  .pt-ico { font-size: 1.9rem; }
+  .pt-t { font-size: 1.2rem; }
+  .pt-s { font-size: .74rem; }
+  .si-tabs { overflow-x: auto; scrollbar-width: none;
+  overscroll-behavior-x: contain;}
+  .si-tabs::-webkit-scrollbar { display: none; }
+  .si-tab { flex: 0 0 auto; font-size: .74rem; padding: 9px 12px; }
+  .ob-row { font-size: .7rem; grid-template-columns: 26px 1fr 56px 1fr 56px 26px; min-height: 30px; }
+  .edu-banner { padding: 0 12px; }
+  .octa-credit { padding: 0 12px 26px; }
+  .oc-own { font-size: .8rem; padding: 9px 14px; }
+  .oc-warn { font-size: .68rem; }
+  }
+
+  @media (max-width:760px){
+  .sp-bar { flex-wrap: wrap; }
+  .sp-search { flex: 1 1 100%; }
+  .sp-select { flex: 1; padding: 11px 10px; }
+  .sp-grid { grid-template-columns: 1fr; }
+  .sp-card { padding: 12px; }
+  }
+
+
+
+
+
+  /* ═══تحسين الأخضر على الداكن — تباين مريح للعين ═══ */
+  :root, body.dark { --secTxt:var(--up2); }
+
+  body.light { --secTxt:#046b4e; }
+
+  @media (max-width:900px){ .fz-hero-in { grid-template-columns:1fr; gap:18px; padding:18px; } }
+
+  @keyframes fzStar { 0%,100%{opacity:1} 50%{opacity:.35} }
+
+  @media (max-width:640px) {
+    .tf-modal-title { font-size:1rem; }
+    .tf-modal-box { padding:10px 10px 50px; }
+    .tf-modal-close { width:36px; height:36px; }
+  }
+
+  @media (max-width:520px){ .flt-h-ex { grid-template-columns:1fr; } }
+
+  @keyframes pickPulse {
+  0%,100% { box-shadow:0 0 0 4px rgba(212,175,55,.14), 0 4px 14px rgba(212,175,55,.3); }
+  50%  { box-shadow:0 0 0 8px rgba(212,175,55,.05), 0 4px 18px rgba(212,175,55,.45); }
+  }
+
+  @media (prefers-reduced-motion: reduce){ .pick-plus.ready { animation:none; } }
+
+  @media(max-width:560px){
+  .dv-row { grid-template-columns:46px 1fr; gap:9px; padding:10px 11px; }
+  .dv-row .dv-date { grid-area:1/1; width:46px; }
+  .dv-row-who { grid-area:1/2; }
+  /* ⭐ الشريط السفلي — صف واحد مرن يمتل·· على كل العرض */
+  .dv-strip { grid-area:2/1/auto/-1; display:flex; align-items:center; gap:9px;
+  flex-wrap:wrap; padding-top:9px; border-top:1px dashed var(--line); }
+  .dv-cellv { text-align:start; }
+  .dv-cellv.dis { margin-inline-end:auto; }
+  .dv-row .dv-days { margin-inline-start:auto; padding:4px 9px; font-size:.68rem; }
+  .dv-row .dv-cellv b { font-size:.86rem; }
+  .dv-row-who em { font-size:.64rem; }
+  }
+
+  @media (max-width:760px){
+  .dv-kpis { grid-template-columns: repeat(2,1fr); gap: 8px; }
+  .dv-kpi { padding: 12px 10px; }
+  .dv-kpi-v { font-size: 1.35rem; }
+  .dv-next-row { flex-wrap: wrap; row-gap: 9px; }
+  .dv-ni { flex: 1 1 100%; order: 1; }
+  .dv-date { order: 0; }
+  .dv-nv { order: 2; flex: 1 1 100%; text-align: right;
+  display:flex; align-items:center; gap:9px; flex-wrap:wrap;
+  padding-top:9px; border-top:1px dashed var(--line); }
+  .dv-nv > b { flex-shrink:0; }
+  .dv-ratio { margin-top:0; flex:0 0 auto; }
+  .dv-price { margin-top:0; flex:1; }
+  .dv-days { margin-top:0; }
+  .dv-nv { text-align: left; }
+  }
+
+  @media (max-width: 780px) { .side-by-side { grid-template-columns: 1fr; } }
+
+  @media (max-width: 900px) { .ticker-row-scroll { grid-template-columns: repeat(3, 1fr); } }
+
+  @media (max-width: 500px) { .ticker-row-scroll { grid-template-columns: repeat(2, 1fr); } }
+
+  @media (max-width: 800px) { .ga-grid { grid-template-columns: repeat(2, 1fr); } }
+
+
+
+  /* ══════ MARKETS PAGE ══════ */
+
+/* ✅ المتغيرات موحّدة في octa-tokens.css */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
+body{margin:0;padding:0 10px 50px;
+  background:radial-gradient(1200px 600px at 50% -10%,#12283f 0%,var(--pri) 55%);
+  color:var(--txt);font-family:"Tajawal","Cairo",system-ui,sans-serif;min-height:100vh}
+
+.up{color:var(--sec)}
+.down{color:var(--red2)}
+
+@keyframes sp{to{transform:rotate(360deg)}}
+
+
+
+  /* ═══ كارت القرار Modal ═══ */
+  @keyframes omIn { from { opacity:0; transform:scale(.97) translateY(8px);} to { opacity:1; transform:none;} }
+
+  @keyframes omInB { from { opacity:0; transform:translateY(12px);} to { opacity:1; transform:none;} }
+
+  @media(max-width:700px){.dc-cols{grid-template-columns:1fr}}
+
+  @media (min-width: 700px) { .te-overlay { align-items: center; } }
+
+  @keyframes vsp { to { transform: rotate(360deg); } }
+
+  @media (max-width:900px){ .mini-row.c6{grid-template-columns:repeat(3,1fr)} }
+
+  @media (max-width:560px){ .mini-row.c4,.mini-row.c6{grid-template-columns:repeat(2,1fr)} }
+
+  @media (max-width: 800px) { .dual-search { grid-template-columns: 1fr; } }
+
+@media (max-width: 480px) {
+  .st-kpis { grid-template-columns: repeat(2, 1fr); }
+  .st-k { flex-basis: 74px; font-size: .72rem; }
+  .st-v { flex-basis: 38px; font-size: .72rem; }
+}
+
+@keyframes auPulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 var(--upSoft); }
+  50% { opacity: .6; box-shadow: 0 0 0 4px transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .au-mkt.on .au-dot { animation: none; }
+  .au-bar, .au-mkt { transition: none; }
+}
+
+
+/* ── الشاشات: التابلت الأساس، الموبايل تاني ──
+  📌 900px: الاسم بيقصر بس الكارت بيفضل كامل.
+  📌 480px: «مرحبا» بتتخفي (الاسم وافى)، والكل يصغر شوية. */
+@media (max-width: 900px) {
+  .au-bar { font-size: .72rem; gap: 6px; }
+  .au-name { max-width: min(8rem, 26vw); }
+  .au-mkt { font-size: .69rem; padding: 3px 8px; }
+}
+
+@media (max-width: 480px) {
+  .au-bar { padding: 2px 9px 2px 5px; gap: 5px; }
+  .au-hi { display: none; }          /* الاسم وافى لوحده */
+  .au-name { max-width: min(6.5rem, 24vw); }
+  .au-mkt { padding: 2px 7px; font-size: .67rem; gap: 4px; }
+  .au-dot { width: 6px; height: 6px; }
+}
+
+/* 📌 عرض ضيق فعلاً (≤360) — الكارت يفضل سليم */
+@media (max-width: 360px) {
+  .au-name { max-width: 5.5rem; }
+}
+
+@media (max-width: 480px) {
+  .au-bar { font-size: .7rem; padding: 5px 10px; top: 8px; left: 8px; }
+  .au-box { padding: 22px 16px 18px; }
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+  🚪 بوابة الدخول — ملء الشاشة على الموبايل
+  ──────────────────────────────────────────────────────────────
+  ⛔ كل الألوان من الـtokens (octa-tokens.css) — ممنوع hex هنا.
+  📌 القاعدة: **الشاشة** هي اللي بتتغيّر، مش كل شاشة لوحدها.
+  · موبايل  → الكارت بياخد الشاشة كلها، والفراغ بيتوزّع
+  · ≥ ٧٠٠px → الكارت بيرجع في النص بعرض أقصى ٤٢٠
+  (٧٠٠ مش ٨٢٠ عشان تابلت ٧٦٨×١٠٢٤ يبقى كارت زي ما هو)
+  📌 مافيش شاشة استثنائية: القواعد دي على الهيكل نفسه
+  (#gate › .gt-body › .gt-box › #gt-form) — فأي شاشة جديدة
+  بتاخد نفس المعالجة من غير سطر واحد زيادة.
+  ══════════════════════════════════════════════════════════════ */
+
+/* ⓪ الحاوية — الطول الديناميكي + قصّ النوتش.
+  ⛔ 100dvh مش 100vh: في متصفح الموبايل 100vh = الشاشة من غير
+  شريط العنوان، فالبوابة كانت بتقفز وبتقطع نص الكارت.
+  ⛔ الحاشية من الـsafe-area: النوتش فوق والشريط تحت. */
+#gate {
+  background: var(--bg) !important;
+  height: 100vh;  /* متصفحات/webviews من غير dvh */
+  height: 100dvh;  /* الطول الحقيقي مع شريط العنوان */
+  max-width: 100vw;
+  overscroll-behavior: none;  /* ⛔ مفيش سحب لتحت ولا rubber-band */
+  padding:
+  env(safe-area-inset-top, 0px)
+  env(safe-area-inset-right, 0px)
+  env(safe-area-inset-bottom, 0px)
+  env(safe-area-inset-left, 0px);
+}
+
+@supports not (height: 100dvh) {
+  #gate { height: 100vh; }
+}
+
+
+/* 🖥️ الهيكل كله عمود: شريط فوق (ثابت) + محتوى (مرن) */
+.gt-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;  /* ⛔ البوابة نفسها مابتتمرّش — التمرير جوه */
+  overscroll-behavior: none;
+  /* ⛔ لازم لون صراحة: البوابة شايلة ألوان النهاري، فلو ورثنا لون
+  الـbody (نص غامق على خلفية غامقة) — الكلام بيختفي. */
+  color: var(--txt);
+  font-family: inherit;
+}
+
+/* 📌 الشريط العلوي — عنوان يمين · زرار شمال */
+.gt-top {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px 6px;
+  flex: 0 0 auto;
+}
+
+.gt-top-t {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--txt);
+}
+
+.gt-top-b {
+  padding: 6px 2px;
+  font-family: inherit;
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition: color var(--t1);
+}
+
+.gt-top-b:hover { color: var(--gold); }
+
+
+/* 📌 الوسط — هو اللي بيرن، وهو الوحيد اللي بيتمرّ لو المحتوى
+  أطول من الشاشة (شاشة التسجيل على ٣٦٠ مثلاً). */
+.gt-body {
+  flex: 1 1 auto;
+  min-height: 0;  /* ⛔ بدونها الـflex مش بيعرف يقسّم الشاشة */
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  justify-content: safe center;  /* ⛔ مافيش قصّ من فوق لو المحتوى طويل */
+  padding: 2px 16px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+
+/* 📌 الكارت — على الموبايل الشاشة نفسها هي الكارت:
+  مافيش إطار ولا خلفية ولا حاشية عمودية. */
+.gt-box {
+  width: 100%;
+  max-width: 460px;
+  flex: 1 1 auto;  /* ياخد باقي الارتفاع */
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  text-align: center;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* 📌 المحتوى — عمود واحد بيتوزّع على طول الشاشة */
+#gt-form {
+  flex: 1 1 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 📌 التوزيع: الشاشة اللي فيها لوحة (دخول · كود · باسورد جديد ·
+  تسجيل) → الشريط فوق والجملة في النص واللوحة تحت، زي الصور
+  دي بالظبط. 📌 والشاشة من غير لوحة (اختيار · نسيان · مساعدة)
+  → الكلام في نص الشاشة.
+  ⛔ :has() مش موجودة في webview قديم = المحتوى بيفضل متجمّع
+  فوق وخلاص — مافيش حاجة بتتكسر. */
+.gt-box:not(:has(.gt-pad)) #gt-form { justify-content: safe center; }
+
+
+.gt-ico {
+  font-size: 2.6rem;
+  line-height: 1;
+  margin-bottom: 10px;
+}
+
+.gt-h {
+  margin: 0 0 6px;
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -.4px;
+}
+
+.gt-sub {
+  margin: 0 0 18px;
+  font-size: .85rem;
+  color: var(--muted);
+}
+
+.gt-go {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 13px;
+  font-size: .93rem;
+  font-weight: 700;
+  font-family: inherit;
+  color: #0d1117;
+  background: var(--gold);
+  border: none;
+  border-radius: 11px;
+  cursor: pointer;
+}
+
+.gt-go:disabled { opacity: .55; cursor: wait; }
+
+.gt-go.alt {
+  margin-top: 9px;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--line);
+  font-weight: 600;
+}
+
+.gt-note {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+  font-size: .71rem;
+  color: var(--muted);
+  opacity: .85;
+  line-height: 1.8;
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+  🖥️ التابلت واللاب (≥ ٧٠٠px) — الكارت في النص
+  ──────────────────────────────────────────────────────────────
+  📌 هنا البوابة بترجع كارت حقيقي: عرض أقصى ٤٢٠px، وسط عمودي،
+  ومن غير أي تمديد على طول الشاشة.
+  ══════════════════════════════════════════════════════════════ */
+@media (min-width: 700px) {
+  .gt-top { padding: 16px 18px 4px; }
+  .gt-body { padding: 6px 20px 24px; }
+  .gt-box {
+  flex: 0 1 auto;  /* ⛔ مابيشدش على طول الشاشة — في النص */
+  max-width: 420px;
+  padding: 26px 22px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--r4);
+  background: var(--card);
+  box-shadow: var(--sh3);
+  }
+  /* ⛌ شاشات الأرقام والشيفرة: الشاشة نفسها هي الكارت (من غير إطار) */
+  .gt-box.pin,
+  .gt-box.code:not(.card) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  }
+  .gt-box.bio {
+  padding: 28px 20px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--r4);
+  background: var(--card);
+  box-shadow: var(--sh3);
+  }
+  /* 📌 على الشاشات الكبيرة المحتوى بيتجمّع في النص تاني */
+  #gt-form { justify-content: center; }
+  .gt-box:has(.gt-pad) #gt-form > :first-child,
+  .gt-box:has(.gt-pad) .gt-pad { margin-top: 0; }
+  .gt-ico { font-size: 2.9rem; margin-bottom: 12px; }
+  .gt-h { font-size: 1.5rem; }
+  .gt-box.pin .gt-ico { font-size: 2.2rem; margin-bottom: 6px; }
+  .gt-box.pin .gt-h,
+  .gt-box.code .gt-h { font-size: 1.12rem; }
+  .gt-box.code .gt-ico { font-size: 2.2rem; margin-bottom: 6px; }
+  .gt-box.bio .gt-ico { font-size: 3.2rem; margin-bottom: 10px; }
+  .gt-box.bio .gt-h { font-size: 1.2rem; }
+}
+
+
+/* ═══ الاستجابة ═══ */
+
+/* التابلت والديسكتوب: الـsidebar جنب الشاشة دايماً */
+@media (min-width: 1100px) {
+  body.sb-open { padding-right: 268px; }
+  body.sb-open .sb-scrim { display: none !important; }
+  #sideHost { transform: translateX(100%); }
+  body.sb-open #sideHost { transform: translateX(0); }
+}
+
+
+/* الموبايل: الـsidebar فوق المحتوى + زرار فتح */
+@media (max-width: 1099px) {
+  #sideHost { width: 84vw; max-width: 300px; }
+  .sb-i { padding: 12px 12px; }  /* هدف لمس أكبر */
+  .sb-t b { font-size: .9rem; }
+  .sb-t i { font-size: .7rem; }
+}
+
+/* ⛌ قبل: الزرار كان مخفي فوق 1100px، يعني على الديسكتوب
+  مفيش طريقة تفتح الـsidebar أصلاً.
+  دلوقتي: ظاهر دايماً — بس على الديسكتوب بيفتح الشاشة-Rh side. */
+@media (min-width: 1100px) { .sb-toggle { display: inline-flex; } }
+
+
+@media (max-width: 768px) {
+  .tb-row { padding: 4px 8px; gap: 4px; }
+  .tb-row .tool-btn { padding: 7px 9px; }
+  .tb-btn { width: 32px; height: 32px; }
+}
+
+:root[data-theme="light"] .set-overlay,
+body.light .set-overlay {
+  --set-bg:  var(--set-on-fg);
+  --set-bg2:  #f5f7fa;
+  --set-row:  rgba(15,27,43,.035);
+  --set-row-h:  rgba(15,27,43,.07);
+  --set-ink:  #0f1b2b;  /* 16.1:1 */
+  --set-ink2:  #4a5a6d;  /* 7.4:1  */
+  --set-line:  rgba(15,27,43,.12);
+  --set-line2:  rgba(15,27,43,.2);
+  --set-ac-ink:  var(--gold3);  /* 6.8:1 — مش الذهبي الفاتح (3.8) */
+  --set-ac-bg:  rgba(154,123,24,.1);
+  --set-bad:  #b91c1c;  /* 6.0:1 */
+  --set-bad-solid:#b91c1c;  /* أبيض عليه 6.5:1 */
+  --set-on-bg:  var(--gold3);  /* 7.2:1 مع أبيض */
+  --set-on-fg:  var(--set-on-fg);
+  --set-warn-bg: rgba(180,83,9,.1);
+  --set-ok-bd:  rgba(4,120,87,.38);
+  --set-warn-bd: rgba(180,83,9,.38);
+  --set-bad-bd:  rgba(185,28,28,.38);
+  --set-shadow:  0 20px 60px rgba(15,27,43,.25);
+}
+
+@media (min-width: 700px) { .set-overlay { padding: 18px; } }
+
+@media (min-width: 700px) { .set-panel { border-radius: 22px; border-bottom: 1px solid var(--set-line); } }
+
+@media (min-width: 560px) {
+  .set-tabs { display: grid; grid-template-columns: repeat(5, 1fr); overflow: visible; }
+  .set-tab { justify-content: center; padding: 8px 6px; }
+}
+
+@media (max-width: 430px) {
+  .set-row { flex-wrap: wrap; }
+  .set-r-c { margin-inline-start: 0; width: 100%; }
+  .set-r-c > .set-seg, .set-r-c > .set-dots { width: 100%; }
+}
+
+@media (pointer: coarse) { .set-seg-b { min-height: 40px; padding: 8px 13px; } }
+
+
+@media (pointer: coarse) {
+  .set-sw { width: 94px; height: 34px; }
+  .set-sw i { width: 28px; height: 28px; inset-block-start: 2px; }
+  .set-sw::after { font-size: 12.5px; inset-inline-end: 15px; }
+  .set-sw.on::after { inset-inline-end: auto; inset-inline-start: 15px; }
+  [dir="rtl"] .set-sw.on i { transform: translateX(-62px); }
+  [dir="ltr"] .set-sw.on i { transform: translateX(62px); }
+}
+
+@media (pointer: coarse) { .set-dot { width: 38px; height: 38px; } }
+
+@media (pointer: coarse) { .set-overlay input[type="range"] { width: 100%; flex: 1 1 auto; height: 40px; } }
+
+@media (pointer: coarse) { .set-tvis, .set-remove { width: 40px; height: 40px; } .set-tmv button { width: 36px; height: 27px; } }
+
+@media (pointer: coarse) { .set-chip { min-height: 42px; } }
+
+
+@media (prefers-reduced-motion: reduce) {
+  .set-panel *, .set-toast { transition-duration: .001ms !important; animation-duration: .001ms !important; }
+}
+
+
+@media (max-width: 760px) {
+  .af-grid { grid-template-columns: 1fr; }
+  .af-t { font-size: .7rem; }
+  .af-t th, .af-t td { padding: 7px 4px; }
+  /* ⭐ الموبايل: نخفي الترتيب والقطاع ⇒ الأرقام تبان من غير سحب أفقي.
+     (الجدول كان بيتمرير يمين/شمال وعمود التقييم كان بره الشاشة.) */
+  .af-t th:nth-child(1), .af-t td:nth-child(1),
+  .af-t th:nth-child(3), .af-t td:nth-child(3) { display: none; }
+  .af-nm { font-size: .6rem; max-width: 86px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* ⭐ وحدة «من 100» سطر تحتها ⇒ عمود أضيق */
+  .af-th-u { display: block; font-size: .58rem; line-height: 1.2; }
+}
+
+@media (max-width: 700px) { .af-diff { grid-template-columns: 1fr; } }
+
+@keyframes gtShake {
+  10%, 90% { transform: translateX(-3px); }
+  20%, 80% { transform: translateX(5px); }
+  30%, 50%, 70% { transform: translateX(-8px); }
+  40%, 60% { transform: translateX(8px); }
+}
+
+/* 📌 الشاشة الديماها: لو المتصفح بيعرف dvh نحسب المقاس منه.
+  ⛔ الـenv جوه المعادلة: النوتش بياخد من الطول، واللوحة
+  لازم تعرف ده عشان ماتكبرش علىIPSوتطلع بره الشاشة. */
+@supports (height: 100dvh) {
+  .gt-pad {
+  --k: clamp(
+  48px,
+  min(
+  (100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 56px) / 3,
+  (100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - var(--fit)) / 4
+  ),
+  var(--kmax)
+  );
+  }
+}
+
+
+/* 📌 التابلت واللاب — مقاس زرار اللوحة كامل (مابيتحسبش من dvh) */
+@media (min-width: 700px) {
+  .gt-pad { --k: 84px; --g: 10px; }
+  .gt-box.reg .gt-pad,
+  .gt-box.code .gt-pad { --k: 76px; --g: 9px; }
+}
+
+/* ⛔⭐ موبايل/تابلت أفقي (العرض كبير والارتفاع قصير):
+  الرقم الثابت ٨٤px كان بيطلع اللوحة بره الشاشة 
+  هنا بنرجّعه يحسب من 100dvh زي الموبايل الطولي. */
+@media (min-width: 700px) and (max-height: 560px) {
+  .gt-pad { --k: clamp(48px, (100dvh - var(--fit) - 40px) / 4, 84px); }
+  .gt-box.reg .gt-pad,
+  .gt-box.code .gt-pad { --k: clamp(46px, (100dvh - var(--fit) - 36px) / 4, 76px); }
+}
+
+@keyframes gtSpin { to { transform: rotate(360deg); } }
+
+@keyframes gtBioPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.13); opacity: .62; }
+}
+
+
+/* 📌 الشاشة دي فيها إيميل وزرار — تاخد نفس كارت شاشة الدخول
+  بالظبط (الباقي متظبّط في بلوك ٧٠٠ فوق).
+  ⛌ مقاس لوحة الأرقام متظبّط في بلوك .gt-pad (--fit). */
+@media (max-width: 380px) {
+  .gt-box.code .gt-code-row { gap: 6px; }
+}
+
+  /* 📌 التابلت هو الأساس — 4 في الصف. الموبايل 2. والكبير 8. */
+  @media (min-width: 700px) {
+  .fz-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2) var(--s3); }
+  }
+
+  /* ⛔ (16 أكتوبر 2026) الـthreshold كان 1280 فالتابلت الأفقي (~1180)
+     كان بيقسّم الـ8 على صفين. نزّلناه لـ1100 عشان التابلت يعرض
+     الـ8 كلهم في صف واحد زي التصميم اللي طلبه أحمد. */
+  @media (min-width: 1100px) {
+  .fz-tabs { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+  }
+
+  @media (min-width: 1280px) {
+  .fz-tab { font-size: .8rem; padding: 9px 4px; gap: 5px; }
+  .fz-tab-i { font-size: 1rem; }
+  .fz-tab-n { font-size: .6rem; padding: 1px 5px; }
+  }
+
+  /* ☝️ الجدول على التابلت: زوّم خفيف عشان العمود يبقى مقروء */
+  @media (min-width: 700px) {
+  .flt-tbl { font-size: .79rem; }
+  .flt-tbl th { font-size: .72rem; }
+  }
+
+  @media (min-width: 900px) { .rd { padding: 20px; } }
+
+  /* أفقي صغير (تابلت مقفول) — 5 في صف بزحمة، فخلّيها 3 */
+  @media (min-width: 700px) and (max-height: 560px) {
+  .bp5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+  [data-tip]::after, [data-tip]::before, .bp5-tx { transition: none; }
+  }
+
+  /* 📌 التابلت هو الأساس — التصغير من 1024 بكسل بس */
+  @media (min-width:1024px) {
+  .octa-q { width:34px; height:34px; }
+  .octa-q > span { width:24px; height:24px; font-size:.8rem; }
+  }
+
+
+/* 📌 الموبايل: الشريط بيفضل مقروء — النص بيلفّ، والزر 44 بكسل زي ما هو. */
+@media (max-width: 460px) {
+  #fzPane .fz-crit { padding: 10px 11px; gap: 6px var(--s2); }
+  .fz-crit-why { margin-bottom: 0; }
+  }
+
+
+/* ══════════════════════════════════════════════════════════════
+ 📱 الموبايل (٣٩٠px) — أول=device
+ ══════════════════════════════════════════════════════════════ */
+@media (max-width: 680px) {
+  .sc2-count {
+    padding: 11px 13px;
+    border-radius: 11px;
+  }
+  .sc2-count-n { font-size: 1.6rem; }
+  .sc2-count-l { font-size: .85rem; }
+  .sc2-count-t {
+    margin-inline-start: 0; width: 100%;
+    font-size: .7rem;
+  }
+  /* ⭐ الفلاتر: عمود واحد — السؤال يبقى واضح ومفهوم */
+  .sc2-qgrid { grid-template-columns: 1fr; gap: 9px; }
+  .sc2-q-l { font-size: .8rem; }
+  .sc2-q-inp input {
+    padding: 13px 52px 13px 13px;   /* ⭐ ارتفاع كبير للّمس */
+    font-size: 1rem;
+  }
+  /* ⭐ الأمثلة: كل واحد في سطر — Easier to hit */
+  .sc2-presets { gap: 6px; }
+  .sc2-preset {
+    flex: 1 1 calc(50% - 3px);
+    text-align: center;
+    padding: 12px 8px;
+    font-size: .78rem;
+  }
+  .sc2-preset-x { flex: 1 1 100%; }
+  /* ⭐ الملخص: عمودين */
+  .sc2-sum { grid-template-columns: repeat(2, 1fr); gap: 7px; }
+  .sc2-sum-i { padding: 9px 11px; }
+  .sc2-sum-v { font-size: 1.02rem; }
+  .sc2-sum-i.wide { grid-column: 1 / -1; }
+  /* ⭐ الفرز: كل زرار ياخد نص السطر */
+  .sc2-sort-b1 { padding: 10px 12px; font-size: .78rem; }
+  /* ⭐ «لا نتائج» */
+  .sc2-none { padding: 18px 14px; }
+  .sc2-fix { width: 100%; text-align: center; padding: 13px 14px; }
+  .sc2-chip { font-size: .74rem; padding: 8px 11px; }
+  .sc2-none-reset { width: 100%; padding: 13px 14px; }
+}
+
+
+/* ══════════════════════════════════════════════════════════════
+ ☀️ الوضع النهاري — تباين واااضح
+ ══════════════════════════════════════════════════════════════
+ 📌 كل الألوان من الـtokens ⇒ النهاري بياخد القيم الغامقة
+ ⛌   (--gold بيبقى غامق، --dn بيبقى غامق… إلخ) ⇒ تباين كويس.
+ 📌 ⛌ بس الكارت الذهبي (--goldBg) في النهاري = rgba داكن شفاف
+ ⛌   ⇒ لازم نتأكد إن النص فوقه مقروء.
+ ══════════════════════════════════════════════════════════════ */
+:root[data-theme="light"] .sc2-count,
+body.light .sc2-count {
+  border-color: var(--goldLine2);
+}
+
+:root[data-theme="light"] .sc2-qpanel,
+body.light .sc2-qpanel {
+  border-color: var(--line2);
+}
+
+:root[data-theme="light"] .sc2-q-inp input,
+body.light .sc2-q-inp input {
+  background: var(--pri);
+  border-color: var(--line2);
+}
+
+:root[data-theme="light"] .sc2-preset.on,
+body.light .sc2-preset.on {
+  color: var(--pri4);
+}
+
+:root[data-theme="light"] .sc2-fix:hover,
+body.light .sc2-fix:hover {
+  color: var(--pri4);
+}
+
+
+
+/* ══════════ OCTA_MOBILE_CLIP ══════════
+   ⭐ ٩ نوفمبر ٢٠٢٦ — إصلاح «الشاشة السوداء على جنب التطبيق» في الموبايل.
+   📌 العَرَض: التطبيق بيظهر مصغّر (عرض ١٥٦٠ بدل ٣٩٠) مع شريط أسود.
+   📌 السبب: عنصر واحد بيفيض أفقياً ⇒ Chrome بيوسّع الـlayout viewport (ICB)
+     ⇒ window.innerWidth = ١٥٦٠ ⇒ التطبيق كله بيتقفل بره الشاشة.
+   📌 الحل: قصّ التمدد الأفقي على مستوى الـroot (clip مش hidden ⇒ الـsticky
+     بيفضل شغّال) + الجداول الم wide بت-scroll جوه wrappers بتاعها.
+   📌 الفحص: window.innerWidth لازم يساوي clientWidth (٣٩٠). */
+html { overflow-x: clip; }
+
+body { overflow-x: clip; }
