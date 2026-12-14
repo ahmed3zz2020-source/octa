@@ -45,6 +45,10 @@ function makeWorker() {
     .replace(/export\s+default\s+/g, '');
   const body = SRC
     .replace(/^\s*import\s+\{[^}]*\}\s+from\s+['"][^'"]+['"];?\s*$/m, '')
+    /* ⭐ ١٤ ديسمبر ٢٠٢٦ — الـworker بقى يصدّر صنف PreviewStore
+       (حارس النشر — شغل ١٤ ديسمبر). الـexport class جوه
+       new Function = SyntaxError ⇒ كل الاختبارات كانت هتقع. */
+    .replace(/export\s+class\s+([A-Za-z0-9_$]+)/g, 'class $1')
     .replace('export default', 'module.exports =');
   const fn = new Function('module', 'exports', 'Request', 'Response',
     'Headers', 'URL', 'fetch', 'setTimeout', halanSrc + '\n' + body);

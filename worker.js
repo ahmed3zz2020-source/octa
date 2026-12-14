@@ -728,6 +728,28 @@ const OCTA_SW_KILLER_JS = [
    📌 📌 ⛌⛌⛌ (الـworker بيرد الأول ⇒ هو اللي بيمسك الرد).
    📌 ✅ الحل: غلاف واحد على كل رد — مفيش استثناء ممكن ينسى.
    ══════════════════════════════════════════════════════════════ */
+/* ══════════════════════════════════════════════════════════════
+  🗄️ حارس صنف الـDurable Object — PreviewStore
+  ────────────────────────────────────────────────────────────────
+  📌 ١٤ ديسمبر ٢٠٢٦ — ⛔ حاجز نشر: أي نشر جديد للمعاينة كان
+  📌   بيقف بالخطأ ده:
+  📌   «New version of script does not export class 'PreviewStore'
+  📌    which is depended on by existing Durable Objects»
+  📌   📌 السبب: المعاينة على Cloudflare فيها صنف PreviewStore من
+  📌   شغل **غير محفوظ** في المستودع (R35/R36) ⇒ أي نسخة جديدة
+  📌   من المستودع (مالهاش الصنف) مرفوضة من Cloudflare.
+  📌   ⇒ كل إصلاحات الموقع كانت بتتأجّل والمعاينة واقفة على
+  📌   نسخة ٤ ديسمبر.
+  📌 ✅ الحل: نصدّر الصنف بنفس الاسم (فاضي) ⇒ Cloudflare يرضى
+  📌   والبيانات القديمة ما تتمسحش. (الصنف مالوش أي استخدام
+  📌   في الكود — هو حارس نشر بس.)
+  ══════════════════════════════════════════════════════════════ */
+const _OCTADOBase = (typeof DurableObject !== 'undefined') ? DurableObject
+  : class { constructor(ctx, env) { this.ctx = ctx; this.env = env; } };
+export class PreviewStore extends _OCTADOBase {
+  constructor(ctx, env) { super(ctx, env); }
+}
+
 export default {
   async fetch(request, env, ctx) {
     let res;
