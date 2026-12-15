@@ -233,7 +233,7 @@
 .ch-chip {
   background: var(--pri3); color: var(--txt); border: 1px solid var(--line2);
   border-radius: 999px; padding: 8px 15px; font: 700 12.5px system-ui, sans-serif;
-  font-family: inherit; cursor: pointer; min-height: 38px;
+  font-family: inherit; cursor: pointer; min-height: 44px;
 }
 .ch-chip:hover { border-color: var(--gold); color: var(--gold); }
 .ch-chip:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }

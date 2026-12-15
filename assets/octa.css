@@ -2873,7 +2873,7 @@
   .flt-filters.hid { opacity:.4; pointer-events:none; }
   .flt-sl label { display:block; font-size:.74rem; color:var(--muted); margin-bottom:6px; }
   .flt-sl label b { color:var(--gold); font-size:.9rem; }
-  .flt-sl input[type=range] { width:100%; accent-color:var(--gold); cursor:pointer; }
+  .flt-sl input[type=range] { width:100%; accent-color:var(--gold); cursor:pointer; min-height:44px; }
   .flt-rst { padding:9px 13px; border-radius:10px; cursor:pointer; font-family:inherit;
   font-size:.76rem; border:1px solid var(--line); background:var(--wash);
   color:var(--muted); align-self:end; }
@@ -4363,6 +4363,8 @@ body.light .b-hold{background:rgba(154,123,24,.13);color:#7a5f0e}
   .vquick button {
   padding: 7px 13px; border-radius: 9px; font-family: inherit; font-size: .76rem; font-weight: 800; cursor: pointer;
   background: var(--wash); border: 1px solid var(--line); color: var(--txt);
+  /* ⛔ ١٥ ديسمبر ٢٠٢٦ — مساحة الدوس ٤٤ بكسل (كان ٣٠) */
+  min-height: 44px;
   }
   .vquick button:hover { background: rgba(212,175,55,.16); border-color: rgba(212,175,55,.45); }
   .vload { display: flex; align-items: center; gap: 11px; justify-content: center; padding: 50px 16px;
@@ -7967,6 +7969,7 @@ body { overflow-x: clip; }
   .rd-chip,
   .su-chip,
   .sm-chip,
+  .sm-chip.i,
   .news-filter-btn,
   .fz-back,
   .ch-chip,
@@ -7974,6 +7977,7 @@ body { overflow-x: clip; }
   .mkt-locked-b { min-height: 44px; }
   #octaApiRetry,
   #octaApiSkip { min-height: 44px; }
+  .sm-chip { min-width: 44px; }
   .tb-btn,
   .theme-toggle,
   .sb-x { min-width: 44px; width: 44px; height: 44px; }
