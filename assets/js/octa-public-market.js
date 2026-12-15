@@ -166,9 +166,15 @@
   function render() {
     const rows = filtered();
     const m = MK.find(x => x.id === S.mk) || MK[0];
+    /* ⛔ ١٥ ديسمبر ٢٠٢٦ — رسالة العدّاد
+       📌 المشكلة: لو البحث أو الفلتر مابوّطش على حاجة، العدّاد كان بيقول
+         «<السوق> — مفيش بيانات» ⇒ الزائر بيفتكر إن السوق فاضي (وأمريكا
+         فيها ٨٠٠ سهم مثلاً)، والرسالة الصح كانت موجودة بس في الكارت.
+       ✅ الحل: نفرق بين «السوق مفيش فيه داتا» و«الفلتر مابُعّش حاجة». */
+    const hasFilter = !!(S.q.trim() || S.sect !== 'all' || S.chg !== 'all');
     elCount.textContent = rows.length
       ? (rows.length + ' سهم · ' + m.n)
-      : (m.n + ' — مفيش بيانات');
+      : (m.n + (hasFilter ? ' — مفيش نتائج مطابقة' : ' — مفيش بيانات'));
     const part = rows.slice(0, S.shown);
     elRows.innerHTML = part.map(rowHTML).join('');
     elMore.hidden = rows.length <= S.shown;
