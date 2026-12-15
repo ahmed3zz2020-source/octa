@@ -902,7 +902,7 @@ async function cardEGX(code,row){
   '<div class="mcard"><div class="msec">🎯 القرار</div>'+ ringHTML(S,color)+
   '<div style="text-align:center"><span class="bdg '+vc+'">'+vt+'</span></div>'+
   '<div style="text-align:center;font-size:.75rem;color:var(--muted);margin-top:8px">'+
-  'الدرجة <b style="color:'+color+'">'+S+'</b>/100 · ثقة '+nf((_meta.confidence!=null)?_meta.confidence:(intel.confidence||0),0)+'% · مكتمل '+(dc!=null?dc+'%':'—')+'</div>'+
+  'الدرجة <b style="color:'+color+'">'+S+'</b>/100 · ثقة <span dir="ltr">'+nf((_meta.confidence!=null)?_meta.confidence:(intel.confidence||0),0)+'%</span> · مكتمل '+(dc!=null?'<span dir="ltr">'+dc+'%</span>':'—')+'</div>'+
   '</div>'+
 
   '<div class="mcard"><div class="msec">🦞 الأذرع السبعة</div>'+arms+

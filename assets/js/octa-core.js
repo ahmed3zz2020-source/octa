@@ -3382,7 +3382,7 @@ function renderEngineBars(scores, finalScore, extra) {
   <div style="background:linear-gradient(135deg, rgba(212,175,55,0.14), rgba(13,33,55,0.6)); border:1px solid var(--gold); border-radius:14px; padding:18px; margin-bottom:14px;">
   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
   <span style="color:var(--gold);font-size:0.8rem;font-weight:800;">🐙 قرار OCTA</span>
-  <span style="color:var(--muted);font-size:0.7rem;">ثقة ${d.confidence || 0}%</span>
+  <span style="color:var(--muted);font-size:0.7rem;">ثقة <span dir="ltr">${d.confidence || 0}%</span></span>
   </div>
   <div class="verdict" style="color:${decMeta.cls};">${decMeta.icon} ${d.decision}</div>
   <div style="color:var(--muted);font-size:0.82rem;margin-top:4px;">المخاطرة: ${d.risk_level || 'غير محدد'}${extra.price ? ` • السعر: ${Number(extra.price).toFixed(2)} EGP` : ''}</div>
