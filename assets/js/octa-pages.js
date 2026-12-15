@@ -3046,7 +3046,7 @@ async function armOpportunityLegacy(box) {
   box.innerHTML =
   '<div class="arm-sect"><div class="arm-sect-h">🔎 فرص مبكرة — قبل ما تتحرك</div>' +
   (early.length ?
-  '<div class="opp-grid">' + early.slice(0,8).map(s =>
+  '<div class="opps-grid">' + early.slice(0,8).map(s =>
   `<div class="opp-card" onclick="openStockModal('${s.code}')">
   <span class="opp-early-tag">${s.stage||'مبكرة'}</span>
   <div class="opp-code-2">${s.code}</div>

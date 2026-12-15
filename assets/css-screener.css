@@ -924,6 +924,13 @@ html[data-dev="1"] .octa-devbar::after {
   .sc-mkt-note { font-size: .78rem; padding: 9px 12px; }
 }
 
+/* ⏳ حالة التحميل — كانت من غير أي قاعدة فتبقى نص عادي في ركن الجدول */
+.sc-empty {
+  padding: 26px; text-align: center; color: var(--muted);
+  font-size: .85rem; line-height: 1.9;
+}
+.sc-empty small { color: var(--dim); font-size: .74rem; }
+
 /* ══════════════════════════════════════════════════════════════
    🔧 اتجاه النص — كتلة توحيد (2026-10-12)
    ──────────────────────────────────────────────────────────────

@@ -74,6 +74,9 @@
   padding: 10px 13px; border-radius: 999px; border: 1px solid var(--line2);
   background: var(--pri2); color: var(--muted); font-size: 13px; font-weight: 700;
   font-family: inherit; cursor: pointer;
+  /* ⛔ ١٥ ديسمبر ٢٠٢٦ — الحد الأدنى لمساحة الدوس ٤٤ بكسل (قاعدة المشروع) */
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px;
 }
 .pm-chip.on { background: var(--goldBg); color: var(--gold); border-color: var(--goldLine); }
 
