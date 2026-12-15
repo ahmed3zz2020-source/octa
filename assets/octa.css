@@ -3813,7 +3813,9 @@ body{margin:0;padding:0 10px 50px;
 body.light .tabs{box-shadow:0 6px 18px rgba(15,27,43,.12)}
 .tab{flex:1;padding:10px 6px;border-radius:10px;border:none;background:transparent;color:var(--muted);
   font-family:inherit;font-size:.81rem;font-weight:800;cursor:pointer;transition:.2s;
-  display:flex;align-items:center;justify-content:center;gap:5px}
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  /* ⛔ ١٦ ديسمبر ٢٠٢٦ — مساحة الدوس ٤٤ بكسل (كان ٤١ على الموبايل) */
+  min-height:44px}
 .tab.active{background:linear-gradient(135deg,var(--gold),#b8860b);color:var(--pri)}
 /* ⛔⭐ ٢٥ أكتوبر ٢٠٢٦ — `.tab .ic` كان بياخد تنسيق `.ic` (كارت info:
    padding 16px + border-radius 15px + gradient) ⇒ العلم كان مربع أبيض كبير.
@@ -3827,7 +3829,9 @@ body.light .tabs{box-shadow:0 6px 18px rgba(15,27,43,.12)}
   overscroll-behavior-x: contain;}
 .filters::-webkit-scrollbar{display:none}
 .fbtn{flex:0 0 auto;padding:6px 11px;border-radius:9px;background:var(--wash);border:1px solid var(--line);
-  color:var(--muted);font-family:inherit;font-size:.73rem;font-weight:700;cursor:pointer;transition:.18s}
+  color:var(--muted);font-family:inherit;font-size:.73rem;font-weight:700;cursor:pointer;transition:.18s;
+  /* ⛔ ١٦ ديسمبر ٢٠٢٦ — مساحة الدوس ٤٤ بكسل (كان ٢٨ على الموبايل) */
+  min-height:44px}
 .fbtn.on{background:rgba(212,175,55,.16);border-color:var(--gold);color:var(--gold2)}
 
 /* ===== السيرش ===== */
