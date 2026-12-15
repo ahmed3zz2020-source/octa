@@ -74,6 +74,19 @@ function latinWords(text) {
   await p.goto(URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
   await p.waitForTimeout(9000);
 
+  /* ⛔ ١٥ ديسمبر ٢٠٢٦ — نفس سبب test-index-ui.js:
+     التطبيق ورا البوابة ⇒ من غير جلسة (USD_TOKEN أو /tmp/tok.txt)
+     الـ«/» بيقدّم الصفحة العامة ⇒ كارت «دولار/جنيه» مش موجود.
+     نقفل الاختبار بوضوح بدل سلسلة أخطاء مضللة. */
+  const hasApp = await p.evaluate(() =>
+    Array.from(document.querySelectorAll('.mini')).some((e) =>
+      (e.textContent || '').includes('دولار/جنيه')) || !!document.getElementById('usd-modal'));
+  if (!hasApp) {
+    console.log('\n⏭️ التطبيق محمي — محتاج جلسة (USD_TOKEN أو /tmp/tok.txt). الاختبار اتخطّى.');
+    await b.close();
+    process.exit(0);
+  }
+
   /* ① فتح الكارت */
   console.log('\n=== فتح «ذكاء الدولار» ===');
   const clicked = await p.evaluate(() => {

@@ -110,11 +110,19 @@ console.log('\n▸ توكن المسارات المحمية');
 
 const api = fs.readFileSync(path.join(ROOT, 'assets/js/octa-api.js'), 'utf8');
 /* ⛔⛔ ٢١ أكتوبر ٢٠٢٦ — الموديل اتغيّر:
-   التون�� مبعت مع **كل** نداء /api/* (مش ٨ مسارات بس)، لأن
+   التوكن مبعت مع **كل** نداء /api/* (مش ٨ مسارات بس)، لأن
    الباك بقى يقفل كل مسار بيانات ورا توكن. */
 const authBlock = api.slice(api.indexOf('const OPEN_PATHS'),
                             api.indexOf('/* 🩺 لو الـWorker وقع'));
+/* ⛔ ١٥ ديسمبر ٢٠٢٦ — تصحيح بيئة الاختبار:
+   الكود (_isOurs) بقى بيقرأ location.origin و window.OCTA_DIRECT
+   ⇒ بيئة الاختبار الناقصة رجّعت false ⇒ التوكن ماتلزقش
+   ⇒ ١٤ اختبار «التوكن بيتلزق» فشلوا **من غير أي خطأ في المنتج**.
+   الحل: نحاكي المتصفح صح (نفس الأصل + السيرفر المباشر). */
+const U = 'https://octa-prices-production-4ccb.up.railway.app';
 const fake = eval('(function(){ const localStorage={getItem:()=>"TOK-123"};' +
+  ' const location={origin:"https://octashares.com"};' +
+  ' const window={OCTA_DIRECT:"' + U + '"};' +
   ' const Headers=function(h){this.h=h||{};this.get=function(k){return this.h[k]||null};' +
   'this.set=function(k,v){this.h[k]=v}};' + authBlock +
   ' return {_pathOf, _isOpen, _withToken, OPEN_PATHS, OPEN_PREFIXES};})()');
@@ -130,7 +138,6 @@ t('المسارات المفتوحة: health · track · logos', () => {
 t('الـauth كله مفتوح (تسجيل · دخول)', () => {
   assert.ok(fake.OPEN_PREFIXES.indexOf('/api/auth/') !== -1);
 });
-const U = 'https://octa-prices-production-4ccb.up.railway.app';
 [['egx_full'], ['data_full'], ['ranking'], ['portfolio'], ['stats'],
  ['alerts/watch'], ['alerts/diag'], ['auth/me'], ['prices'], ['rank'],
  ['markets'], ['chat'], ['analyze'], ['candles/COMI']].forEach(([p]) => {
@@ -163,8 +170,11 @@ console.log('\n▸ حزمة النشر');
 t('dist/index.html موجود', () => assert.ok(fs.existsSync(path.join(ROOT, 'dist/index.html'))));
 t('dist/assets موجود', () => assert.ok(fs.existsSync(path.join(ROOT, 'dist/assets/js/octa-core.js'))));
 t('مفيش أي .json جذر الـdist غير المسموح', () => {
-  const j = fs.readdirSync(path.join(ROOT, 'dist')).filter(x => x.endsWith('.json'));
-  assert.deepStrictEqual(j, ['data_ipo.json']);
+  /* ⛔ ١٥ ديسمبر ٢٠٢٦ — البناء بينسخ ٣ ملفات json جذر:
+     data_ipo.json (بيانات IPO عامة) · manifest.json (الويب-آب) ·
+     version.json (ختم البناء). التوقع القديم كان data_ipo.json بس. */
+  const j = fs.readdirSync(path.join(ROOT, 'dist')).filter(x => x.endsWith('.json')).sort();
+  assert.deepStrictEqual(j, ['data_ipo.json', 'manifest.json', 'version.json']);
 });
 
 console.log(`\n${fail ? '❌' : '✅'} ${pass} نجح · ${fail} فشل\n`);

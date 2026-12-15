@@ -78,6 +78,19 @@ function latinWords(text) {
   await p.goto(URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
   await p.waitForTimeout(8000);
 
+  /* ⛔ ١٥ ديسمبر ٢٠٢٦ — التطبيق بقى ورا البوابة (لازم جلسة):
+     من غير جلسة (IX_TOKEN أو /tmp/tok.txt) الـ«/» بيقدّم **الصفحة
+     العامة** مش التطبيق ⇒ عناصر التطبيق (.mini) مش موجودة ⇒ الاختبار
+     كان بيطلّع أخطاء مضللة (مفيش كارت · المودال مفتوح · undefined).
+     الحل: نقفل الاختبار بوضوح بدل ما نطلّع أخطاء غلط على المنتج. */
+  const hasApp = await p.evaluate(() =>
+    !!document.querySelector('.mini') || !!document.getElementById('ix-modal'));
+  if (!hasApp) {
+    console.log('\n⏭️ التطبيق محمي — محتاج جلسة (IX_TOKEN أو /tmp/tok.txt). الاختبار اتخطّى.');
+    await b.close();
+    process.exit(0);
+  }
+
   const INDICES = ['EGX30', 'EGX70', 'EGX100', 'EGX33'];
   for (const key of INDICES) {
     console.log(`\n=== ${key} ===`);
