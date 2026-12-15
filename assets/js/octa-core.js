@@ -1930,7 +1930,7 @@ function renderAiError(code, msg) {
   <div style="font-size:1.6rem;">⚠️</div>
   <div style="color:var(--red2);font-weight:800;margin-top:8px;">تعذر تحميل تحليل AI</div>
   <div style="color:var(--muted);font-size:0.76rem;margin-top:6px;direction:ltr;">${String(msg).slice(0, 80)}</div>
-  <button onclick="AI_LOADING=false; fetchAiAnalysis('${code}')" style="margin-top:12px;background:rgba(212,175,55,0.2);color:var(--gold);padding:8px 18px;border-radius:100px;border:1px solid var(--gold);font-weight:700;font-size:0.82rem;cursor:pointer;">🔄 جرّب تاني</button>
+  <button onclick="AI_LOADING=false; fetchAiAnalysis('${code}')" style="margin-top:12px;background:rgba(212,175,55,0.2);color:var(--gold);padding:8px 18px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:100px;border:1px solid var(--gold);font-weight:700;font-size:0.82rem;cursor:pointer;">🔄 جرّب تاني</button>
   </div>`;
   }
   if (dec) dec.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:0.8rem;padding:10px;">⏳ محرك OCTA بيحلل — استنى — استنى أو اضغط Retry</div>`;
