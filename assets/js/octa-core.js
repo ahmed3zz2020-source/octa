@@ -619,17 +619,30 @@ const OS_NAV = {
   return true;
   },
 
+  /* ⬆️ ١٥ ديسمبر ٢٠٢٦ — الصفحة تفتح من أولها بعد الريفريش.
+     📌 طلب المستخدم: نفس الصفحة بس من أولها.
+     ⛔ المتصفح كان بيرجّع مكان السكروول القديم (أو العنصر اللي الـhash
+        بيوديله) ⇒ الصفحة تفتح من تحت.
+     ✅ scrollRestoration=manual + scrollTo(0,0) مرة واحدة بعد الاسترجاع. */
+  top() {
+  try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) { }
+  try { window.scrollTo(0, 0); } catch (e) { }
+  },
+
   /* ⏩ يشتغل أول ما الـDOM يجهز، وبعدها شبكة أمان محدودة:
      بتستنى العنصر لحد ما يظهر (البوابة/السكربتات ممكن تتأخر)
-     وبتقفل بعد ٤٠ محاولة — مش تأخير عشوائي، ده انتظار لشرط
-     حقيقي بحدّ أقصى واضح. */
+     وبتقفل بعد ١٥٠ محاولة (≈١٢ ثانية) — مش تأخير عشوائي، ده انتظار
+     لشرط حقيقي بحدّ أقصى واضح.
+     ⭐ ١٥ ديسمبر ٢٠٢٦: كانت ٤٠ محاولة (٣٫٢ ثانية) — على موبايل بطيء
+       الصفحة المحفوظة بتتأخر أكتر من كده ⇒ الاستسلام كان بيفتح
+       الصفحة الرئيسية بدل صفحة المستخدم. */
   start() {
   const boot = () => {
-    if (this.restore()) return;
+    if (this.restore()) { this.top(); return; }
     let n = 0;
     const tick = () => {
     if (this.restored) return;
-    if (++n > 40) {
+    if (++n > 150) {
     /* ⛔⛔⛔ ٢٢ أكتوبر ٢٠٢٦ — باج «شاشة بيضا».
      ⛌ لو الصفحة المحفوظة مش موجودة في الـDOM (اتمسحت من
      ⛌   الـKEEP · اتغير اسمها · أخطأنا) ⇒ الـrestore بيعيد ٤٠
@@ -639,9 +652,10 @@ const OS_NAV = {
      ⛌   (الرئيسية) بدل ما تسيب المستخدم قدام شاشة بيضا. */
     this.restored = true;
     try { this.defaultView(); } catch (e) { }
+    try { this.top(); } catch (e) { }
     return;
     }
-    if (this.restore()) return;
+    if (this.restore()) { this.top(); return; }
     setTimeout(tick, 80);
     };
     setTimeout(tick, 80);
