@@ -21,6 +21,13 @@ BASE="https://octashares.com"
 REPO="ahmed3zz2020-source/octa"
 TMP=$(mktemp -d)
 UA="Mozilla/5.0 (X11; Linux x86_64) octa-sync"
+# ⛔⛔ ١٥ ديسمبر ٢٠٢٦ — توكن الـAPI
+#   📌 السبب: السكربت كان بيستخدم \$GITHUB_TOKEN (ميّت · 401 Bad credentials)
+#     ⇒ طلب الـAPI بيفشل ⇒ بيرجع لـraw.githubusercontent.com ⇒ واللي
+#     هناك **كاش قديم** ⇒ إنذار «فرق وهمي» في كل جولة.
+#   ✅ الحل: نستخدم التوكن الحيّ (GITHUB_TOKEN_OCTA) الأول، ونقول بوضوح
+#     لو رجعنا للـraw إن المقارنة ممكن تكون على نسخة قديمة.
+GH_TOKEN="${GITHUB_TOKEN_OCTA:-${GITHUB_TOKEN:-}}"
 # ⭐ ١٤ ديسمبر ٢٠٢٦ — مسار المستودع (عشان نلاقي index.html المحلي
 #   من غير ما نكون داخل مجلده).
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
@@ -45,8 +52,8 @@ curl -sfL --compressed --max-time 60 -A "$UA" "$BASE/tools?_sync=$(date +%s)" -o
 #   ✅ الحل: قائمة الأصول تُؤخذ من index.html في GitHub (كل الـ٤٧ سكربت)
 #      مش من الجذر المنشور.
 FILES=""
-if [ -n "$GITHUB_TOKEN" ]; then
-  curl -sfL --max-time 30 -A "$UA" -H "Authorization: Bearer $GITHUB_TOKEN" \
+if [ -n "$GH_TOKEN" ]; then
+  curl -sfL --max-time 30 -A "$UA" -H "Authorization: Bearer $GH_TOKEN" \
     -H "Accept: application/vnd.github+json" \
     "https://api.github.com/repos/$REPO/contents/index.html?ref=main" \
     | python3 -c "
@@ -58,8 +65,8 @@ except Exception:
     pass
 " > "$TMP/gh_index"
 fi
-[ -s "$TMP/gh_index" ] || curl -sfL --max-time 30 -A "$UA" \
-  "https://raw.githubusercontent.com/$REPO/main/index.html" -o "$TMP/gh_index"
+[ -s "$TMP/gh_index" ] || { curl -sfL --max-time 30 -A "$UA" \
+  "https://raw.githubusercontent.com/$REPO/main/index.html" -o "$TMP/gh_index"; echo "  ⚠️ الـAPI مش متاح ⇒ المقارنة على raw (كاش قديم ⇒ فرق وهمي ممكن)"; }
 if [ -s "$TMP/gh_index" ]; then
   FILES=$(grep -o 'assets/[a-zA-Z0-9/._-]*\.\(js\|css\)' "$TMP/gh_index" | sort -u)
 fi
@@ -106,8 +113,8 @@ fi
 for f in $FILES; do
   curl -sfL --compressed --max-time 40 -A "$UA" "$BASE/$f" -o "$TMP/live" || continue
   # ⛔ الـAPI أولاً (بيتجنّب كاش الـ404 القديم) — وبتوك لو متاح
-  if [ -n "$GITHUB_TOKEN" ]; then
-    curl -sfL --max-time 30 -A "$UA" -H "Authorization: Bearer $GITHUB_TOKEN" \
+  if [ -n "$GH_TOKEN" ]; then
+    curl -sfL --max-time 30 -A "$UA" -H "Authorization: Bearer $GH_TOKEN" \
       -H "Accept: application/vnd.github+json" \
       "https://api.github.com/repos/$REPO/contents/$f?ref=main" \
       | python3 -c "
@@ -122,6 +129,7 @@ except Exception:
   if [ ! -s "$TMP/gh" ]; then
     curl -sfL --max-time 30 -A "$UA" \
       "https://raw.githubusercontent.com/$REPO/main/$f" -o "$TMP/gh"
+    echo "  ⚠️ $f — من raw (كاش قديم ⇒ الفرق ممكن يكون وهمي)"
   fi
   [ -s "$TMP/gh" ] || { echo "  ⚠️  $f — مش موجود في GitHub"; LOST=$((LOST+1)); DRIFT=$((DRIFT+1)); LIST="$LIST\n  ⚠️  $f — الملف كله ناقص"; continue; }
 
