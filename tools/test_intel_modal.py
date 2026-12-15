@@ -9,7 +9,10 @@ from playwright.sync_api import sync_playwright
 
 URL = sys.argv[1] if len(sys.argv) > 1 else "https://octa-preview.ahmed3zz2020.workers.dev"
 API = "https://octa-prices-production-4ccb.up.railway.app"
-CHROME = "/root/.cache/ms-playwright/chromium-1243/chrome-linux/chrome"
+import os as _o, sys as _s
+_s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
+from chrome_path import find_chrome
+CHROME = find_chrome()
 SHOT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "shots")
 
 ok = True

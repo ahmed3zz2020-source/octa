@@ -7,7 +7,10 @@ import sys, time, os
 from playwright.sync_api import sync_playwright
 
 URL = sys.argv[1] if len(sys.argv) > 1 else "https://octa-preview.ahmed3zz2020.workers.dev"
-CHROME = "/root/.cache/ms-playwright/chromium-1243/chrome-linux/chrome"
+import os as _o, sys as _s
+_s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
+from chrome_path import find_chrome
+CHROME = find_chrome()
 SHOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "shots", "gauge-modal.png")
 
 ok = True

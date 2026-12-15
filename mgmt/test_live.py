@@ -4,7 +4,10 @@
 from playwright.sync_api import sync_playwright
 import json, sys
 
-EXE = '/root/.cache/ms-playwright/chromium-1243/chrome-linux/chrome'
+import os as _o, sys as _s
+_s.path.insert(0, _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), '..', 'tools'))
+from chrome_path import find_chrome
+EXE = find_chrome()
 U = 'https://octa-mgmt.ahmed3zz2020.workers.dev'
 PW = open('/workspace/mgmt/.app-password').read().strip()
 

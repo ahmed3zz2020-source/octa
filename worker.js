@@ -902,6 +902,25 @@ async function handle(request, env, ctx) {
     });
   }
 
+  /* 🖼️ ١٥ ديسمبر ٢٠٢٦ — /favicon.ico
+     📌 السبب: المتصفح والزاحف بطلبوا /favicon.ico ⇒ كان 404 فاضي على كل
+        زيارة (وبيبان في فحص الاستجابات >=400).
+     ✅ الحل: نخدم أيقونة الموقع (PNG) على المسار ده ⇒ 200 بدل 404.
+        ⛔ الـworker بيخدم الأصول من ASSETS ⇒ من غير intercept الملف
+        مش موجود ⇒ 404. */
+  if (url.pathname === '/favicon.ico') {
+    try {
+      const favUrl = new URL('/assets/octa-logo.png', url);
+      const fav = await env.ASSETS.fetch(new Request(favUrl.toString(), request));
+      if (fav && fav.status < 400) {
+        const fh = new Headers(fav.headers);
+        fh.set('Content-Type', 'image/png');
+        fh.set('Cache-Control', 'public, max-age=86400');
+        return new Response(fav.body, { status: 200, headers: fh });
+      }
+    } catch (e) { }
+  }
+
   /* ⭐⭐⭐ ٩ نوفمبر ٢٠٢٦ — ⭐ `/sw.js` = «مفتاح الإطفاء» متاح دائماً
      📌 المشكلة: في الإنتاج `/sw.js` كان **404** ⇒ أي Service Worker
         قديم (٢٩ أكتوبر) مش بيقدر يتحدّث ولا يتشال ⇒ التطبيق المثبّت

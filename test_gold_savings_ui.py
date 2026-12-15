@@ -26,7 +26,10 @@ try:
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
         # ⛔ الـheadless-shell مش متثبت — بنستخدم chromium الكامل
-        exe = "/root/.cache/ms-playwright/chromium-1243/chrome-linux/chrome"
+        import os as _o, sys as _s
+        _s.path.insert(0, _o.path.join(_o.path.dirname(_o.path.abspath(__file__)), 'tools'))
+        from chrome_path import find_chrome
+        exe = find_chrome()
         br = p.chromium.launch(args=["--no-sandbox", "--disable-dev-shm-usage"],
                                executable_path=exe if os.path.exists(exe) else None)
         pg = br.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2)

@@ -17,7 +17,10 @@ from playwright.sync_api import sync_playwright
 CODE = sys.argv[1] if len(sys.argv) > 1 else "ETEL"
 URL = sys.argv[2] if len(sys.argv) > 2 else "https://octa-preview.ahmed3zz2020.workers.dev"
 API = "https://octa-prices-production-4ccb.up.railway.app"
-CHROME = "/root/.cache/ms-playwright/chromium-1243/chrome-linux/chrome"
+import os as _o, sys as _s
+_s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
+from chrome_path import find_chrome
+CHROME = find_chrome()
 OUT = os.environ.get("OCTA_SHOTS", "/workspace/output")
 
 

@@ -64,7 +64,13 @@ if [ -s "$TMP/gh_index" ]; then
   FILES=$(grep -o 'assets/[a-zA-Z0-9/._-]*\.\(js\|css\)' "$TMP/gh_index" | sort -u)
 fi
 [ -n "$FILES" ] || FILES=$(grep -o 'assets/[a-zA-Z0-9/._-]*\.\(js\|css\)' "$TMP/index.html" | sort -u)
-echo "  📦 أصول مفحوصة: $(echo "$FILES" | wc -w)"
+# ⛔⛔ ١٥ ديسمبر ٢٠٢٦ — استثناء assets/js/octa-sw.js من المقارنة النصية
+#   📌 السبب: الـworker بيخدم دايمًا «killer» ثابت لهذا المسار (worker.js)
+#     ⇒ الملف في الريبو (نسخة مقروءة) مش اللي بيتبعت للمتصفح ⇒
+#     أي مقارنة نصية بتطلع «فرق وهمي» في كل جولة وبيملّي المحلّق.
+#   ✅ الحل: نستثنيه من المقارنة ونقول ده بوضوح في التقرير.
+FILES=$(echo "$FILES" | grep -v '^assets/js/octa-sw\.js$' || true)
+echo "  📦 أصول مفحوصة: $(echo "$FILES" | wc -w) (مستثنى: assets/js/octa-sw.js — الـworker بيخدم killer ثابت)"
 
 DRIFT=0
 LOST=0

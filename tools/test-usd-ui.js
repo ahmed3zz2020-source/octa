@@ -9,6 +9,13 @@
 */
 const { chromium } = require('/usr/local/lib/node_modules/playwright');
 const fs = require('fs');
+const CHROME_DIR = '/root/.cache/ms-playwright';
+const CHROME = fs.readdirSync(CHROME_DIR)
+  .filter((d) => /^chromium-\d+$/.test(d))
+  .map((d) => `${CHROME_DIR}/${d}/chrome-linux64/chrome`)
+  .filter((p) => fs.existsSync(p))
+  .pop() || `${CHROME_DIR}/chromium-1255/chrome-linux64/chrome`;
+
 
 const URL = process.env.USD_URL || 'https://octa-preview.ahmed3zz2020.workers.dev/';
 const TOK = process.env.USD_TOKEN || (fs.existsSync('/tmp/tok.txt') ? fs.readFileSync('/tmp/tok.txt', 'utf8').trim() : '');
@@ -53,7 +60,7 @@ function latinWords(text) {
 
 (async () => {
   const b = await chromium.launch({
-    executablePath: '/root/.cache/ms-playwright/chromium-1243/chrome-linux/chrome',
+    executablePath: CHROME,
     args: ['--no-sandbox', '--disable-dev-shm-usage'],
   });
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });

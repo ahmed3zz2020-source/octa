@@ -11,7 +11,10 @@ Usage: python3 tools/check_sw_killer.py [base_url]
 import sys, re
 from playwright.sync_api import sync_playwright
 
-CHROME = "/root/.cache/ms-playwright/chromium-1243/chrome-linux/chrome"
+import os as _o, sys as _s
+_s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
+from chrome_path import find_chrome
+CHROME = find_chrome()
 BASE = (sys.argv[1] if len(sys.argv) > 1 else "https://octa-preview.ahmed3zz2020.workers.dev").rstrip('/')
 
 ok = True

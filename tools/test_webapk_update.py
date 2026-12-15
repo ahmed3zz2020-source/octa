@@ -9,7 +9,10 @@ Usage: python3 tools/test_webapk_update.py [base] [block_sw]
 import sys
 from playwright.sync_api import sync_playwright
 
-CHROME = "/root/.cache/ms-playwright/chromium-1243/chrome-linux/chrome"
+import os as _o, sys as _s
+_s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
+from chrome_path import find_chrome
+CHROME = find_chrome()
 BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8787").rstrip('/')
 BLOCK = len(sys.argv) > 2 and sys.argv[2] == "block"
 TOKEN = open("/tmp/octa_token.txt").read().strip()

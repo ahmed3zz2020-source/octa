@@ -7,7 +7,10 @@ from playwright.sync_api import sync_playwright
 CODE = sys.argv[1] if len(sys.argv) > 1 else "ETEL"
 URL="https://octa-preview.ahmed3zz2020.workers.dev"
 API="https://octa-prices-production-4ccb.up.railway.app"
-CHROME="/root/.cache/ms-playwright/chromium-1243/chrome-linux/chrome"
+import os as _o, sys as _s
+_s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__)))
+from chrome_path import find_chrome
+CHROME = find_chrome()
 OUT="/workspace/output"
 req=urllib.request.Request(API+"/api/admin/mint_session",
   data=json.dumps({"email":"ahmed3zz2020@gmail.com","ttl":1800}).encode(),
