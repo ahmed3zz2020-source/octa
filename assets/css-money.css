@@ -36,12 +36,27 @@
   background: var(--pri3); color: var(--txt);
   border: 1px solid var(--line2); border-radius: var(--r1);
   padding: 7px 10px; font-size: var(--fs); font-family: inherit;
-  min-height: 36px;
+  /* ⛔ ١٥ ديسمبر ٢٠٢٦ — الحد الأدنى لمساحة الدوس ٤٤ بكسل (قاعدة المشروع) */
+  min-height: 44px;
 }
 .sm-in { flex: 1 1 180px; min-width: 140px; }
 .sm-sel { flex: 0 0 auto; }
 .sm-min { display: flex; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--muted); }
-.sm-min input { width: 110px; accent-color: var(--gold); }
+.sm-min input {
+  width: 110px; accent-color: var(--gold);
+  /* ⛔ ١٥ ديسمبر ٢٠٢٦ — الحد الأدنى لمساحة الدوس ٤٤ بكسل (قاعدة المشروع) */
+  height: 44px; background: transparent; -webkit-appearance: none; appearance: none;
+}
+.sm-min input::-webkit-slider-runnable-track { height: 6px; background: var(--line2); border-radius: 3px; }
+.sm-min input::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 24px; height: 24px; margin-top: -9px;
+  border-radius: 50%; background: var(--gold); border: 2px solid var(--pri2);
+}
+.sm-min input::-moz-range-track { height: 6px; background: var(--line2); border-radius: 3px; }
+.sm-min input::-moz-range-thumb {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--gold); border: 2px solid var(--pri2);
+}
 .sm-min b { color: var(--gold); min-width: 26px; text-align: center; }
 .sm-chip {
   background: var(--pri3); color: var(--muted); cursor: pointer;

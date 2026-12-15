@@ -54,7 +54,8 @@
 .rd-in, .rd-sel {
   background: var(--pri3); color: var(--txt); border: 1px solid var(--line2);
   border-radius: 9px; padding: 8px 11px; font-size: 13px; font-family: inherit;
-  min-height: 38px;
+  /* ⛔ ١٥ ديسمبر ٢٠٢٦ — الحد الأدنى لمساحة الدوس ٤٤ بكسل (قاعدة المشروع) */
+  min-height: 44px;
 }
 .rd-in:focus, .rd-sel:focus { outline: 2px solid var(--gold); outline-offset: 1px; }
 .rd-in { flex: 1 1 190px; min-width: 140px; }

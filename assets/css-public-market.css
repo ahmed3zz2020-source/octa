@@ -65,6 +65,8 @@
   flex: 1 1 180px; min-width: 0; padding: 11px 13px; border-radius: 12px;
   border: 1px solid var(--line2); background: var(--pri2); color: var(--txt);
   font-size: 15px; font-family: inherit;
+  /* ⛔ ١٥ ديسمبر ٢٠٢٦ — الحد الأدنى لمساحة الدوس ٤٤ بكسل (قاعدة المشروع) */
+  min-height: 44px;
 }
 .pm-input::placeholder { color: var(--dim); }
 .pm-sel { flex: 1 1 140px; min-width: 130px; }

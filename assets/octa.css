@@ -2441,12 +2441,16 @@
   }
   .sp-search:focus-within { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212,175,55,.1); }
   .sp-search input { flex: 1; background: none; border: none; outline: none; color: var(--txt);
-  font-family: inherit; font-size: .94rem; padding: 12px 0; min-width: 0; }
+  font-family: inherit; font-size: .94rem; padding: 12px 0; min-width: 0;
+  /* ⛔ ١٥ ديسمبر ٢٠٢٦ — الحد الأدنى لمساحة الدوس ٤٤ بكسل (قاعدة المشروع) */
+  min-height: 44px; }
   .sp-search input::placeholder { color: var(--muted); }
   .sp-select {
   flex-shrink: 0; padding: 0 12px; border-radius: 14px; background: var(--wash);
   border: 1px solid var(--line); color: var(--txt); font-family: inherit;
   font-size: .84rem; font-weight: 700; outline: none; cursor: pointer;
+  /* ⛔ ١٥ ديسمبر ٢٠٢٦ — الحد الأدنى لمساحة الدوس ٤٤ بكسل (قاعدة المشروع) */
+  min-height: 44px;
   }
   .sp-select option { background: var(--pri2); color: var(--txt); }
 
@@ -3901,7 +3905,9 @@ body.light .tabs{box-shadow:0 6px 18px rgba(15,27,43,.12)}
 /* ===== السيرش ===== */
 .srch{display:flex;gap:7px;margin-bottom:13px}
 .srch input{flex:1;min-width:0;padding:11px 14px;border-radius:11px;background:var(--pri2);
-  border:1px solid var(--line);color:var(--txt);font-family:inherit;font-size:.9rem;font-weight:700;outline:none}
+  border:1px solid var(--line);color:var(--txt);font-family:inherit;font-size:.9rem;font-weight:700;outline:none;
+  /* ⛔ ١٥ ديسمبر ٢٠٢٦ — الحد الأدنى لمساحة الدوس ٤٤ بكسل (قاعدة المشروع) */
+  min-height:44px}
 .srch input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.1)}
 
 /* ===== بطاقة المؤشر ===== */
@@ -5537,6 +5543,8 @@ body.sb-open .sb-scrim { display: block; }
   width: 100%; padding: 9px 12px; border-radius: 11px;
   border: 1px solid var(--line); background: var(--wash);
   color: var(--txt); font-family: inherit; font-size: .82rem;
+  /* ⛔ ١٥ ديسمبر ٢٠٢٦ — الحد الأدنى لمساحة الدوس ٤٤ بكسل (قاعدة المشروع) */
+  min-height: 44px;
 }
 .sb-search input:focus { outline: none; border-color: rgba(212,175,55,.5); }
 .sb-search input::placeholder { color: var(--muted); }
