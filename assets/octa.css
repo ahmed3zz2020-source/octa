@@ -85,87 +85,9 @@
   .page-subtitle { color: var(--muted); font-size: 0.92rem; margin-bottom: 24px; }
 
   /* ════════ TICKER BAR (مع زر إيقاف) ════════ */
-  .ticker-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
-  .ticker-bar .ticker-tape { flex: 1; margin-bottom: 0; }
-  .ticker-ctl {
-  flex-shrink: 0; width: 38px; height: 38px; border-radius: 11px;
-  background: var(--wash); border: 1px solid var(--line);
-  color: var(--gold); font-size: 1rem; cursor: pointer;
-  display: flex; align-items: center; justify-content: center;
-  transition: all 0.2s; font-family: inherit;
-  }
-  .ticker-ctl:hover { background: rgba(212,175,55,0.15); }
-  .ticker-ctl.paused { color: var(--red2); background: rgba(255,82,82,0.12); border-color: rgba(255,82,82,0.3); }
-  .ticker-tape.paused .ticker-item { opacity: 0.45; }
-  /* ============ TICKER TAPE (شريط متحرك) ============ */
-  .ticker-wrap {
-  background: linear-gradient(90deg, #1a1a1a 0%, #2a2a2a 100%);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 14px 0;
-  overflow: hidden;
-  margin-bottom: 16px;
-  position: relative;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
-  }
-  .ticker-wrap::before, .ticker-wrap::after {
-  content: '';
-  position: absolute;
-  top: 0; bottom: 0; width: 60px;
-  z-index: 2; pointer-events: none;
-  }
-  .ticker-wrap::before { left: 0; background: linear-gradient(90deg, #1a1a1a 70%, transparent); }
-  .ticker-wrap::after { right: 0; background: linear-gradient(-90deg, #1a1a1a 70%, transparent); }
-  .ticker-tape {
-  display: flex;
-  gap: 32px;
-  white-space: nowrap;
-  animation: tickerScroll 14s linear infinite;
-  }
-  .ticker-asset {
-  font-size: 0.7rem;
-  color: var(--muted);
-  margin: 0 4px;
-  font-weight: 600;
-  }
-  .ticker-item strong {
-  color: var(--gold);
-  margin: 0 4px;
-  font-size: 0.95rem;
-  }
-  @keyframes tickerScroll {
-  0% { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-  }
-  .ticker-item {
-  font-size: 0.88rem;
-  color: var(--txt);
-  font-weight: 700;
-  flex-shrink: 0;
-  }
-  .ticker-item strong {
-  color: var(--gold);
-  margin: 0 4px;
-  }
-  .ticker-change {
-  padding: 2px 8px;
-  border-radius: 100px;
-  font-size: 0.75rem;
-  background: rgba(22,199,154,0.15);
-  color: var(--sec);
-  margin-right: 4px;
-  }
-  .ticker-change.negative {
-  background: rgba(255,82,82,0.15);
-  color: var(--red2);
-  }
-  .ticker-sep {
-  color: var(--gold);
-  font-size: 0.6rem;
-  }
-  .ticker-tv-widget {
-  display: none; /* نخفي الـ widget، بس نقرأ منه السعر */
-  }
+  /* ⛔ ١٥ ديسمبر ٢٠٢٦ — شيلنا CSS شريط الـticker كله (ميت).
+     الشريط اتشال من الـHTML في ١٧ أكتوبر ٢٠٢٦، والكود بيشيله كمان.
+     القياس: صفر عنصر بيستخدم .ticker-* في أي HTML أو JS. */
 
   /* ============ HOME FEATURES (A → I) ============ */
   .home-feature {
@@ -972,6 +894,8 @@
   .engine-stocks-table tbody tr:last-child td {
   border-bottom: none;
   }
+  /* ⛔ ١٥ ديسمبر ٢٠٢٦ — الإشارة في عمود التغير كانت بتنفصل عن رقمها */
+  .change-cell { direction: ltr; unicode-bidi: isolate; }
   .th-change, .engine-stocks-table td:nth-child(8) {
   color: var(--sec);
   font-weight: 800;
@@ -1038,6 +962,8 @@
   .live-change-cell {
   color: var(--sec);
   font-size: 0.85rem;
+  /* ⛔ ١٥ ديسمبر ٢٠٢٦ — الإشارة كانت بتنفصل عن رقمها في RTL («7.26%+») */
+  direction: ltr; unicode-bidi: isolate;
   }
   .live-change-cell.negative {
   color: var(--red2);
@@ -1574,6 +1500,8 @@
   .bench-m { color: var(--muted); }
   .bench-t { color: var(--gold); }
   .bench-a.pos { color: var(--sec); } .bench-a.neg { color: var(--red2); }
+  /* ⛔ ١٥ ديسمبر ٢٠٢٦ — أرقام المحرك كانت بتتقلب في RTL («4.6%-») */
+  .bench-m, .bench-t, .bench-a { direction: ltr; unicode-bidi: isolate; }
   .bench-note { font-size: .72rem; color: var(--muted); line-height: 1.65; margin-top: 7px; }
   .bench-note.warn { color: var(--gold); }
   /* ⭐ ٢٥ أكتوبر ٢٠٢٦ — سطر تاريخ المرجع + سطر ملخص نقطة الدخول */
@@ -4627,7 +4555,9 @@ body.light .b-hold{background:rgba(154,123,24,.13);color:#7a5f0e}
   .mini { background: var(--wash); border: 1px solid var(--line); border-radius: 10px; padding: 9px 5px; text-align: center; }
   .mini-n { font-size: .62rem; color: var(--muted); font-weight: 700; }
   .mini-v { font-size: .92rem; font-weight: 900; margin: 4px 0 3px; color: var(--txt); }
-  .mini-c { font-size: .71rem; font-weight: 800; }
+  .mini-c { font-size: .71rem; font-weight: 800;
+  /* ⛔ ١٥ ديسمبر ٢٠٢٦ — الإشارة كانت بتنفصل عن رقمها («0.81%+») */
+  direction: ltr; unicode-bidi: isolate; }
   .mini-c.up { color: var(--sec); } .mini-c.down { color: var(--red2); }
   .mini-note { font-size: .68rem; color: var(--muted); margin-top: 11px; line-height: 1.75;
   padding: 8px 11px; border-radius: 9px; background: var(--wash); border: 1px solid var(--line); }
@@ -8020,7 +7950,30 @@ body { overflow-x: clip; }
   .sb-acc,
   .sb-bio,
   .sb-out,
-  .oc-disc-toggle { min-height: 44px; }
+  .oc-disc-toggle,
+  /* ⛔ ١٥ ديسمبر ٢٠٢٦ — قياس حي على ٣٩٠ بكسل: */
+  /* ٦١ عنصر لمس أقل من ٤٤ بكسل في ١٩ صفحة. */
+  .edu-toggle,
+  .quick-pick-btn,
+  .sv-mk,
+  .sv-adv,
+  .sv-about-btn,
+  .sc2-preset,
+  .sv-sect,
+  .flt-sw,
+  .flt-rst,
+  .dv-tab,
+  .rd-diag-btn,
+  .rd-chip,
+  .su-chip,
+  .sm-chip,
+  .news-filter-btn,
+  .fz-back,
+  .ch-chip,
+  .calc-tab,
+  .mkt-locked-b { min-height: 44px; }
+  #octaApiRetry,
+  #octaApiSkip { min-height: 44px; }
   .tb-btn,
   .theme-toggle,
   .sb-x { min-width: 44px; width: 44px; height: 44px; }

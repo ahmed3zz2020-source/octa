@@ -2551,8 +2551,7 @@ function renderHome() {
   renderSectorHeatmap();
   // 3) Fundamentals
   renderHomeFundamentals();
-  // 4) Ticker (load TradingView widgets in background)
-  initHomeTicker();
+  // 4) Ticker
   loadTicker();
   setInterval(() => { if (!TICKER_PAUSED) loadTicker(); }, 60000);
   // 5) Live news (Yahoo Finance)
@@ -2756,106 +2755,13 @@ function openAlertAdd() { alert('Alerts - هيتم تطويره قريباً'); 
 function openWatchlistAdd() { alert('Watchlist - هيتم تطويره قريباً'); }
 
 // ============ TICKER (TradingView Live) ============
-const TICKER_SYMBOLS = {
-  'tk-gold': 'OANDA:XAUUSD',  // ذهب عالمي
-  'tk-usd': 'EGP=X',  // جنيه/دولار
-  'tk-egx': 'EGX:EGX30',  // EGX30
-  'tk-oil': 'TVC:UKOIL',  // برنت
-  'tk-goldoz': 'OANDA:XAUUSD',  // أونصة ذهب
-  'tk-spx': 'SP:SPX'  // S&P 500
-};
-
-function initHomeTicker() {
-  // نحمل TradingView Widgets الحقيقية لكل أصل
-  loadTVQuoteWidget('tv-gold-quote', 'OANDA:XAUUSD', 'tk-gold', 'tk-gold-chg');
-  loadTVQuoteWidget('tv-usd-quote', 'EGP=X', 'tk-usd', 'tk-usd-chg');
-  loadTVQuoteWidget('tv-egx-quote', 'EGX:EGX30', 'tk-egx', 'tk-egx-chg');
-  loadTVQuoteWidget('tv-oil-quote', 'TVC:USOIL', 'tk-oil', 'tk-oil-chg');
-}
-
-function loadTVQuoteWidget(containerId, symbol, valueId, changeId) {
-  const container = document.getElementById(containerId);
-  if (!container) return;
-  // نعمل widget صغير
-  const widget = document.createElement('div');
-  widget.className = 'tv-quote-widget';
-  widget.innerHTML = `
-  <div class="tv-quote-symbol">${symbol}</div>
-  <div class="tv-quote-price" data-symbol="${symbol}">---</div>
-  <div class="tv-quote-change" data-symbol="${symbol}">0%</div>
-  `;
-  container.appendChild(widget);
-  // ⛔⛔⛔ ٢٥ أكتوبر ٢٠٢٦ — ⭐⭐⭐ جسر الـCORS
-  // 📌 كان: fetch('https://www.tradingview-widget.com/api/v1/quote?...')
-  // ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌
-  // ⛌ ⛌ ⛌ ⛌ ⛌ ⇒ المتصفح بيمنع الرد (مش فيه ACAO) ⇒ "blocked by CORS"
-  // ⛌ ⛌ ⛌ ⛌ ⛌ ⇒ وكمان octa-api.js كان بيعيد توجيهه للـRailway ⇒ 405
-  // ⛌ ⛌ ⛌ ⛌ ⛌ ⇒ نطلب من نفس الأصل (الـworker بيجيبه من الـedge) ⇒ مفيش CORS.
-  fetch(`/api/tvquote?symbol=${encodeURIComponent(symbol)}`)
-  .then(r => r.ok ? r.json() : null)
-  .then(data => {
-  if (data && data.v) {
-  const price = data.v.lp; // last price
-  const change = data.v.ch; // change %
-  const trend = change >= 0 ? 'up' : 'down';
-  const valueEl = document.getElementById(valueId);
-  const changeEl = document.getElementById(changeId);
-  if (valueEl) {
-  valueEl.textContent = price.toLocaleString('en-US', {maximumFractionDigits: 2});
-  // Style based on trend
-  if (trend === 'up') {
-  valueEl.style.color = 'var(--sec)';
-  } else {
-  valueEl.style.color = 'var(--red2)';
-  }
-  }
-  if (changeEl) {
-  const arrow = trend === 'up' ? '▲' : '▼';
-  const sign = change >= 0 ? '+' : '';
-  changeEl.textContent = `${arrow} ${sign}${change.toFixed(2)}%`;
-  changeEl.className = 'ticker-change' + (change < 0 ? ' negative' : '');
-  }
-  // Update internal widget
-  const wp = widget.querySelector('.tv-quote-price');
-  const wc = widget.querySelector('.tv-quote-change');
-  if (wp) wp.textContent = price.toFixed(2);
-  if (wc) wc.textContent = change.toFixed(2) + '%';
-  }
-  })
-  .catch(e => {
-  // Fallback: استخدم Railway API
-  fetch(OCTA_API + '/api/ticker?_=' + Date.now())
-  .then(r => r.json())
-  .then(data => {
-  if (data.ticker) {
-  const item = data.ticker.find(t => t.id === valueId.replace('tk-', 'tk-'));
-  if (item) {
-  const valueEl = document.getElementById(valueId);
-  const changeEl = document.getElementById(changeId);
-  if (valueEl) {
-  valueEl.textContent = item.value.toLocaleString('en-US', {maximumFractionDigits: 2}) + (item.unit ? ' ' + item.unit : '');
-  }
-  if (changeEl) {
-  const arrow = item.change >= 0 ? '▲' : '▼';
-  const sign = item.change >= 0 ? '+' : '';
-  changeEl.textContent = `${arrow} ${sign}${item.change.toFixed(2)}%`;
-  }
-  }
-  }
-  });
-  });
-}
-
-// كل 30 ثانية نحدّث
-setInterval(() => {
-  ['tk-gold','tk-usd','tk-egx','tk-oil'].forEach(id => {
-  const el = document.getElementById(id);
-  if (!el) return;
-  // Animation بسيطة
-  el.style.transition = 'color 0.3s';
-  });
-}, 30000);
-
+// ⛔ ١٥ ديسمبر ٢٠٢٦ — شيلنا شريط الـticker بالكامل.
+// 📌 السبب: شريط المتحرك اتشال من الـHTML في ١٧ أكتوبر ٢٠٢٦،
+// 📌   والحاويات (tv-*-quote) كانت جوّه div مخفي ⇒ الكود ده كان
+// 📌   بيبعت ٤ طلبات /api/tvquote لكل فتح للتطبيق وبيحدّث عناصر
+// 📌   مش موجودة (tk-gold · tk-gold-chg · ...) ⇒ صفر فايدة.
+// 📌   والـfallback كان بيطلب Railway مباشرة من المتصفح (CORS).
+// 📌 القياس: ٤ طلبات زائدة لكل مستخدم + ٤ أخطاء console في وضع الزائر.
 // ============ NEWS (Yahoo Finance) ============
 async function loadHomeNews() {
   const el = document.getElementById('home-news-per-stock');

@@ -512,7 +512,9 @@
     set('rdB', cnt.B || 0);
     set('rdC', cnt.C || 0);
     set('rdE', cnt.E || 0);
-    set('rdUpd', S.scan.dataTs ? String(S.scan.dataTs).slice(0, 16).replace('T', ' ') : '—');
+    /* ⛔ ١٥ ديسمبر ٢٠٢٦ — التاريخ والوقت كانوا بيتبدلوا مكان بعض
+       في RTL (الساعة كانت قبل التاريخ) ⇒ عزلناهم بعلامات LRI وPDI. */
+    set('rdUpd', S.scan.dataTs ? '\u2066' + String(S.scan.dataTs).slice(0, 16).replace('T', ' ') + '\u2069' : '—');
   }
 
   function renderProgress(show) {
