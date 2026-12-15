@@ -7989,3 +7989,31 @@ body { overflow-x: clip; }
     font-family: inherit; font-weight: 800; font-size: .85rem;
   }
   .mkt-locked-b:active { transform: scale(.98); }
+
+/*
+   مساحة الدوس على الموبايل: 44 بكسل
+
+   القياس الحي على شاشة 390 بكسل (15 ديسمبر 2026) أثبت أن عناصر
+   التحكم كانت من 24 إلى 35 بكسل ارتفاعا، فالاصبع بيوصل للهدف غلط.
+   قاعدة المشروع: 44 في 44 بكسل لكل زر على الموبايل.
+
+   نفس المعالجة اللي اتعملت في F-023 و F-026 للصفحة العامة.
+   الازرار الايقونية بتاخد 44 في 44، والنصية بتاخد ارتفاع 44 على الاقل.
+*/
+@media (max-width: 760px) {
+  .arm-btn,
+  .tool-btn,
+  .tb-btn,
+  .theme-toggle,
+  .au-bar,
+  .au-mkt,
+  .gt-top-b,
+  .sb-x,
+  .sb-acc,
+  .sb-bio,
+  .sb-out,
+  .oc-disc-toggle { min-height: 44px; }
+  .tb-btn,
+  .theme-toggle,
+  .sb-x { min-width: 44px; width: 44px; height: 44px; }
+}
