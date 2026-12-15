@@ -309,7 +309,7 @@ octa-gate.js:71-77  function renewDelayMs(expiresInSec) {
 | | `update_prices.py:4765` `@app.route("/api/auth/logout", methods=["POST"])` — **مافيش حماية** |
 | **الأثر** | ① `/api/charts/list` بيرجّع **قائمة شارتات المستخدمين** — محتمل إنها فيها أسماء/معرّفات شارتات ⇒ تسريب بيانات + كشف النشاط. ② `/api/auth/logout` مفتوح: أي حد يقدر يبعت POST بـ`octa_token` (من كوكي) ⇒ يعمل logout لحد تاني = **DoS صغير** + session invalidation. |
 | **مُختبَر** | ✅ `/api/charts/list` → **200** بدون توكن (و`/api/charts` → 401) |
-| **الإصلاح المقترح** | `require_user()` على `/api/charts/list`. وعلى `/api/auth/logout`: اقرأ التوكن من `Authorization` أو الكوكي، وبطلّل الكوكي **بس** لو طابق الـuid بتاعه (وإلا ��لخبط) — أو اعمله POST-only مع CSRF token. |
+| **الإصلاح المقترح** | `require_user()` على `/api/charts/list`. وعلى `/api/auth/logout`: اقرأ التوكن من `Authorization` أو الكوكي، وبطلّل الكوكي **بس** لو طابق الـuid بتاعه (وإلا اتلخبط) — أو اعمله POST-only مع CSRF token. |
 
 ---
 
@@ -512,7 +512,7 @@ API errors  : صفر ✅
 | «القرار —» فاضي | `intel.decision` مخفي في `/api/intelligence` | `octaStockMeta(code).decision` من `OS_DB` |
 | المحاور إنجليزي | `k` مباشرة بدل `AR_MS[k]` | `AR_MS` (٧ محاور عربي) |
 | `rgba(255,255,255,...)` في الكارت | inline styles مش متحوّلة | `var(--wash)` |
-| كارت لوحده في آخر صف | `auto-fit minmax(130px)` مع ٧ عناصر | `repeat(3,1fr)` للكر��ت + `repeat(2,1fr)` للمحاور |
+| كارت لوحده في آخر صف | `auto-fit minmax(130px)` مع ٧ عناصر | `repeat(3,1fr)` للكروت + `repeat(2,1fr)` للمحاور |
 
 ### 🧪 نتيجة الفحص النهائي (production، موبايل ٣٩٠px)
 ```

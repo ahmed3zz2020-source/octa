@@ -1384,6 +1384,9 @@
   .risk-badge['مرتفع جداً'], .risk-badge.مرتفع_جداً { background: rgba(255,82,82,0.16); color: var(--red2); }
 
   .intel-loading { padding: 60px; text-align: center; color: var(--muted); }
+  /* ⛔ ١٥ ديسمبر ٢٠٢٦ — #intelPage clase = intel-page مش .page
+     ⇒ كانت من غير padding ولا max-width ⇒ التحليل الكامل بيطلع ملزوق في حواف الشاشة. */
+  .intel-page { padding: 20px 16px 80px; max-width: 1200px; margin: 0 auto; }
   .intel-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   @media (max-width: 700px) {
   .intel-grid-2 { grid-template-columns: 1fr; }
@@ -3551,6 +3554,27 @@
   .dv-empty { padding: 40px 16px; text-align: center; color: var(--muted); font-size: .86rem; line-height: 1.9; }
   .dv-src { text-align: center; font-size: .72rem; color: var(--muted); margin-top: 18px;
   padding: 12px; border-radius: 11px; background: var(--wash); border: 1px solid var(--line); }
+  /* ⛔ ١٥ ديسمبر ٢٠٢٦ — فجوة CSS: ٨ كlasses بتتستخدم في HTML/JS من غير أي قاعدة.
+     كلهم في قسم «التوزيعات والإجراءات» (لوحة مصادر الاكتتاب) + صفحة التحليل الكامل.
+     الأثر: ٣ كروت المصادر بتطلع نص متكدّس من غير كارت ولا شبكة ولا توهين. */
+  .dv-book { display: flex; flex-direction: column; gap: 14px; margin-bottom: 14px; }
+  .dv-panel { background: var(--wash); border: 1px solid var(--line); border-radius: 15px;
+  padding: 13px 14px; }
+  .dv-panel-h { font-size: .85rem; font-weight: 900; color: var(--txt); margin-bottom: 11px;
+  display: flex; align-items: center; gap: 8px; }
+  .dv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+  .dv-cell { display: flex; flex-direction: column; align-items: flex-start; gap: 6px;
+  text-decoration: none; background: var(--pri2); border: 1px solid var(--line);
+  border-radius: 13px; padding: 12px 13px; transition: border-color .18s, background .18s; }
+  .dv-cell:hover { border-color: rgba(212,175,55,.42); background: rgba(212,175,55,.06); }
+  .dv-cell-h { font-size: .82rem; font-weight: 800; color: var(--gold); line-height: 1.5; }
+  .dv-muted { font-size: .79rem; color: var(--muted); line-height: 1.7; }
+  /* البادج نفسه كان بلا قاعدة أساس — المتغيرات بس (up/og/li/so) */
+  .dv-badge { display: inline-flex; align-items: center; align-self: flex-start;
+  padding: 3px 9px; border-radius: 8px; font-size: .66rem; font-weight: 800;
+  border: 1px solid var(--line); white-space: nowrap; }
+  body.light .dv-cell, body.light .dv-panel { background: #fff; border-color: var(--line); }
+  body.light .dv-cell:hover { background: rgba(212,175,55,.06); }
   body.light .dv-kpi, body.light .dv-next-row, body.light .dv-tab,
   body.light .dv-item, body.light .dv-tag, body.light .dv-src { background:#fff; border-color:var(--line); }
   body.light .dv-next { background:linear-gradient(135deg,#fffdf5,#fff); }

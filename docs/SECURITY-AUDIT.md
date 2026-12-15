@@ -245,7 +245,7 @@ _HIDDEN_KEYS_OUTPUT = (..., "why", ...)   # ⛔ كان فيه why
 ```
 **✅ الحل:** استثناء صريح — `/api/auth/` يرجّع `why`.
 
-### ③ `_shows_output` دايم�� False في Flask 3 ⭐ (تسريب/نقص)
+### ③ `_shows_output` دايماً False في Flask 3 ⭐ (تسريب/نقص)
 ```python
 p = str(getattr(resp, "request", None).path or "")   # ⛔ None دايماً في Flask 3
 # ⇒ /api/rank و /api/data_full و /api/portfolio شالت الدرجات!
