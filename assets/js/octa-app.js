@@ -175,6 +175,17 @@ async function fetchRetry(url, opts, tries){
 if (typeof window !== 'undefined'){
   setInterval(function () {
   try {
+  /* ⛔ ١٦ ديسمبر ٢٠٢٦ — ⭐⭐⭐ الخلل ده كان بيكسر فلتر المحفظة وفرص الأذرع
+     📌 السبب: المراقب ده بيعيد بناء ذراع **السوق** (مؤشرات السوق المصري)
+       في #armBody — والحاوية دي **مشتركة بين كل الأذرع**!
+       ⇒ أول ما المستخدم يفتح ذراع المحفظة أو الفرص (مفيش .mini-v جوّه)
+       ⇒ شرط «الكارت مش فاضي» بيفشل ⇒ المراقب fired ⇒ كارت السوق اتكتب
+       فوق الفلتر ⇒ الفلتر اختفى وبان «مؤشرات السوق المصري» بعد ثوانٍ.
+     📌 ✅ الحل: المراقب يشتغل بس لو ذراع السوق هو المفتوح. */
+  var _curArm = '';
+  try { var _ab = document.querySelector('.arm-btn.active'); if (_ab && _ab.dataset && _ab.dataset.arm) _curArm = _ab.dataset.arm; } catch (e) { }
+  if (!_curArm) { try { _curArm = (typeof CURRENT_ARM !== 'undefined' && CURRENT_ARM) ? CURRENT_ARM : ''; } catch (e) { } }
+  if (_curArm && _curArm !== 'market') return;
   var el = document.querySelector('#armBody .mini-v');
   var _mbody = document.getElementById('armBody');
   /* ⭐⭐⭐ ١٤ ديسمبر ٢٠٢٦ — ⭐⭐⭐ الفاضي (مش بس «—») ⇒ إعادة بناء
