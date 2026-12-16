@@ -2207,7 +2207,9 @@
 
   /* ① الهيدر — سياسات أفقية — صف واحد */
   .octa-brand { padding: 7px 12px; gap: 8px; }
-  .octa-logo { gap: 6px !important; }
+  /* 📌 ١٦ ديسمبر ٢٠٢٦ — مساحة الدوس ٤٤ بكسل (F-047):
+     اللوجو قابل للدوس (onclick) وكان ٣٠ بكسل ارتفاعا على الموبايل. */
+  .octa-logo { gap: 6px !important; min-height: 44px; }
   .octa-logo .octa-mark { width: 30px !important; height: 30px !important; font-size: 1rem !important;
   border-radius: 9px !important; line-height: 1; }
   .octa-logo:hover .octa-mark { transform: none; }
