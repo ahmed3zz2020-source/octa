@@ -237,56 +237,16 @@ function stockLogo(code, cls) {
   const init = String(code || '?').slice(0, 2);
   return `<span class="stock-logo-box${big ? ' lg' : ''}"><div class="logo-fallback${big ? ' lg' : ''}">${init}</div></span>`;
 }
-/* ════════ تحكم الشريط المتحرك ════════ */
-let TICKER_PAUSED = false;
-let TICKER_DATA = null;
-
-function toggleTicker() {
-  TICKER_PAUSED = !TICKER_PAUSED;
-  const btn = document.getElementById('tickerCtl');
-  const tape = document.getElementById('tickerTape');
-  if (btn) {
-  btn.textContent = TICKER_PAUSED ? '▶' : '⏸';
-  btn.classList.toggle('paused', TICKER_PAUSED);
-  btn.title = TICKER_PAUSED ? 'تشغيل الشريط' : 'إيقاف الشريط';
-  }
-  if (tape) tape.classList.toggle('paused', TICKER_PAUSED);
-}
-
-function renderTicker() {
-  if (TICKER_PAUSED || !TICKER_DATA) return;
-  for (const t of TICKER_DATA) {
-  const vEl = document.getElementById(t.id);
-  const cEl = document.getElementById(t.id + '-chg');
-  if (vEl && t.value) {
-  vEl.textContent = Number(t.value).toLocaleString('en-US', { maximumFractionDigits: 2 })
-  + (t.unit ? ' ' + t.unit : '');
-  }
-  if (cEl) {
-  const c = Number(t.change || 0);
-  cEl.textContent = (c >= 0 ? '▲ +' : '▼ ') + c.toFixed(2) + '%';
-  cEl.classList.toggle('negative', c < 0);
-  }
-  }
-}
-
-async function loadTicker() {
-  /* ⛔⛔ ٢٧ أكتوبر ٢٠٢٦ — إعادة محاولة (الصفحة الرئيسية كانت بتفضل فاضية
-     لو الطلب اتأخر ⇒ كل الكروت «—» و مفيش أي محاولة تانية).
-     📌 fetchRetry defined في octa-app.js — لو مش موجود نرجع للسلوك القديم. */
-  try {
-  const _f = (typeof window !== 'undefined' && window.fetchRetry) ? window.fetchRetry : octaFetch;
-  const res = await _f(OCTA_API + '/api/ticker?_=' + Date.now());
-  const data = await res.json();
-  if (data.ticker && data.ticker.length) {
-  TICKER_DATA = data.ticker;
-  renderTicker();
-  try { if (window.octaNetHint) window.octaNetHint(''); } catch (e) {}
-  }
-  } catch (e) { /* silent — fetchRetry جوه بيحاول لوحده */ }
-}
-
-
+/* ⛔⛔ 16 ديسمبر 2026 — شيلنا كود «تحكم الشريط المتحرك» كله (F-057)
+   القصة: شريط ticker-wrap اتشال من ملف HTML في 17 أكتوبر 2026
+   (أحمد طلب شيله) ⇒ عناصر tickerCtl و tickerTape و tickerRow
+   مبقتش موجودة في أي صفحة.
+   اللي كان بيحصل: loadTicker كان بيندفع /api/ticker كل 60 ثانية
+   طول عمر الجلسة، و renderTicker كان بيكتب في عناصر مش موجودة
+   ⇒ طلب لا نهائي من غير أي فايدة على الشاشة (استهلاك بيانات
+   للموبايل + ضغط على السيرفر).
+   الحل: الكود اتشال كله. بيانات الأصول لسه بتتجيب من /api/ticker
+   في أماكنها الصح (كارت السوق + كارت الذهب المصري). */
 /* ════════════════════════════════════════════════════════════
   PHASE 18: محرك عرض التحليل الكامل
   ════════════════════════════════════════════════════════════ */
@@ -1528,17 +1488,6 @@ function stockTable(rows, cols) {
 
 /* ══════ ① السوق ══════ */
 
-/* ══════ التيكر بالعرض — 6 كروت ══════ */
-const TICKER_WANT = [
-  { id:'tk-egx',  n:'📊 EGX30',  c:'#38bdf8' },
-  { id:'tk-egx70',  n:'📈 EGX70',  c:'#22c55e' },
-  { id:'tk-egx100', n:'📉 EGX100',  c:'#a855f7' },
-  { id:'tk-egx33',  n:'🕌 مؤشر الشريعة', c:'#16c79a' },
-  { id:'tk-usd',  n:'💵 دولار/الجنيه', c:'#f59e0b' },
-  { id:'tk-gold24', n:'🥇 ذهب/الجرام', c:'#eab308', gold:true },
-];
-
-
 /* ══════ خريطة الأصول (الذهب/الدولار/النفط/المؤشرات) ══════ */
 const ASSET_META = {
   'tk-gold':  { n:'🥇 الذهب',  g:'سلاح أمان',  inv:['tk-egx','tk-usd','tk-egx70'] },
@@ -2627,8 +2576,8 @@ async function _armMarketRun(box) {  const [d, tk, rank] = await Promise.all([
     });
   }
 
-  // الشريط المتحرك + الفترات
-  initMarketTicker(gold);
+  // ⛔ ١٦ ديسمبر ٢٠٢٦ — الشريط المتحرك اتشال (F-057): عناصره
+  // (#tickerRow) مبقتش موجودة في الـHTML ⇒ الكود كان ميت.
   /* ⭐⭐⭐ كارت «الذهب المصري» — نملأ سعر الجرام وعلامة الميزان بعد ما
      الكارت يترسم (البيانات بتتحمّل من الـAPI). */
   try {
@@ -2651,52 +2600,6 @@ async function _armMarketRun(box) {  const [d, tk, rank] = await Promise.all([
 
 
 
-
-/* ══════ التيكر بالعرض — 6 كروت ══════ */
-async function initMarketTicker(goldData) {
-  const el = document.getElementById('tickerRow');
-  if (!el || el.dataset.loaded) return;
-  el.dataset.loaded = '1';
-
-  el.innerHTML = '<div class="ticker-row-scroll">' +
-  TICKER_WANT.map(t => `<div class="tk-mini" style="--tc:${t.c}">
-  <div class="tkm-n">${t.n}</div>
-  <div class="tkm-v" id="tkm-${t.id}">—</div>
-  <div class="tkm-c" id="tkmc-${t.id}">—</div>
-  </div>`).join('') + '</div>';
-
-  try {
-  const d = await octaFetch(OCTA_API + '/api/ticker').then(r => r.json());
-  const map = {}; const seen = new Set();
-  for (const t of (d.ticker || [])) { if (!seen.has(t.id)) { seen.add(t.id); map[t.id] = t; } }
-
-  for (const w of TICKER_WANT) {
-  const v = document.getElementById('tkm-' + w.id);
-  const c = document.getElementById('tkmc-' + w.id);
-  if (!v) continue;
-
-  // الذهب: نعرض سعر الجرام (مش الأونصة)
-  if (w.gold) {
-  const g = goldData;
-  if (g && g.gram_egp) {
-  v.textContent = g.gram_egp.toLocaleString('en-US',{maximumFractionDigits:0}) + ' ج';
-  const chg = Number(g.ounce_egp_change || 0);
-  c.textContent = (chg>=0?'▲ +':'▼ ') + chg.toFixed(2) + '%';
-  c.style.color = chg>=0 ? '#22c55e' : '#ef4444';
-  }
-  continue;
-  }
-
-  const t = map[w.id];
-  if (t) {
-  v.textContent = Number(t.value||0).toLocaleString('en-US',{maximumFractionDigits:2});
-  const chg = Number(t.change||0);
-  c.textContent = (chg>=0?'▲ +':'▼ ') + chg.toFixed(2) + '%';
-  c.style.color = chg>=0 ? '#22c55e' : '#ef4444';
-  }
-  }
-  } catch (e) {}
-}
 
 /* ══════ خريطة الأصول (الذهب/الدولار/النفط/المؤشرات) ══════ */
 function heatColor(chg) {

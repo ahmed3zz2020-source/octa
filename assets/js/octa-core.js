@@ -2558,9 +2558,8 @@ function renderHome() {
   renderSectorHeatmap();
   // 3) Fundamentals
   renderHomeFundamentals();
-  // 4) Ticker
-  loadTicker();
-  setInterval(() => { if (!TICKER_PAUSED) loadTicker(); }, 60000);
+  // 4) ⛔ الشريط المتحرك — اتشال (F-057 · ١٦ ديسمبر ٢٠٢٦)
+  // كان بيندفع /api/ticker كل ٦٠ ثانية وبيكتب في عناصر مش موجودة.
   // 5) Live news (Yahoo Finance)
   loadHomeNews();
   // 6) Dividend calendar (يخدم كارت الرئيسية)
