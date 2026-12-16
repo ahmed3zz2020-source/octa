@@ -17,8 +17,14 @@
   /* ⛔⛔ الـAPI base لازم يتقرا **وقت الطلب** مش وقت تحميل الملف —
      octa-api.js بيكتب OCTA_API بعدين (وبيبدّله بالفailover). */
   function apiBase() { return (window.OCTA_API || ''); }
-  var CACHE = { data: null, at: 0, hist: null, histAt: 0 };
+  var CACHE = { data: null, at: 0, hist: null, histAt: 0, levels: null, levelsAt: 0 };
   var TTL = 5 * 60 * 1000;
+  /* ⭐⭐⭐ ١٦ ديسمبر ٢٠٢٦ — ⭐⭐⭐ قفل الطلب الجاري (in-flight)
+     📌 السبب: الكاش فوق بيتكتب **بعد** ما الرد يوصل. فلو اتنين
+       نداءوا render() في نفس اللحظة ⇒ كلهم راحوا على الشبكة.
+     📌 ✅ الحل: نحفظ الـpromise لحد ما يخلص ⇒ الطلبات المتوازية
+       تشارك طلب واحد بس (نفس فكرة قفل octa-gold-egy.js). */
+  var INFLIGHT = null;
 
   /* ── أدوات ───────────────────────────────────────────── */
   function esc(s) {
@@ -296,7 +302,7 @@
     if (libP) return libP;
     libP = new Promise(function (res, rej) {
       var s = document.createElement('script');
-      s.src = 'assets/js/vendor/lightweight-charts.standalone.production.js?v=202612160512';
+      s.src = 'assets/js/vendor/lightweight-charts.standalone.production.js?v=202612160902';
       s.onload = function () { res(window.LightweightCharts); };
       s.onerror = function () { rej(new Error('lib')); };
       document.head.appendChild(s);
@@ -372,47 +378,81 @@
   /* ══════════════════════════════════════════════════════
      ⑧ الرسم العام
      ══════════════════════════════════════════════════════ */
-  function render(container) {
-    container.innerHTML = '<div class="gload">🔄 بنجيب ذكاء الادخار…</div>';
-    var pS = jfetch('/api/gold/scenarios');
-    var pH = jfetch('/api/gold/history');
-    var pF = jfetch('/api/gold/factors');
-    var pT = jfetch('/api/gold/technical?instrument=gram');
-    Promise.all([pS, pH, pF, pT]).then(function (r) {
-      var d = r[0], hist = r[1], fac = r[2], tech = r[3];
-      if (fac && fac.ok) d.factors = fac;
-      if (!d || !d.ok) throw new Error((d && d.error) || 'التقرير غير متاح');
-      CACHE.data = d; CACHE.at = Date.now();
-      CACHE.hist = hist; CACHE.histAt = Date.now();
-      /* 📌 خطوط الدعم/المقاومة من محرك التحليل الفني (٥٠٠ شمعة) */
-      var levels = [];
-      try {
-        var sr = (tech && tech.sr) || {};
-        /* ⛔⛔ أقرب دعم + أقرب مقاومة بس — لو رسمنا كل المستويات
-           (١٣ خط) الشارت بيبقى مزحوم ومش مقروء. */
-        var ns = sr.nearest_support, nr = sr.nearest_resistance;
-        if (ns && ns.center != null) {
-          levels.push({ kind: 'support', level: ns.center, touches: ns.touches });
-        }
-        if (nr && nr.center != null) {
-          levels.push({ kind: 'resistance', level: nr.center, touches: nr.touches });
-        }
-      } catch (e) { }
+  /* ── مستويات الدعم/المقاومة (من محرك التحليل الفني) ── */
+  function computeLevels(tech) {
+    /* 📌 خطوط الدعم/المقاومة من محرك التحليل الفني (٥٠٠ شمعة) */
+    var levels = [];
+    try {
+      var sr = (tech && tech.sr) || {};
+      /* ⛔⛔ أقرب دعم + أقرب مقاومة بس — لو رسمنا كل المستويات
+         (١٣ خط) الشارت بيبقى مزحوم ومش مقروء. */
+      var ns = sr.nearest_support, nr = sr.nearest_resistance;
+      if (ns && ns.center != null) {
+        levels.push({ kind: 'support', level: ns.center, touches: ns.touches });
+      }
+      if (nr && nr.center != null) {
+        levels.push({ kind: 'resistance', level: nr.center, touches: nr.touches });
+      }
+    } catch (e) { }
+    return levels;
+  }
 
-      var html = '<div class="gsave-chart"><div class="gsave-chart-h">📉 سعر الجرام — آخر ٥٠٠ جلسة</div>' +
-        '<div class="gsave-chart-box" id="gsave-chart-box"></div>' +
-        '<div class="gsave-chart-n">المصدر: TradingView (الذهب العالمي) × سعر الصرف الرسمي · ' +
-        'الخط بيقطع عند الأيام الناقصة (مفيش داتا متخيّلة)</div></div>' +
-        secSummary(d) + secPrice(d) + secSavings(d) + secScenarios(d) +
-        secFactors(d) + secAttribution(d) + secTech(d) +
-        '<div class="gnote gsave-src">' +
-        'كل الأرقام من مصادر مرصودة (TradingView · الخزانة الأمريكية · بنك نيويورك · ' +
-        'مكتب إحصاءات العمل الأمريكي · البنك الدولي · البنك المركزي المصري). ' +
-        'السيناريوهات شروط مش توقّعات، والعائد الحقيقي بيحسب على نافذة بتتقابل ' +
-        'مع نافذة التضخم المتاحة.' +
-        '</div>';
-      container.innerHTML = html;
-      try { drawGram(document.getElementById('gsave-chart-box'), hist, levels); } catch (e) { }
+  /* ── رسم اللوحة من الداتا الجاهزة ── */
+  function paint(container, d, hist, levels) {
+    var html = '<div class="gsave-chart"><div class="gsave-chart-h">📉 سعر الجرام — آخر ٥٠٠ جلسة</div>' +
+      '<div class="gsave-chart-box" id="gsave-chart-box"></div>' +
+      '<div class="gsave-chart-n">المصدر: TradingView (الذهب العالمي) × سعر الصرف الرسمي · ' +
+      'الخط بيقطع عند الأيام الناقصة (مفيش داتا متخيّلة)</div></div>' +
+      secSummary(d) + secPrice(d) + secSavings(d) + secScenarios(d) +
+      secFactors(d) + secAttribution(d) + secTech(d) +
+      '<div class="gnote gsave-src">' +
+      'كل الأرقام من مصادر مرصودة (TradingView · الخزانة الأمريكية · بنك نيويورك · ' +
+      'مكتب إحصاءات العمل الأمريكي · البنك الدولي · البنك المركزي المصري). ' +
+      'السيناريوهات شروط مش توقّعات، والعائد الحقيقي بيحسب على نافذة بتتقابل ' +
+      'مع نافذة التضخم المتاحة.' +
+      '</div>';
+    container.innerHTML = html;
+    try { drawGram(document.getElementById('gsave-chart-box'), hist, levels); } catch (e) { }
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     ⑧ الرسم العام
+     ══════════════════════════════════════════════════════════ */
+  function render(container) {
+    /* ⭐⭐⭐ ١٦ ديسمبر ٢٠٢٦ — ⭐⭐⭐ الكاش بقى **بيتقرا** مش بس بيتكتب
+       📌 السبب (مقيس): الكاش هنا كان بيتكتب بس ومش بيتقرا ⇒ كل فتح
+         للتبويب «الادخار» بيعيد تحميل ٤ مسارات، و /api/gold/history
+         (١.٦ م.ب) بينزل تاني كل ما عدّى ٣٠ ثانية (عمر كاش octa-api.js).
+       📌 ✅ الحل: نرسم من الذاكرة لو الكاش لسه طازج (TTL ٥ دقايق). */
+    if (CACHE.data && CACHE.hist && (Date.now() - CACHE.at) < TTL) {
+      paint(container, CACHE.data, CACHE.hist, CACHE.levels || []);
+      return;
+    }
+    /* ⭐⭐⭐ قفل الطلب الجاري ⇒ فتحات متوازية = طلب واحد بس */
+    if (!INFLIGHT) {
+      container.innerHTML = '<div class="gload">🔄 بنجيب ذكاء الادخار…</div>';
+      var pS = jfetch('/api/gold/scenarios');
+      var pH = jfetch('/api/gold/history');
+      var pF = jfetch('/api/gold/factors');
+      var pT = jfetch('/api/gold/technical?instrument=gram');
+      var _p = Promise.all([pS, pH, pF, pT]).then(function (r) {
+        var d = r[0], hist = r[1], fac = r[2], tech = r[3];
+        if (fac && fac.ok) d.factors = fac;
+        if (!d || !d.ok) throw new Error((d && d.error) || 'التقرير غير متاح');
+        CACHE.data = d; CACHE.at = Date.now();
+        CACHE.hist = hist; CACHE.histAt = Date.now();
+        var levels = computeLevels(tech);
+        CACHE.levels = levels; CACHE.levelsAt = Date.now();
+        return { d: d, hist: hist, levels: levels };
+      });
+      INFLIGHT = _p;
+      /* ⭐ نفضّي القفل **لما يخلص فعلاً** (نجاح أو فشل) */
+      _p.then(function () { if (INFLIGHT === _p) INFLIGHT = null; },
+              function () { if (INFLIGHT === _p) INFLIGHT = null; });
+    }
+    var p = INFLIGHT;
+    p.then(function (res) {
+      paint(container, res.d, res.hist, res.levels);
     }).catch(function (err) {
       container.innerHTML = '<div class="gempty">تعذّر تحميل ذكاء الادخار: ' +
         esc(err.message || err) + '</div>';

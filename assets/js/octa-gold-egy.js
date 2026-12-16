@@ -61,6 +61,15 @@
   /* ── الكاش ───────────────────────────────────────────── */
   var CACHE = { data: null, at: 0 };
   var TTL = 5 * 60 * 1000;
+  /* ⭐⭐⭐ ١٦ ديسمبر ٢٠٢٦ — ⭐⭐⭐ قفل الطلب الجاري (in-flight)
+     📌 السبب: الكاش فوق بيتكتب **بعد** ما الرد يوصل. فلو اتنين
+       نداءوا load() في نفس اللحظة (التبويب + مراقب الكارت +
+       لوحة الادخار) ⇒ كلهم راحوا على الشبكة.
+     📌 ⛔ الأثر: /api/gold/history (١.٦ م.ب) كان بيتطلب ٣ مرات
+       ⇒ ~٥ م.ب زايدة على ٣G والباك بيتعبّى.
+     📌 ✅ الحل: نحفظ الـpromise لحد ما يخلص ⇒ الطلبات المتوازية
+       تشارك طلب واحد بس (نفس فكرة دمج الطلبات في octa-api.js). */
+  var INFLIGHT = null;
 
   /* ══════════════════════════════════════════════════════════
      ① تحميل البيانات
@@ -69,6 +78,8 @@
     if (!force && CACHE.data && (Date.now() - CACHE.at) < TTL) {
       return Promise.resolve(CACHE.data);
     }
+    /* ⭐ طلب واحد جاري ⇒ أي نداء تاني يستنى نفس الـpromise */
+    if (!force && INFLIGHT) return INFLIGHT;
     var certP = fetch('assets/data/cbe-cert-rates.json?v=1')
       .then(function (r) { return r.ok ? r.json() : null; })
       .catch(function () { return null; });
@@ -78,7 +89,9 @@
     var localP = jf('/api/gold/local').catch(function () { return null; });
     var liveP = jf('/api/gold').catch(function () { return null; });
 
-    return Promise.all([
+    /* ⭐⭐⭐ الطلب الجاري: نخزّن الـpromise ونرجّعه لكل النداءات
+       المتوازية ⇒ طلب واحد على الشبكة بدل ٣. */
+    INFLIGHT = Promise.all([
       jf('/api/gold/history'),
       jf('/api/indices/EGX30/analysis'),
       jf('/api/gold/factors'),
@@ -165,6 +178,16 @@
       CACHE.data = D; CACHE.at = Date.now();
       return D;
     });
+    /* ⭐ نفضّي القفل **لما يخلص فعلاً** (نجاح أو فشل) — مش فوراً،
+       وإلا القفل ما قيمتش حاجة. ولما الكاش يبقى قديم أو يحصل
+       خطأ، النداء الجاي يقدر يبدأ طلب جديد عادي. */
+    var _p = INFLIGHT;
+    _p.then(function () {
+      if (INFLIGHT === _p) INFLIGHT = null;
+    }, function () {
+      if (INFLIGHT === _p) INFLIGHT = null;
+    });
+    return _p;
   }
 
   /* ══════════════════════════════════════════════════════════
