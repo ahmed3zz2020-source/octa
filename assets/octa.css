@@ -2433,6 +2433,11 @@
   .sp-empty { grid-column: 1/-1; padding: 44px 16px; text-align: center; color: var(--muted);
   font-size: .88rem; line-height: 1.9; }
   .sp-load { grid-column: 1/-1; padding: 40px; text-align: center; color: var(--muted); }
+  /* 🔄 زرار «جرّب تاني» بعد فشل تحميل الأسهم (١٦ ديسمبر ٢٠٢٦) */
+  .sp-retry { margin-top: 14px; padding: 12px 22px; min-height: 44px; font: inherit;
+  font-weight: 700; font-size: .88rem; color: var(--gold); cursor: pointer;
+  background: transparent; border: 1px solid var(--line); border-radius: 12px; }
+  .sp-retry:hover { border-color: var(--gold); }
   body.light .sp-card, body.light .sp-search, body.light .sp-select,
   body.light .sp-chip, body.light .sp-m { background:#fff; border-color:var(--line); }
   body.light .sp-bar2 { background:#eef2f7; }

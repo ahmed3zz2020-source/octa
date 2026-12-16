@@ -995,7 +995,10 @@ var flow = { email: '', code: '', unlock: '', cd: 0, cdTimer: null, tries: 0,
   flow.email = mail;
   say('ℹ️ الإيميل ده مسجّل عندنا من قبل — ادخل بباسووردك بدل ما تعمل حساب تاني.', false);
   var reg2 = formEl().querySelector('.gt-go');
-  if (reg2) { reg2.textContent = 'ادخل بالباسورد'; reg2.className = 'gt-go gt-go-alt';
+  /* ⛔ ١٦ ديسمبر ٢٠٢٦ — اسم الكلاس كان «gt-go-alt»
+     ⛌ والـCSS بيعرّف «.gt-go.alt» ⇒ الزرار مكانش بياخد شكل
+        الزرار الثانوي (شفاف + خط) وبيفضل شكله الأساسي (دهبي). */
+  if (reg2) { reg2.textContent = 'ادخل بالباسورد'; reg2.className = 'gt-go alt';
   reg2.onclick = function () { try { flow.email = mail; } catch (e) { } login(); };
   reg2.classList.add('gt-go-login'); }
   return;

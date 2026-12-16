@@ -3630,6 +3630,8 @@ document.addEventListener('DOMContentLoaded', function () {
   📊 صفحة الأسهم — كل البورصة (285) ببيانات حقيقية
   ══════════════════════════════════════════════════════════════ */
 let SP_FILTER = 'all', SP_LOADED = false;
+/* ⛔ ١٦ ديسمبر ٢٠٢٦ — سبب فشل تحميل الأسهم (فارغ = لسه بيحمّل) */
+let SP_ERR = '';
 
 function spColor(v){ return v >= CFG.th.safe ? '#16c79a' : v >= CFG.th.mid ? '#f4d03f' : '#ff8a80'; }
 function spDecStyle(d){
@@ -3852,7 +3854,21 @@ function spCard(s){
 function spRender(){
   const box = document.getElementById('spGrid');
   if (!box) return;
-  if (!OS_DB.length){ box.innerHTML = '<div class="sp-load">⏳ جاري تحميل الأسهم…</div>'; return; }
+  /* ⛔⛔⛔ ١٦ ديسمبر ٢٠٢٦ — حالة تحميل ما بتخلصش أبداً
+     📌 القياس: لما طلب الأسهم يفشل (٤٠١ بعد انتهاء الجلسة · ٥٠٢ لما
+        الباك بيتقطّع) ⇒ OS_DB بيفضل فاضي ⇒ الصفحة كانت بتقول
+        «⏳ جاري تحميل الأسهم…» للأبد ومن غير أي رسالة ⇒ المستخدم
+        بيقعد مستني بيانات مش هتيجي أبداً.
+     📌 الحل: بنفرّق بين «لسه بيحمّل» و«فشل» — لو التحميل خلص
+        والبيانات مش موجودة ⇒ رسالة خطأ + زرار «جرّب تاني».
+        (الصفحة الرئيسية كانت عندها الرسالة دي من زمان.) */
+  if (!OS_DB.length){
+    box.innerHTML = SP_ERR
+      ? '<div class="sp-empty">⛔ ' + SP_ERR + '<br>' +
+        '<button class="sp-retry" onclick="spReload()" type="button">🔄 جرّب تاني</button></div>'
+      : '<div class="sp-load">⏳ جاري تحميل الأسهم…</div>';
+    return;
+  }
   spChips(); spSectorSelect();
   const rows = spRows();
   document.getElementById('spCount').textContent = rows.length + ' سهم';
@@ -3869,10 +3885,30 @@ function spFilter(f){ SP_FILTER = f; spRender(); }
 async function initStocksPage(){
   const box = document.getElementById('spGrid');
   if (box && !SP_LOADED){ box.innerHTML = '<div class="sp-load">⏳ جاري تحميل الأسهم…</div>'; }
-  if (OS_DB.length){ SP_LOADED = true; spRender(); return; }
-  await octaLoadDB();
+  if (OS_DB.length){ SP_LOADED = true; SP_ERR = ''; spRender(); return; }
+  /* ⛔ ١٦ ديسمبر ٢٠٢٦ — لازم نعرف إن التحميل فشل ولا لأ
+     ⛌ octaLoadDB بيبلع الأخطاء جواه (بيرجع قائمة فاضية) ⇒ من غير
+        try/catch هنا مش هنعرف إن الطلب راح ٤٠١ أو ٥٠٢. */
+  try { await octaLoadDB(); }
+  catch (e) { SP_ERR = 'تعذر تحميل الأسهم — تأكد من تسجيل الدخول.'; }
   SP_LOADED = true;
+  /* ⛔ التحميل خلص والبيانات مش موجودة ⇒ ده فشل مش تحميل جاري */
+  if (!OS_DB.length && !SP_ERR){
+    SP_ERR = 'تعذر تحميل الأسهم — تأكد من تسجيل الدخول وحاول تحديث الصفحة.';
+  }
   spRender();
+}
+
+/* 🔄 إعادة تحميل الأسهم بعد فشل (زرار «جرّب تاني»)
+   📌 لازم نمسح الكاش التاني وإلا octaLoadDB هيرجع فوراً
+      بالنتايج الفاضية القديمة من غير أي طلب جديد. */
+function spReload(){
+  try { if (typeof EGX_DB !== 'undefined') EGX_DB = null; } catch (e) { }
+  try { if (typeof OS_READY !== 'undefined') OS_READY = false; } catch (e) { }
+  SP_ERR = ''; SP_LOADED = false;
+  const box = document.getElementById('spGrid');
+  if (box) box.innerHTML = '<div class="sp-load">⏳ جاري تحميل الأسهم…</div>';
+  initStocksPage();
 }
 
 /* ══════════════════════════════════════════════════════════════
