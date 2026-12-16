@@ -7987,4 +7987,18 @@ body { overflow-x: clip; }
   .tb-btn,
   .theme-toggle,
   .sb-x { min-width: 44px; width: 44px; height: 44px; }
+  /* ⛔ ١٦ ديسمبر ٢٠٢٦ — قياس حي على ٣٩٠ بكسل (صفحات التطبيق): */
+  /* ٧٠ عنصر لمس أقل من ٤٤ بكسل في ٧ صفحات: شرائح المحرك · أيقونة السلة */
+  /*  · زرارا الاختيار · شرائح البحث · قائمة القطاعات · عنوان التوزيعات · */
+  /*  رابط المصدر · حقل بحث التوزيعات. */
+  .engine-quick-chip { min-height: 44px; display: inline-flex; align-items: center; }
+  .engine-stock-trash { display: inline-flex; align-items: center; justify-content: center;
+                        min-width: 44px; min-height: 44px; margin: -14px; }
+  .pick-auto,
+  .pick-clear { width: 44px; height: 44px; }
+  .os-chip { min-height: 44px; }
+  .fli-sel { min-height: 44px; }
+  .dv-next-h { min-height: 44px; }
+  .ipo-tease-src { min-height: 44px; display: flex; align-items: center; }
+  #dvQ { min-height: 44px; }
 }

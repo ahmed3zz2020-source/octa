@@ -31,7 +31,12 @@ class H(http.server.BaseHTTPRequestHandler):
             print(f"[proxy] {self.command} {path}", flush=True)
         url = API + path
         try:
-            req = urllib.request.Request(url, method=self.command)
+            # ⛔ ١٦ ديسمبر ٢٠٢٦ — جسم الـPOST كان مش بينبعت للـAPI
+            # ⇒ الـbackend كان بياخد طلب فاضي (400) وبيرمي باياكر
+            #   على الاتصال التالي (405/501) ⇒ نتائج فحص كاذبة.
+            length = int(self.headers.get("Content-Length") or 0)
+            payload = self.rfile.read(length) if length > 0 else None
+            req = urllib.request.Request(url, data=payload, method=self.command)
             for h in ("X-OCTA-Client", "Authorization", "X-Requested-With", "Content-Type"):
                 v = self.headers.get(h)
                 if v:
