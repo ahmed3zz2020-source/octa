@@ -781,7 +781,7 @@
   window.renderAlphaArm = function (box) {
     if (box) box.innerHTML = '<div class="alpha-wrap"><div class="opps-loading">⏳ بنحسب المحفظة…</div></div>';
     if (typeof octaHasToken === 'function' && !octaHasToken()) {
-      if (box) box.innerHTML = '<div class="alpha-wrap"><div class="opps-loading">سجّل دخولك عشان تشوف محفظتك</div></div>';
+      if (box) box.innerHTML = '<div class="alpha-wrap"><div class="opps-loading opps-msg">سجّل دخولك عشان تشوف محفظتك</div></div>';
       return;
     }
     load();

@@ -736,7 +736,7 @@ async function loadOpportunities(force) {
   const res = await octaFetch(OCTA_API + '/api/ranking?_=' + Date.now());
   const d = await res.json();
   const list = (d.top20 || []).slice(0, 12);
-  if (!list.length) { grid.innerHTML = '<div class="opps-loading">لا توجد بيانات</div>'; return; }
+  if (!list.length) { grid.innerHTML = '<div class="opps-loading opps-msg">لا توجد بيانات</div>'; return; }
   grid.innerHTML = list.map((s, i) => {
   const dec = octaDecCls(s.decision);
   const up = s.upside;
@@ -757,7 +757,7 @@ async function loadOpportunities(force) {
   }).join('');
   OPPS_LOADED = true;
   } catch (e) {
-  grid.innerHTML = '<div class="opps-loading" style="color:var(--red2)">تعذر التحميل</div>';
+  grid.innerHTML = '<div class="opps-loading opps-msg" style="color:var(--red2)">تعذر التحميل</div>';
   }
 }
 
@@ -791,7 +791,7 @@ async function loadEarlyOpps(force) {
   const d = await res.json();
   const list = (d.early_opportunities || []).slice(0, 10);
   if (!list.length) {
-  grid.innerHTML = '<div class="opps-loading">لا توجد فرص مبكرة — ظروف السوق غير مواتية</div>';
+  grid.innerHTML = '<div class="opps-loading opps-msg">لا توجد فرص مبكرة — ظروف السوق غير مواتية</div>';
   return;
   }
   grid.innerHTML = list.map(s =>
@@ -805,7 +805,7 @@ async function loadEarlyOpps(force) {
   ).join('');
   EARLY_LOADED = true;
   } catch (e) {
-  grid.innerHTML = '<div class="opps-loading" style="color:var(--red2)">تعذر التحميل</div>';
+  grid.innerHTML = '<div class="opps-loading opps-msg" style="color:var(--red2)">تعذر التحميل</div>';
   }
 }
 
@@ -833,7 +833,7 @@ async function renderStrategies(code) {
   const box = document.getElementById('stratBox');
   if (!box) return;
   const list = await loadStrategies();
-  if (!list.length) { box.innerHTML = '<div class="opps-loading">تعذر تحميل الاستراتيجيات</div>'; return; }
+  if (!list.length) { box.innerHTML = '<div class="opps-loading opps-msg">تعذر تحميل الاستراتيجيات</div>'; return; }
   if (STRAT_CACHE[code] === undefined) STRAT_CACHE[code] = {};
   if (STRAT_CACHE[code][CUR_STRAT] === undefined) {
   try {
@@ -846,7 +846,7 @@ async function renderStrategies(code) {
   const tabs = '<div class="strat-tabs">' + list.map(x =>
   '<button class="strat-tab ' + (x.key === CUR_STRAT ? 'active' : '') + '" onclick="pickStrategy(\'' + x.key + '\')">' +
   x.name + '</button>').join('') + '</div>';
-  if (!s) { box.innerHTML = tabs + '<div class="opps-loading">—</div>'; return; }
+  if (!s) { box.innerHTML = tabs + '<div class="opps-loading opps-msg">—</div>'; return; }
   const vc = octaDecCls(s.decision);
   /* الأعمدة = نتيجة كل محور (s.axes).
      الأوزان نفسها مخفية عن الـAPI عن قصد (وصفة المحرك) — فبنعرض النتيجة. */
@@ -1493,7 +1493,7 @@ async function loadArmContent(arm) {
   portfolio: armPortfolio, opportunity: armOpportunity }[arm];
   if (fn) await fn(box);
   } catch (e) {
-  box.innerHTML = '<div class="opps-loading" style="color:var(--red2)">تعذر التحميل</div>';
+  box.innerHTML = '<div class="opps-loading opps-msg" style="color:var(--red2)">تعذر التحميل</div>';
   }
 }
 
@@ -1514,7 +1514,7 @@ function armStats(items) {
 }
 
 function stockTable(rows, cols) {
-  if (!rows.length) return '<div class="opps-loading">لا توجد بيانات</div>';
+  if (!rows.length) return '<div class="opps-loading opps-msg">لا توجد بيانات</div>';
   let h = '<table class="mini-table"><thead><tr>';
   for (const c of cols) h += `<th>${c.h}</th>`;
   h += '</tr></thead><tbody>';
@@ -2925,7 +2925,7 @@ async function armNews(box) {
   box.innerHTML =
   '<div class="arm-sect"><div class="arm-sect-h">📰 أحدث الأحداث المعلنة <small>إعلانات رسمية من البورصة</small></div>' +
   (function(){
-  if (!events.length) return '<div class="opps-loading">لا توجد أحداث معلنة</div>';
+  if (!events.length) return '<div class="opps-loading opps-msg">لا توجد أحداث معلنة</div>';
   let h = '<table class="mini-table"><thead><tr><th>التاريخ</th><th>الشركة</th><th>الرمز</th><th>النوع</th><th>القيمة</th></tr></thead><tbody>';
   for (const e of events.slice(0,15)) {
   h += `<tr><td>${e.date||e.distributionDate||'—'}</td><td>${(e.nameAr||e.company||'—').slice(0,20)}</td><td><b>${e.code||'—'}</b></td><td>${e.kindAr||e.kind||'—'}</td><td>${e.value||'—'}</td></tr>`;
@@ -2980,7 +2980,7 @@ async function armPortfolio(box) {
   فبنعمل نفس التخطي بدل ما نخلي 401 يمسح التوكن
   ويطلّع رسالة «انتهت جلستك» على مستخدم مش داخل أصلاً. */
   if (!octaHasToken()) {
-  box.innerHTML = '<div class="opps-loading">سجّل دخولك عشان تشوف محفظتك</div>';
+  box.innerHTML = '<div class="opps-loading opps-msg">سجّل دخولك عشان تشوف محفظتك</div>';
   return;
   }
   /* ⭐ OCTA Alpha (OPP-002C · ١٠ نوفمبر ٢٠٢٦) — قسم «المحفظة الذكية» فوق
@@ -3058,7 +3058,7 @@ async function armOpportunity(box) {
 async function armOpportunityLegacy(box) {
   /* ⛔ نفس كلام armPortfolio — /api/ranking محمي دلوقتي */
   if (!octaHasToken()) {
-  box.innerHTML = '<div class="opps-loading">سجّل دخولك عشان تشوف الفرص</div>';
+  box.innerHTML = '<div class="opps-loading opps-msg">سجّل دخولك عشان تشوف الفرص</div>';
   return;
   }
   const [opp, strat] = await Promise.all([
@@ -3078,7 +3078,7 @@ async function armOpportunityLegacy(box) {
   <div class="opp-name-2">${(s.name||'').slice(0,16)}</div>
   <div class="opp-score-2">${(s.opportunity>0)?((s.opportunity||0).toFixed(0)+'<small>/100</small>'):'—'}</div>
   </div>`).join('') + '</div>'
-  : '<div class="opps-loading">لا توجد فرص مبكرة — راقب الأخبار الرسمية</div>') +
+  : '<div class="opps-loading opps-msg">لا توجد فرص مبكرة — راقب الأخبار الرسمية</div>') +
   '</div>' +
 
   '<div class="arm-sect"><div class="arm-sect-h">🏆 أفضل الفرص الآن</div>' +

@@ -686,7 +686,7 @@
   /* ─────────── نقطة الدخول ─────────── */
   function renderOppsArm(box) {
     if (typeof octaHasToken === 'function' && !octaHasToken()) {
-      box.innerHTML = '<div class="opps-loading">سجّل دخولك عشان تشوف الفرص</div>';
+      box.innerHTML = '<div class="opps-loading opps-msg">سجّل دخولك عشان تشوف الفرص</div>';
       return;
     }
     S.lastKey = S.key;

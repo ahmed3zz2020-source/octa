@@ -3106,8 +3106,8 @@ function loadBestPickWidgets(symbol) {
       if (info) info.innerHTML = bpInfoHTML(ri);
       if (tech) tech.innerHTML = bpTechHTML(rt, ri);
     } catch (e) {
-      if (info) info.innerHTML = '<div class="opps-loading">تعذر تحميل البيانات</div>';
-      if (tech) tech.innerHTML = '<div class="opps-loading">تعذر تحميل البيانات</div>';
+      if (info) info.innerHTML = '<div class="opps-loading opps-msg">تعذر تحميل البيانات</div>';
+      if (tech) tech.innerHTML = '<div class="opps-loading opps-msg">تعذر تحميل البيانات</div>';
     }
   })();
 }
@@ -3119,10 +3119,10 @@ function bpInfoHTML(d) {
      📌 إن السهم مالهوش بيانات وبيquit. */
   if (d && d.__fail) {
     const why = d.status ? ('HTTP ' + d.status) : 'مشكلة شبكة';
-    return '<div class="opps-loading">⛔ تعذر تحميل بيانات السهم (' + why +
+    return '<div class="opps-loading opps-msg">⛔ تعذر تحميل بيانات السهم (' + why +
       ') — المشكلة في الاتصال مش في بيانات السهم. جرّب تحديث الصفحة.</div>';
   }
-  if (!d || !d.code) return '<div class="opps-loading">لا توجد بيانات لهذا السهم</div>';
+  if (!d || !d.code) return '<div class="opps-loading opps-msg">لا توجد بيانات لهذا السهم</div>';
   const ch = Number(d.change || 0);
   const cls = ch >= 0 ? 'pos' : 'neg';
   const dec = String(d.decision || '—');
@@ -3144,9 +3144,9 @@ function bpInfoHTML(d) {
 function bpTechHTML(t, intel) {
   if (t && t.__fail) {
     const why = t.status ? ('HTTP ' + t.status) : 'مشكلة شبكة';
-    return '<div class="opps-loading">⛔ تعذر تحميل التحليل الفني (' + why + ') — جرّب تحديث الصفحة.</div>';
+    return '<div class="opps-loading opps-msg">⛔ تعذر تحميل التحليل الفني (' + why + ') — جرّب تحديث الصفحة.</div>';
   }
-  if (!t || !t.code) return '<div class="opps-loading">لا توجد بيانات فنية</div>';
+  if (!t || !t.code) return '<div class="opps-loading opps-msg">لا توجد بيانات فنية</div>';
   const ind = t.indicators || {};
   const tec = t.technical || {};
   const axes = (intel && intel.axes) || {};

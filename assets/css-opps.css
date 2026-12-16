@@ -997,6 +997,12 @@ select.opps-sort { padding-inline-end: 26px; }
 }
 @keyframes oppsSpin { to { transform: rotate(360deg); } }
 
+/* حالات نهائية (خطأ · فاضي · سجّل دخول) ⇒ من غير سببينر تحميل لازم يلف
+   ⛔ الـspinner معناه «بنحمّل» · لو جنب رسالة «تعذر» أو «لا توجد بيانات»
+      ⇒ المستخدم بيشوف لفة ما بتخلصش مع رسالة فشلت.
+   📌 حالة التحميل الحقيقية بتفضل .opps-loading لوحدها (سبينر شغال). */
+.opps-loading.opps-msg::before { display: none; }
+
 .opps-empty {
   padding: 30px 18px;
   text-align: center;
