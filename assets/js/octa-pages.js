@@ -1488,35 +1488,11 @@ function stockTable(rows, cols) {
 
 /* ══════ ① السوق ══════ */
 
-/* ══════ خريطة الأصول (الذهب/الدولار/النفط/المؤشرات) ══════ */
-const ASSET_META = {
-  'tk-gold':  { n:'🥇 الذهب',  g:'سلاح أمان',  inv:['tk-egx','tk-usd','tk-egx70'] },
-  'tk-silver': { n:'🥈 الفضة',  g:'معدن ثمين',  inv:['tk-gold'] },
-  'tk-usd':  { n:'💵 دولار/الجنيه',  g:'عملة مصرية',  inv:['tk-gold'] },
-  'tk-eur':  { n:'💶 يورو/جنيه',  g:'عملة أوروبية',  inv:['tk-usd'] },
-  'tk-oil':  { n:'🛢️ نفط (WTI)',  g:'سلعة طاقة',  inv:['tk-spx','tk-egx'] },
-  'tk-ukoil':  { n:'🛢️ نفط برنت',  g:'سلعة طاقة',  inv:['tk-oil'] },
-  'tk-egx':  { n:'📊 EGX30',  g:'مؤشر البورصة',  inv:['tk-usd'] },
-  'tk-egx70':  { n:'📈 EGX70',  g:'مؤشر واسع',  inv:['tk-egx'] },
-  'tk-egx100': { n:'📉 EGX100',  g:'مؤشر صغير',  inv:['tk-egx70'] },
-  'tk-egx33':  { n:'🕌 مؤشر الشريعة',  g:'مؤشر شرعي',  inv:['tk-egx'] },
-  'tk-spx':  { n:'🇺🇸 S&P 500',  g:'مؤشر عالمي',  inv:['tk-oil'] },
-};
+/* ⛔ F-058 (١٧ ديسمبر ٢٠٢٦) — خريطة الأصول/القطاعات كانت ميتة بالكامل
+   (مفيش أي نداء ليها في أي صفحة) ⇒ الكود والـCSS بتاعها اتشالوا. */
 
 
 
-/* ══════ مقالة: إزاي الأصول بتأثر على بعض ══════ */
-
-/* ══════ خريطة القطاعات — أخضر/أحمر فقط ══════ */
-// ٥ درجات: أحمر غامق → أحمر فاتح → رمادي → أخضر فاتح → أخضر غامق
-function sectorColor(avg) {
-  const a = Number(avg || 0);
-  if (a >=  3) return 'background:linear-gradient(135deg,#15803d,#22c55e)';
-  if (a >=  1) return 'background:linear-gradient(135deg,#16a34a,#4ade80)';
-  if (a >  -1) return 'background:linear-gradient(135deg,#334155,#64748b)';
-  if (a >  -3) return 'background:linear-gradient(135deg,#dc2626,#f87171)';
-  return 'background:linear-gradient(135deg,#991b1b,#ef4444)';
-}
 
 
 /* ══════ ① السوق ══════ */
@@ -2601,137 +2577,6 @@ async function _armMarketRun(box) {  const [d, tk, rank] = await Promise.all([
 
 
 
-/* ══════ خريطة الأصول (الذهب/الدولار/النفط/المؤشرات) ══════ */
-function heatColor(chg) {
-  const c = Number(chg || 0);
-  if (c > 2)  return 'background:linear-gradient(135deg,#059669,#10b981)';
-  if (c > 0.5)return 'background:linear-gradient(135deg,#047857,#34d399)';
-  if (c > 0)  return 'background:linear-gradient(135deg,#0d9488,#5eead4)';
-  if (c > -0.5)return 'background:linear-gradient(135deg,#475569,#94a3b8)';
-  if (c > -2) return 'background:linear-gradient(135deg,#b45309,#f59e0b)';
-  return 'background:linear-gradient(135deg,#b91c1c,#ef4444)';
-}
-
-function buildAssetHeatmap(ticker) {
-  const seen = new Set();
-  const items = ticker.filter(t => { if (seen.has(t.id)) return false; seen.add(t.id); return true; });
-  if (!items.length) return '<div class="ss-empty">لا توجد بيانات أصول</div>';
-  return `<div class="heat-grid" style="grid-template-columns:repeat(auto-fill,minmax(155px,1fr))">
-  ${items.map(t => {
-  const m = ASSET_META[t.id] || { n:t.label, g:'—' };
-  return `<div class="heat-cell" style="${heatColor(t.change)}">
-  <div class="hc-s">${m.g}</div>
-  <div class="hc-n">${m.n}</div>
-  <div>
-  <div class="hc-v">${Number(t.value||0).toLocaleString('en-US',{maximumFractionDigits:2})}</div>
-  <div class="hc-c">${(t.change||0)>=0?'▲ +':'▼ '}${Number(t.change||0).toFixed(2)}%</div>
-  </div>
-  </div>`;
-  }).join('')}
-  </div>
-  <div class="heat-scale">
-  <span>هبوط حاد</span>
-  <div class="heat-scale-bar">
-  <i style="background:#b91c1c"></i><i style="background:#f59e0b"></i>
-  <i style="background:#475569"></i><i style="background:#0d9488"></i>
-  <i style="background:#10b981"></i>
-  </div>
-  <span>صعود قوي</span>
-  </div>`;
-}
-
-/* ══════ مقالة: إزاي الأصول بتأثر على بعض ══════ */
-function buildAssetArticle(ticker) {
-  const map = {}; const seen = new Set();
-  for (const t of ticker) { if (!seen.has(t.id)) { seen.add(t.id); map[t.id] = t; } }
-  const chg = id => Number((map[id]||{}).change || 0);
-  const val = id => Number((map[id]||{}).value || 0);
-
-  // نحسب العلاقات
-  const gold = chg('tk-gold'), usd = chg('tk-usd'), oil = chg('tk-oil');
-  const egx30 = chg('tk-egx'), spx = chg('tk-spx');
-
-  const risk = (gold < -0.3 && egx30 < -0.3) ? 'off' :
-  (gold > 0.3 && egx30 > 0.3) ? 'on' : 'mixed';
-
-  let html = `<div class="read-box">
-  <div class="read-h">📖 إيه اللي بيحصل دلوقتي في الأسواق؟</div>
-  <div class="read-p">
-  <p style="margin-bottom:10px"><b>الذهب</b> ${gold>=0?'<b style="color:var(--sec)">صاعد '+gold.toFixed(2)+'%</b>':'<b style="color:var(--red2)">هابط '+gold.toFixed(2)+'%</b>'}
-  و<b>الدولار مقابل الجنيه</b> ${usd>=0?'<b style="color:var(--sec)">قوي</b>':'<b style="color:var(--red2)">ضعيف</b>'}.
-  ده بيقول إيه؟ لما الدولار بيزيد، الفلوس بتخرج من مصر — وده بيضغط على البورصة المحلية.
-  لما الذهب بيزيد، معناها إن الناس بيدوروا على ملجأ آمن.</p>
-
-  <p style="margin-bottom:10px"><b>البورصة المصرية</b> (EGX30) ${egx30>=0?'<b style="color:var(--sec)">صاعدة</b>':'<b style="color:var(--red2)">هابطة</b>'}
-  و<b>السوق الأمريكي</b> (S&P 500) ${spx>=0?'<b style="color:var(--sec)">صاعد</b>':'<b style="color:var(--red2)">هابط</b>'}.
-  السوق المصري بيتأثر بـ 3 حاجات أساسية: سعر الدولار، سعر البترول، وحالة الاقتصاد الداخلي.</p>
-  </div>`;
-
-  // العلاقات المقاسة
-  const rels = [];
-  rels.push({ a:'الدولار', b:'الذهب', v: gold*usd > 0 ? 'same' : 'inv',
-  why: gold*usd > 0
-  ? 'الدولار والذهب بيتحركوا بنفس الاتجاه — ده بيحصل في عدم اليقين'
-  : 'الذهب والدولار عكس بعض — ده نمط طبيعي في الأزمات' });
-  rels.push({ a:'البترول', b:'البورصة', v: oil*egx30 > 0 ? 'same' : 'inv',
-  why: 'مصر مستوردة للبترول — سعر النفط بيأثر على الميزانية' });
-  rels.push({ a:'الذهب', b:'البورصة', v: risk === 'off' ? 'same' : (risk === 'on' ? 'same' : 'neu'),
-  why: risk === 'off' ? 'الذهب طالع والسوق هابط == حالة خوف من السوق' :
-  risk === 'on' ? 'الذهب والسوق طالعين = شهية مخاطرة عالية' :
-  'الذهب والسوق مختلطين — مفيش اتجاه واضح' });
-  rels.push({ a:'أمريكا', b:'مصر', v: spx*egx30 > 0 ? 'same' : 'inv',
-  why: 'الأسواق العالمية بتأثر على مصر — مفيش استثناء' });
-
-  html += `<div style="margin-top:12px">
-  <div class="read-h" style="font-size:.9rem">🔗 العلاقات المهمة دلوقتي</div>
-  ${rels.map(r => `<div class="read-rel ${r.v==='same'?'up':(r.v==='inv'?'down':'')}">
-  <span class="rr-a">${r.a} ↔ ${r.b}</span>
-  <span class="rr-t">${r.why}</span>
-  </div>`).join('')}
-  </div>
-
-  <div class="read-p" style="margin-top:12px;font-size:.82rem;color:var(--muted)">
-  ⚠️ ملاحظة: دي قراءة مبنية على الأرقام الحالية. العلاقة في الأصول ممكن تتغير —
-  فا تفتكرش إنها قاعدة دايمة. تابع الأرقام قبل ما تاخد قرار.
-  </div></div>`;
-
-  return html;
-}
-
-/* ══════ خريطة القطاعات (حرارية) ══════ */
-function buildSectorHeatmap(stocks, sectorList) {
-  if (!stocks.length) return '<div class="ss-empty">لا توجد بيانات</div>';
-  // نحسب متوسط كل قطاع
-  const bySec = {};
-  for (const s of stocks) {
-  const sec = s.sector || 'أخرى';
-  if (!bySec[sec]) bySec[sec] = { n:0, sum:0, cnt:0 };
-  bySec[sec].n++;
-  if (Number.isFinite(s.change)) { bySec[sec].sum += s.change; bySec[sec].cnt++; }
-  }
-  const items = Object.entries(bySec)
-  .map(([k,v]) => ({ name:k, count:v.n, avg: v.cnt ? v.sum/v.cnt : 0 }))
-  .sort((a,b) => b.avg - a.avg);
-
-  return `<div class="heat-grid" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr))">
-  ${items.map(s => `<div class="heat-cell" style="${heatColor(s.avg)}">
-  <div class="hc-n">${s.name}</div>
-  <div>
-  <div class="hc-v">${s.avg>=0?'+':''}${s.avg.toFixed(2)}%</div>
-  <div class="hc-c">${s.count} سهم</div>
-  </div>
-  </div>`).join('')}
-  </div>
-  <div class="heat-scale">
-  <span>قطاع هابط</span>
-  <div class="heat-scale-bar">
-  <i style="background:#b91c1c"></i><i style="background:#f59e0b"></i>
-  <i style="background:#475569"></i><i style="background:#0d9488"></i>
-  <i style="background:#10b981"></i>
-  </div>
-  <span>قطاع صاعد</span>
-  </div>`;
-}
 
 /* ══════ ② الفني — المُصفّي الفني (أداة الفلتر) ══════
    ⭐⭐ ١٤ نوفمبر ٢٠٢٦ — تطوير الذراع الفني بالكامل.

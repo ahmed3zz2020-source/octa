@@ -3615,47 +3615,6 @@
   .side-by-side { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   @media (max-width: 780px) { .side-by-side { grid-template-columns: 1fr; } }
 
-  /* ④⑤ خرائط حرارية */
-  .heat-grid { display: grid; gap: 8px; }
-  .heat-cell {
-  border-radius: 11px; padding: 12px 14px; cursor: pointer;
-  position: relative; overflow: hidden; transition: all .2s;
-  border: 1px solid var(--wash); min-height: 78px;
-  display: flex; flex-direction: column; justify-content: space-between;
-  }
-  .heat-cell:hover { transform: translateY(-2px); border-color: var(--wash); box-shadow: 0 8px 22px rgba(0,0,0,.35); }
-  .heat-cell .hc-n { font-size: .8rem; font-weight: 800; color: #fff; }
-  .heat-cell .hc-v { font-size: 1.15rem; font-weight: 900; color: #fff; line-height: 1.1; }
-  .heat-cell .hc-c { font-size: .78rem; font-weight: 800; color: var(--wash); }
-  .heat-cell .hc-s { position: absolute; top: 10px; left: 12px; font-size: .68rem; color: var(--wash); }
-
-  .heat-scale {
-  display: flex; align-items: center; gap: 8px; justify-content: center;
-  font-size: .7rem; color: var(--muted); margin: 12px 0;
-  }
-  .heat-scale-bar {
-  display: flex; height: 8px; width: 220px; border-radius: 4px; overflow: hidden;
-  }
-  .heat-scale-bar i { flex: 1; }
-
-  /* مقالة القراءة */
-  .read-box {
-  background: linear-gradient(135deg, rgba(212,175,55,.06), transparent);
-  border: 1px solid rgba(212,175,55,.2); border-radius: 14px;
-  padding: 18px 20px; margin-top: 14px;
-  }
-  .read-h { font-size: .98rem; font-weight: 800; color: var(--gold); margin-bottom: 10px; }
-  .read-p { font-size: .86rem; line-height: 1.9; color: var(--txt); }
-  .read-p b { color: var(--gold); }
-  .read-rel {
-  display: flex; align-items: center; gap: 8px; padding: 9px 12px;
-  background: var(--wash); border-radius: 10px; margin-top: 9px;
-  font-size: .82rem; border-right: 2.5px solid var(--muted);
-  }
-  .read-rel.up { border-right-color: var(--sec); }
-  .read-rel.down { border-right-color: var(--red2); }
-  .read-rel .rr-a { font-weight: 800; }
-  .read-rel .rr-t { color: var(--muted); }
 
 
   /* ══════ TICKER ROW — 6 كروت ثابتة ══════ */
