@@ -530,14 +530,36 @@ function buildHeaders(request) {
   return h;
 }
 
-/* ═══════════════════════════════════════════════════════════
-   🍪 فيه جلسة ولا لأ؟
-   ───────────────────────────────────────────────────────────
-   ⛌ بنفحص **وجود** الكوكي بس — مش صحته.
-   ⛌ الـworker مش بيقدر يفكّ التوقيع (السر عند الباك).
-   ⛌ ⇒ لو الكوكي forged ⇒ الـworker هيقدّم التطبيق… والباك
-   ⛌   هيرفض كل طلب بيانات (401). يعني: مفيش تسريب.
-   ═══════════════════════════════════════════════════════════ */
+/* ══════════════════════════════════════════════════════════════
+   🔐 F-053 — ١٦ ديسمبر ٢٠٢٦ — ⭐⭐⭐ التحقق من **صح** الجلسة
+   ──────────────────────────────────────────────────────────────
+   📌 المشكلة (مقيسة على الإنتاج): hasSession() كان بيتحقق من
+      **وجود** كوكي octa_token بس — مش صحته.
+      ⇒ أي زائر يبعث «Cookie: octa_token=أي-حاجة» يعدّي بوابة
+        الـWorker، والـWorker بيوصّل الطلب للباك زي ما هو.
+      📌 المقاس على الإنتاج: ١٧ مسار رجّعوا ٢٠٠ بكوكي مزوّر
+         (نفس رد الـMD5 من غير كوكي ⇒ الباك نفسه مش محمي عليها):
+         /api/prices (٦٩٥ ك.ب) · /api/explain/COMI (شرح المحرك
+         كامل) · /api/opportunity · /api/risk · /api/sentiment ·
+         /api/technical · /api/gold · /api/gold/signal ·
+         /api/gold/history · /api/strategies · /api/alerts/state ·
+         /api/strategy/<code>/<name> · /api/tvscan · /api/news/<code> ·
+         /api/bench · /api/tvcandles · /api/radar/history.
+      📌 الأثر: تسريب شرح المحرك ودرجات الأسهم وعدد الأسهم
+         المتابَعة بتاع المستخدم (tracked: 252).
+   📌 الحل (في حدود الـWorker — الباك ممنوع الـpush عليه):
+      الـWorker يسأل الباك: GET /api/auth/me بنفس الترويسات ⇒
+      ٢٠٠ = جلسة حقيقية (توقيع HMAC + عمر + إبطال جلسات) ·
+      ٤٠١ = توكن غلط ⇒ القفل.
+      ⛔ التوكن مش بيتفكّ هنا (السر عند الباك) ⇒ المصدر الوحيد
+         الموثوق هو الباك نفسه.
+   📌 الكاش: كل توكن بيتحقق مرة كل ٦٠ ثانية ⇒ حمل الباك بيزيد
+      ٠٫٠٢ طلب/دقيقة/مستخدم مهما كان عدد طلبات المستخدم.
+   📌 ⛔ فشل التحقق (تايم-أوت/شبكة/5xx) ⇒ بنسمح (fail-open):
+      البيانات نفسها بتيجي من نفس الباك ⇒ لو الباك واقع مفيش
+      بيانات تتسرّب. والقفل هنا كان هيطلّع مستخدمين شرعيين وقت
+      التوقف (درس F-041: الباك بيتقطّع تحت الحمل).
+   ══════════════════════════════════════════════════════════════ */
 /* ══════════════════════════════════════════════════════════════
   🔐 ١٤ نوفمبر ٢٠٢٦ — المسارات العامة (اللي بتقبل زائر من غير جلسة)
   ──────────────────────────────────────────────────────────────
@@ -558,20 +580,88 @@ function isPublicApi(path) {
   return false;
 }
 
-function hasSession(request) {
+/* ⏱️ مهلة التحقق: للصفحة قصيرة (التحميل يفضل سريع) وللـAPI
+   طويلة (تغطي cold start ≈١٢ ثانية زي مهلة البروبكاي). */
+const SESSION_VERIFY_TIMEOUT_PAGE_MS = 3000;
+const SESSION_VERIFY_TIMEOUT_API_MS = 15000;
+/* ⏱️ عمر نتيجة التحقق في الذاكرة (كاش ضد تكرار الطلبات) */
+const SESSION_TTL_OK_MS = 60000;    /* جلسة صحيحة — دقيقة */
+const SESSION_TTL_BAD_MS = 30000;   /* توكن غلط — ٣٠ ثانية */
+/* 🧮 أقصى عدد توكنات في الكاش (كاش ضد الإغراق) */
+const SESSION_CACHE_MAX = 512;
+const SESSION_CACHE = new Map();
+
+/* 🔎 التوكن الفعلي — نفس ترتيب الباك (_bearer): الـBearer الأول
+   وبعدين الكوكي HttpOnly.
+   📌 لازم يبقى متطابق: لو الـWorker قال «جلسة» والباك قال ٤٠١
+      ⇒ المستخدم المسجّل يتطرد من المنصة. */
+function sessionToken(request) {
+  try {
+    const a = request.headers.get('Authorization') || '';
+    if (a.toLowerCase().indexOf('bearer ') === 0) {
+      const v = a.slice(7).trim();
+      if (v) return v;
+    }
+  } catch (e) { }
   try {
     const c = request.headers.get('Cookie') || '';
-    if (!c) return false;
     const parts = c.split(';');
     for (let i = 0; i < parts.length; i++) {
       const p = parts[i].trim();
       if (p.indexOf(SESSION_COOKIE + '=') === 0) {
         const v = p.slice(SESSION_COOKIE.length + 1);
-        if (v) return true;
+        if (v) return v;
       }
     }
   } catch (e) { }
-  return false;
+  return '';
+}
+
+/* 🧹 امسح التوكن من الكاش (تسجيل الخروج / إبطال الجلسة) */
+function forgetSession(request) {
+  try {
+    const tok = sessionToken(request);
+    if (tok) SESSION_CACHE.delete(tok);
+  } catch (e) { }
+}
+
+/* 🔐 التحقق من الجلسة — بيرجّع:
+   'ok' = جلسة حقيقية · 'invalid' = توكن غلط ·
+   'none' = مفيش توكن · 'unknown' = الباك مش راد (بنسمح) */
+async function verifySession(request, timeoutMs) {
+  const tok = sessionToken(request);
+  if (!tok) return 'none';
+  const now = Date.now();
+  const hit = SESSION_CACHE.get(tok);
+  if (hit) {
+    if (hit.exp > now) return hit.ok ? 'ok' : 'invalid';
+    SESSION_CACHE.delete(tok);
+  }
+  let state = 'unknown';
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => { try { ctrl.abort(); } catch (e) { } }, timeoutMs);
+    const r = await fetch(API + '/api/auth/me', {
+      method: 'GET',
+      headers: buildHeaders(request),
+      signal: ctrl.signal
+    });
+    clearTimeout(timer);
+    if (r.status === 200) state = 'ok';
+    else if (r.status === 401 || r.status === 403) state = 'invalid';
+    else state = 'unknown';
+  } catch (e) { state = 'unknown'; }
+  if (state !== 'unknown') {
+    if (SESSION_CACHE.size >= SESSION_CACHE_MAX) {
+      const oldest = SESSION_CACHE.keys().next();
+      if (!oldest.done) SESSION_CACHE.delete(oldest.value);
+    }
+    SESSION_CACHE.set(tok, {
+      ok: state === 'ok',
+      exp: Date.now() + (state === 'ok' ? SESSION_TTL_OK_MS : SESSION_TTL_BAD_MS)
+    });
+  }
+  return state;
 }
 
 /* ════════════════════════════════════════════════════════════════
@@ -1048,20 +1138,28 @@ async function handle(request, env, ctx) {
       });
     }
     if (url.pathname.startsWith('/api/') && request.method !== 'OPTIONS'
-      && !isPublicApi(url.pathname) && !hasSession(request)) {
-      return new Response(JSON.stringify({
-        ok: false,
-        error: 'تسجيل الدخول مطلوب',
-        hint: 'سجّل دخول أو اعمل حساب من البوابة، وبعدها افتح تاني',
-        code: 'auth_required'
-      }), {
-        status: 401,
-        headers: {
-          'Content-Type': 'application/json; charset=utf-8',
-          'Cache-Control': 'no-store',
-          'X-OCTA-Auth': 'required'
-        }
-      });
+      && !isPublicApi(url.pathname)) {
+      /* 🔐 F-053 — لازم جلسة **صحيحة** مش مجرد كوكي موجود.
+         📌 'unknown' = الباك مش راد ⇒ بنسمح (fail-open): البيانات
+            نفسها بتيجي من نفس الباك ⇒ لو الباك واقع مفيش بيانات
+            تتسرّب، والقفل هنا كان هيطلّع مستخدمين شرعيين. */
+      const sess = await verifySession(request, SESSION_VERIFY_TIMEOUT_API_MS);
+      if (sess !== 'ok' && sess !== 'unknown') {
+        return new Response(JSON.stringify({
+          ok: false,
+          error: 'تسجيل الدخول مطلوب',
+          hint: 'سجّل دخول أو اعمل حساب من البوابة، وبعدها افتح تاني',
+          code: 'auth_required'
+        }), {
+          status: 401,
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+            'X-OCTA-Auth': 'required',
+            'X-OCTA-Session': sess
+          }
+        });
+      }
     }
 
     if (url.pathname === '/api/tvscan' && env && env.OCTA_TV_PROXY === 'on') {
@@ -1771,6 +1869,8 @@ async function handle(request, env, ctx) {
          المستخدم للبوابة. ⭐ التنقل (navigation) مش fetch — عشان الكوكي
          يتمسح فعلاً قبل ما الصفحة الجديدة تفتح. */
       if (url.pathname === '/api/auth/logout' && request.method === 'GET') {
+        /* 🧹 F-053 — امسح التوكن من كاش التحقق فورًا (إبطال فوري). */
+        forgetSession(request);
         /* ⭐ الرد يتحرّك فوراً (الكوكي يتمسح) — وإبطال التوكنات
            (token_epoch) بيحصل في الخلفية (Railway ممكن يكون بطيء). */
         try {
@@ -1902,6 +2002,8 @@ async function handle(request, env, ctx) {
            ⛔ مالوش) ⇒ الكوكي بيفضل ⇒ الـWorker بيفتح التطبيق تاني.
            ⭐ الحل: الـWorker نفسه يمسح الكوكي على مسار الخروج. */
         if (url.pathname === '/api/auth/logout') {
+          /* 🧹 F-053 — إبطال فوري: امسح التوكن من كاش التحقق. */
+          forgetSession(request);
           out.set('Set-Cookie', SESSION_COOKIE + '=; Path=/; Max-Age=0; SameSite=None; Secure');
         }
         out.set('Cache-Control', 'no-store');
@@ -1945,7 +2047,21 @@ async function handle(request, env, ctx) {
        ⛌ صفحة البوابة نفسها متاحة دايماً على /gate.html. */
     const GATE_ON = !(env && env.OCTA_GATE === 'off');
     const isGatePage = GATE_ON && GATE_PAGES.indexOf(url.pathname) !== -1;
-    if (isGatePage && !hasSession(request)) {
+    /* 🔐 F-053 — صفحة التطبيق بتتأكد إن الجلسة **صحيحة** (مش كوكي
+       موجود بس). التحقق بيتحسب **مرة واحدة** لكل طلب صفحة (وإلا
+       هنعمل طلب تحقق لكل ملف من ملفات الصفحة). */
+    let _sessState = null;
+    const sessionState = async () => {
+      if (_sessState === null) {
+        _sessState = await verifySession(request, SESSION_VERIFY_TIMEOUT_PAGE_MS);
+      }
+      return _sessState;
+    };
+    const pageSessionOk = async () => {
+      const s = await sessionState();
+      return (s === 'ok' || s === 'unknown');
+    };
+    if (isGatePage && !(await pageSessionOk())) {
       /* ════════════════════════════════════════════════════════════
       🌍 ٩ نوفمبر ٢٠٢٦ — ⭐ الواجهة العامة = فلتر السوق
       ────────────────────────────────────────────────────────────────
@@ -1991,7 +2107,7 @@ async function handle(request, env, ctx) {
     📌 ⛌ ⛌ ⇒ والمستخدم المسجّل بياخد 404 على '/' ⇒ الموقع مش بيفتح!
     📌 ✅ الحل: نعمل fetch لـ'/index.html' مباشرة.
     */
-    if (url.pathname === '/' && hasSession(request)) {
+    if (url.pathname === '/' && (await sessionState()) !== 'none') {
       try {
         const idxUrl = new URL('/index.html', url);
         const idx = await env.ASSETS.fetch(new Request(idxUrl.toString(), request));
@@ -2068,7 +2184,8 @@ async function handle(request, env, ctx) {
     /* ⭐ 'watchlist' مش في السكربت ⇒ مسار ميت ⇒ شِلنّاه (مفيش صفحة watchlist). */
     if (SPA_ROUTES.indexOf(url.pathname) !== -1) {
       /* 🌍 الزائر المجهول على /markets ⇒ صفحة الفلتر العامة (مش التطبيق) */
-      if (!hasSession(request) && (url.pathname === '/markets' || url.pathname === '/stocks')) {
+      if ((url.pathname === '/markets' || url.pathname === '/stocks')
+          && !(await pageSessionOk())) {
         try {
           const pubUrl = new URL('/market.html', url);
           const pub = await env.ASSETS.fetch(new Request(pubUrl.toString(), request));

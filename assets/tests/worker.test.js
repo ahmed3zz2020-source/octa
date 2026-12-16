@@ -107,6 +107,40 @@ function withSession(headers) {
 }
 
 /* ═══════════════════════════════════════════════════════════
+   🧪 محاكي الباك — ١٦ ديسمبر ٢٠٢٦ (F-053)
+   ───────────────────────────────────────────────────────────
+   📌 الـWorker بقى يسأل الباك «مين أنا؟» (/api/auth/me) عشان
+      يتأكد إن الجلسة **صحيحة** — مش مجرد كوكي موجود.
+   📌 فكل اختبار فيه كوكي لازم يكون عنده ردّ للـauth/me.
+   📌 opts.authStatus = 401 ⇒ توكن غلط (كوكي مزوّر)
+   📌 opts.authThrows = true ⇒ الباك واقع (شبكة/تايم-أوت)
+   ═══════════════════════════════════════════════════════════ */
+function mockBackend(opts = {}) {
+  const calls = [];
+  globalThis.fetch = async (target, init) => {
+    const url = String(target);
+    calls.push({ target: url, init });
+    if (url.indexOf('/api/auth/me') >= 0) {
+      if (opts.authThrows) throw new Error('connection refused');
+      const st = opts.authStatus || 200;
+      return new Response(
+        st === 200 ? '{"ok":true,"user":{"id":"u1"}}' : '{"error":"unauthorized"}',
+        { status: st, headers: { 'Content-Type': 'application/json' } });
+    }
+    if (opts.handler) return opts.handler(url, init, calls);
+    return new Response('{"ok":true}', {
+      status: 200, headers: { 'Content-Type': 'application/json' },
+    });
+  };
+  return calls;
+}
+
+/* عدد طلبات التحقق (auth/me) بس */
+function authCalls(calls) {
+  return calls.filter(c => c.target.indexOf('/api/auth/me') >= 0).length;
+}
+
+/* ═══════════════════════════════════════════════════════════
    🚪 ① البوابة
    ═══════════════════════════════════════════════════════════ */
 test('زائر مجهول (مفيش كوكي) → صفحة البوابة', async () => {
@@ -120,6 +154,7 @@ test('زائر مجهول (مفيش كوكي) → صفحة البوابة', asyn
 });
 
 test('زائر عنده كوكي → التطبيق', async () => {
+  mockBackend();                      /* الباك: الجلسة صحيحة */
   const w = makeWorker();
   const env = { ASSETS: makeAssets(FILES) };
   const r = await w.fetch(req('https://octashares.com/', {
@@ -140,6 +175,7 @@ test('كوكي فاضي (-octa_token=) →treated كأن مفيش جلسة', asy
 });
 
 test('الكوكي في middle مش أول واحد → بيتعرف عليه', async () => {
+  mockBackend();                      /* الباك: الجلسة صحيحة */
   const w = makeWorker();
   const env = { ASSETS: makeAssets(FILES) };
   const r = await w.fetch(req('https://octashares.com/', {
@@ -189,13 +225,16 @@ test('الـproxy بيبعت Authorization والكوكي وجسم الطلب', 
   /* ⛔ الـmock لازم يتبعت *قبل* عمل الـworker — عشان الـworker
      ياخد دالة fetch وقت الإنشاء. */
   let seen = null;
-  globalThis.fetch = async (target, init) => {
-    seen = { target, init };
-    return new Response('{"ok":true}', {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' },
-    });
-  };
+  mockBackend({
+    handler: (target, init) => {
+      /* الطلب اللي بيتحقق منه (auth/me) مش هو اللي بنفحصه */
+      if (String(target).indexOf('/api/auth/me') < 0) seen = { target, init };
+      return new Response('{"ok":true}', {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+  });
   const w = makeWorker();
   const env = { ASSETS: makeAssets(FILES) };
   const r = await w.fetch(req('https://octashares.com/api/chat', {
@@ -237,8 +276,10 @@ test('Set-Cookie بيرجع للصفحة (كوكي الجلسة)', async () => {
 });
 
 test('الـproxy بيرجّع حالة الـAPI زي ما هي', async () => {
-  globalThis.fetch = async () => new Response('{"why":"unauthorized"}', {
-    status: 401, headers: { 'Content-Type': 'application/json' },
+  mockBackend({
+    handler: () => new Response('{"why":"unauthorized"}', {
+      status: 401, headers: { 'Content-Type': 'application/json' },
+    })
   });
   const w = makeWorker();
   const env = { ASSETS: makeAssets(FILES) };
@@ -248,11 +289,13 @@ test('الـproxy بيرجّع حالة الـAPI زي ما هي', async () => {
 
 test('الـquery string بيوصل للـAPI زي ما هو', async () => {
   let seen = null;
-  globalThis.fetch = async (target) => {
-    seen = target;
-    return new Response('{}', { status: 200,
-      headers: { 'Content-Type': 'application/json' } });
-  };
+  mockBackend({
+    handler: (target) => {
+      if (String(target).indexOf('/api/auth/me') < 0) seen = target;
+      return new Response('{}', { status: 200,
+        headers: { 'Content-Type': 'application/json' } });
+    }
+  });
   const w = makeWorker();
   const env = { ASSETS: makeAssets(FILES) };
   await w.fetch(req('https://octashares.com/api/markets?market=egypt', { headers: withSession() }), env);
@@ -311,18 +354,26 @@ test('⛔ سيرفر بطيء (٧ ثواني) ⇒ الـworker يرجّع ٢٠٠
   /* ⛔ ده هو سيناريو الـcold start بالظبط: السيرفر شغال بس بطيء.
      ⛔ الكود القديم (مهلة ٦ ثواني) كان بيقطع ويحوّل ل٥٠٢. */
   let calls = 0;
-  globalThis.fetch = (target, init) => new Promise((resolve, reject) => {
-    calls++;
-    const t = setTimeout(() => resolve(new Response('{"ok":true}', {
-      status: 200, headers: { 'Content-Type': 'application/json' },
-    })), 7000);
-    if (init && init.signal) {
-      init.signal.addEventListener('abort', () => {
-        clearTimeout(t);
-        reject(new Error('The operation was aborted'));
-      });
+  globalThis.fetch = (target, init) => {
+    /* ⛔ F-053 — التحقق من الجلسة بيرد فورًا (الباك دافي) */
+    if (String(target).indexOf('/api/auth/me') >= 0) {
+      return Promise.resolve(new Response('{"ok":true}', {
+        status: 200, headers: { 'Content-Type': 'application/json' },
+      }));
     }
-  });
+    return new Promise((resolve, reject) => {
+      calls++;
+      const t = setTimeout(() => resolve(new Response('{"ok":true}', {
+        status: 200, headers: { 'Content-Type': 'application/json' },
+      })), 7000);
+      if (init && init.signal) {
+        init.signal.addEventListener('abort', () => {
+          clearTimeout(t);
+          reject(new Error('The operation was aborted'));
+        });
+      }
+    });
+  };
   const w = makeWorker();
   const env = { ASSETS: makeAssets(FILES) };
   const t0 = Date.now();
@@ -336,7 +387,11 @@ test('⛔ سيرفر بطيء (٧ ثواني) ⇒ الـworker يرجّع ٢٠٠
 
 test('السيرفر واقع فعلاً ⇒ ٥٠٢ بعد ٣ محاولات (مش indefinite)', async () => {
   let calls = 0;
-  globalThis.fetch = async () => {
+  globalThis.fetch = async (target) => {
+    /* ⛔ F-053 — التحقق بيفشل كمان (الباك واقع) ⇒ fail-open */
+    if (String(target).indexOf('/api/auth/me') >= 0) {
+      throw new Error('connection refused');
+    }
     calls++;
     throw new Error('connection refused');
   };
@@ -351,7 +406,13 @@ test('السيرفر واقع فعلاً ⇒ ٥٠٢ بعد ٣ محاولات (م
 
 test('السيرفر بيرجّع ٥٠٠ مرتين وبعدين ٢٠٠ ⇒ الـworker بيرجّع ٢٠٠', async () => {
   let calls = 0;
-  globalThis.fetch = async () => {
+  globalThis.fetch = async (target) => {
+    /* ⛔ F-053 — التحقق بيرد فورًا؛ العدّاد للداتا بس */
+    if (String(target).indexOf('/api/auth/me') >= 0) {
+      return new Response('{"ok":true}', {
+        status: 200, headers: { 'Content-Type': 'application/json' },
+      });
+    }
     calls++;
     if (calls < 3) return new Response('{"error":"boom"}', {
       status: 500, headers: { 'Content-Type': 'application/json' },
@@ -365,4 +426,107 @@ test('السيرفر بيرجّع ٥٠٠ مرتين وبعدين ٢٠٠ ⇒ ال
   const r = await w.fetch(req('https://octashares.com/api/prices', { headers: withSession() }), env);
   assert.equal(r.status, 200, 'الـworker محاولش يرجع من الـ500');
   assert.equal(calls, 3, 'عدد المحاولات: ' + calls);
+});
+
+/* ═══════════════════════════════════════════════════════════
+   🔐 F-053 — ١٦ ديسمبر ٢٠٢٦ — بوابة الـWorker كانت بتتحقق من
+   ───────────────────────────────────────────────────────────
+   📌 **وجود** الكوكي بس ⇒ أي زائر يبعث «Cookie: octa_token=أي-
+      حاجة» كان بيعدّي وبيوصل لبيانات محمية.
+   📌 الحل: التحقق من صح الجلسة عبر /api/auth/me في الباك.
+   ═══════════════════════════════════════════════════════════ */
+
+test('F-053: كوكي مزوّر ⇒ 401 على المسار المحمي (والباك قال 401)', async () => {
+  mockBackend({ authStatus: 401 });
+  const w = makeWorker();
+  const env = { ASSETS: makeAssets(FILES) };
+  const r = await w.fetch(req('https://octashares.com/api/prices', {
+    headers: { 'Cookie': 'octa_token=forged.token' },
+  }), env);
+  assert.equal(r.status, 401, 'الكوكي المزوّر عدّى البوابة!');
+  const body = await r.json();
+  assert.equal(body.code, 'auth_required');
+  assert.equal(r.headers.get('X-OCTA-Session'), 'invalid');
+});
+
+test('F-053: كوكي مزوّر ⇒ صفحة البوابة مش التطبيق', async () => {
+  mockBackend({ authStatus: 401 });
+  const w = makeWorker();
+  const env = { ASSETS: makeAssets(FILES) };
+  const r = await w.fetch(req('https://octashares.com/', {
+    headers: { 'Cookie': 'octa_token=forged.token' },
+  }), env);
+  const t = await r.text();
+  assert.ok(!t.includes('التطبيق الكامل'),
+    'التطبيق اتفتح بكوكي مزوّر: ' + t.slice(0, 80));
+});
+
+test('F-053: زائر من غير كوكي ⇒ 401 من غير أي طلب للباك', async () => {
+  const calls = mockBackend();
+  const w = makeWorker();
+  const env = { ASSETS: makeAssets(FILES) };
+  const r = await w.fetch(req('https://octashares.com/api/prices'), env);
+  assert.equal(r.status, 401);
+  assert.equal(calls.length, 0,
+    'المفروض مفيش طلب للباك أصلاً (زائر مجهول): ' + calls.length);
+});
+
+test('F-053: الباك واقع ⇒ بنسمح (مفيش 401 كاذب بيطرد المستخدم)', async () => {
+  mockBackend({ authThrows: true });
+  const w = makeWorker();
+  const env = { ASSETS: makeAssets(FILES) };
+  const r = await w.fetch(req('https://octashares.com/api/prices', {
+    headers: withSession(),
+  }), env);
+  assert.equal(r.status, 200,
+    'الباك واقع والـworker قفل المستخدم — رجوع: ' + r.status);
+});
+
+test('F-053: التحقق بيبعت نفس الترويسات (Bearer + الكوكي)', async () => {
+  const calls = mockBackend();
+  const w = makeWorker();
+  const env = { ASSETS: makeAssets(FILES) };
+  await w.fetch(req('https://octashares.com/api/prices', {
+    headers: { 'Authorization': 'Bearer ABC123', 'Cookie': 'octa_token=XYZ' },
+  }), env);
+  const auth = calls.find(c => c.target.indexOf('/api/auth/me') >= 0);
+  assert.ok(auth, 'مفيش طلب تحقق للباك');
+  assert.equal(auth.init.headers.get('Authorization'), 'Bearer ABC123');
+  assert.equal(auth.init.headers.get('Cookie'), 'octa_token=XYZ');
+});
+
+test('F-053: التحقق بيتعمل مرة واحدة بس في الدقيقة (كاش)', async () => {
+  const calls = mockBackend();
+  const w = makeWorker();
+  const env = { ASSETS: makeAssets(FILES) };
+  const h = { 'Cookie': 'octa_token=cached.token' };
+  await w.fetch(req('https://octashares.com/api/prices', { headers: h }), env);
+  await w.fetch(req('https://octashares.com/api/prices', { headers: h }), env);
+  assert.equal(authCalls(calls), 1,
+    'التحقق اتكرّر أكتر من مرة: ' + authCalls(calls));
+});
+
+test('F-053: تسجيل الخروج بيمسح التوكن من كاش التحقق فورًا', async () => {
+  const calls = mockBackend();
+  const w = makeWorker();
+  const env = { ASSETS: makeAssets(FILES) };
+  const h = { 'Cookie': 'octa_token=logout.token' };
+  await w.fetch(req('https://octashares.com/api/prices', { headers: h }), env);
+  const r = await w.fetch(req('https://octashares.com/api/auth/logout', {
+    headers: h,
+  }), env);
+  assert.equal(r.status, 302);
+  /* ⛔ بعد الخروج: نفس التوكن لازم يتحقق تاني (الكاش اتمسح) */
+  await w.fetch(req('https://octashares.com/api/prices', { headers: h }), env);
+  assert.equal(authCalls(calls), 2,
+    'التوكن ما اتمسحش من الكاش — طلبات التحقق: ' + authCalls(calls));
+});
+
+test('F-053: المسارات العامة لسه مفتوحة (زائر مجهول)', async () => {
+  const calls = mockBackend();
+  const w = makeWorker();
+  const env = { ASSETS: makeAssets(FILES) };
+  const r = await w.fetch(req('https://octashares.com/api/quotes?market=egypt'), env);
+  assert.equal(r.status, 200);
+  assert.equal(authCalls(calls), 0, 'المسار العام مش محتاج تحقق');
 });
