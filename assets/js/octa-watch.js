@@ -204,10 +204,10 @@
   });
   };
 
-  window.watchIsOn = function (code) { return !!WATCH[code]; };
+
 
   /* ── زرار عام لو مش في الجدول (في كارت القرار مثلاً) ── */
-  window.watchToggle = function (code) { window.watchEdit(code); };
+
 
   /* ── بدء: نقرأ من السيرفر بعد ما OS_DB يجهز ── */
   function boot() {
@@ -234,6 +234,6 @@
   window.OCTAWatchPull = pullWatch;
 
   window.WATCH = WATCH;
-  window.watchSave = save;
+
 
 })();

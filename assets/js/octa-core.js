@@ -79,16 +79,7 @@ const STOCKS = [
   { code:'CCAP',name:'القلعة القابضة',sector:'مالية',price:2.90,change:1.75,pe:6.8,div:0.10,yield:3.51,vol:'6.2M' }
 ];
 
-const ENGINE_BARS = [
-  { label:'🐙 التحليل الفني', value:91, color:'#16c79a, #4dabf7' },
-  { label:'📊 الأساسي', value:88, color:'#16c79a, #4dabf7' },
-  { label:'💧 السيولة', value:95, color:'#16c79a, #4dabf7' },
-  { label:'📰 الأخبار', value:73, color:'#d4af37, #f97316' },
-  { label:'🧭 المعنويات', value:90, color:'#16c79a, #4dabf7' },
-  { label:'🛡️ المخاطر', value:92, color:'#16c79a, #4dabf7' },
-  { label:'💼 المحفظة', value:80, color:'#d4af37, #f97316' },
-  { label:'🎯 التوافق', value:87, color:'#16c79a, #4dabf7' }
-];
+
 
 const ARMS = [
   { id:1, num:'01', name:'التحليل الفني', desc:'اختراقات • ترند • RSI',
@@ -1198,12 +1189,7 @@ let OS_DB = [], OS_LIST = [], OS_SEL = -1, OS_SECT = 'all', OS_READY = false, OS
   * مبني من TradingView EGX Scanner + أسماء عربية من محرك OCTA
   * بيتحدّث مع كل نشر جديد للموقع
   ══════════════════════════════════════════════════════════════ */
-const EGX_COLS = {
-  n:'name', p:'price', c:'change', v:'volume', mc:'mkt_cap', pe:'pe', pb:'pb',
-  roe:'roe', om:'op_margin', nm:'net_margin', rev:'revenue', dy:'div_yield',
-  b:'beta', s:'sector', d:'debt_equity', rv:'rel_volume', p1m:'perf_1m',
-  py:'perf_y', vol:'volatility', tv:'tv_rating'
-};
+
 
 let EGX_DB = null, EGX_META = null;
 
@@ -2260,45 +2246,7 @@ function renderCompare(){
 
 
 // ============ COMPARE + TRADINGVIEW ============
-function updateCompareTVWidgets(stocks) {
-  // تنظيف الـ widgets القديمة
-  /* ⭐ ننقل السكربتات للمقبرة مش بنحذفها ( TradingView بيحتاج الـparentNode ) */
-  try {
-    var gv2 = tvGraveyard();
-    document.querySelectorAll('script[data-cmp-tv]').forEach(function (s) { try { gv2.appendChild(s); } catch (e) { } });
-  } catch (e) { }
 
-  stocks.forEach((stock, i) => {
-  const idx = i + 1;
-  const wrap = document.getElementById('cmp-tv-3-wrap');
-  if (idx === 3) wrap.style.display = 'block';
-
-  const titleEl = document.getElementById(`cmp${idx}-title`);
-  if (titleEl) titleEl.textContent = `${stock.code} — ${stock.name.substring(0, 20)}`;
-
-  const container = document.getElementById(`cmp-tv-${idx}`);
-  if (!container) return;
-  emptyTvBox(container);   /* ⭐ تفريغ آمن (من غير تيتيم سكربت TradingView شغّال) */
-
-  setTimeout(() => {
-  const script = document.createElement('script');
-  script.src = 'https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js';
-  script.async = true;
-  script.setAttribute('data-cmp-tv', `cmp${idx}`);
-  script.innerHTML = JSON.stringify({
-  symbol: 'EGX:' + stock.code,
-  width: '100%',
-  height: 180,
-  locale: 'ar',
-  dateRange: '1D',
-  colorTheme: 'dark',
-  isTransparent: true,
-  autosize: true
-  });
-  container.appendChild(script);
-  }, idx * 100);
-  });
-}
 
 /* ⭐ prefill للحاسبة (من «نماذجي» أو أي صفحة) */
 window.OCTA_CALC_PREFILL = null;
@@ -2463,10 +2411,7 @@ let TM_CACHE = null;
 let TM_INTERVAL = null;
 let TM_COLLAPSED = false;
 
-const TM_LABEL = {
-  change: 'يوم', perf_w: 'أسبوع', perf_1m: 'شهر',
-  perf_3m: '٣ شهور', perf_6m: '٦ شهور', perf_y: 'سنة'
-};
+
 
 const TM_PHASE = {
   open: '🟢 السوق مفتوح',
@@ -2786,7 +2731,7 @@ const EGX_STOCKS = [
   { code: 'VALU', name: 'فاليو للتمويل العقاري', sector: 'الخدمات المالية' }
 ];
 
-let screenerMarket = 'egypt';
+
 let bestPickSymbol = 'MFPC';
 
 function injectWidget(elementId, scriptFile, config, dataKey) {
@@ -3086,22 +3031,13 @@ OS_NAV.on(function (pageId) {
 
 // ============ ENGINE + TRADINGVIEW ============
 let currentEngineSymbol = 'COMI';
-let ENGINE_AXES_UNUSED_GUARD = null;
+
 
 // نطمّن إن المتغيرات معرّفة قبل أي استخدام
 if (typeof LIVE_PRICES === 'undefined') window.LIVE_PRICES = {};
 
 // 8 محاور بأوزان مختلفة — كل واحد بيدور على data حقيقي
-const ENGINE_AXES = [
-  { id:'technical', label:'🐙 التحليل الفني', weight: 1.2, source:'RSI / MACD / MA', icon:'📈' },
-  { id:'fundamental', label:'📊 الأساسي', weight: 1.3, source:'P/E / ROE / Growth', icon:'📊' },
-  { id:'liquidity', label:'💧 السيولة', weight: 1.0, source:'Volume / MFI', icon:'💧' },
-  { id:'news', label:'📰 الأخبار', weight: 0.9, source:'Sentiment / Events', icon:'📰' },
-  { id:'ai', label:'🤖 ذكاء اصطناعي', weight: 1.1, source:'Pattern Recognition', icon:'🤖' },
-  { id:'risk', label:'🛡️ المخاطر', weight: 1.0, source:'Volatility / Beta', icon:'🛡️' },
-  { id:'portfolio', label:'💼 المحفظة', weight: 0.9, source:'Correlation / Allocation', icon:'💼' },
-  { id:'valuation', label:'🎯 التوافق', weight: 1.1, source:'DCF / Fair Value', icon:'🎯' }
-];
+
 
 function loadEngineTVWidgets(symbol) {
   console.log('📊 loadEngineTVWidgets:', symbol);

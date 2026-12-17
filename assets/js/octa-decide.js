@@ -415,7 +415,7 @@
   🪟 الواجهة العامة — نافذة منبثقة
   ══════════════════════════════════════════════════════════════ */
 
-  window.renderDecision = render;
+
   window.buildDecision = buildDecision;
 
   /* إنشاء النافذة لو مش موجودة (adenance الـDOM) */

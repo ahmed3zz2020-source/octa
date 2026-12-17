@@ -328,9 +328,9 @@ function hostReady(){
   }
 
 /* للاستخدام من الـconsole والاختبار */
-window.octaCopyOpen = open;
-window.octaCopyClose = close;
-window.octaCopyMount = mount;
+
+
+
 
 /* ⛔ الاسم المطلوب في المواصفة: openWhy('TAB5') / openWhy('TAB3')
    ⛔ مجرد اسم بديل لنفس الدالة — مافيش تكرار ولا نسخة تانية.

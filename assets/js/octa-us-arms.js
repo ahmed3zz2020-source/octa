@@ -294,5 +294,5 @@ async function usOpenArm(arm){
 }
 
 window.usOpenArm = usOpenArm;
-window.usArmBuilders = BUILDERS;
+
 })();

@@ -420,7 +420,7 @@
 
   /* ترتيب نصّي بالأولوية (مش أبجدي!) */
   const TV_RANK = { 'شراء قوي': 5, 'شراء': 4, 'حيادي': 3, 'إشارة سلبية': 2, 'بيع قوي': 1 };
-  const OCTA_ORDER = ['إشارة إيجابية', 'إشارة محايدة', 'غير كافٍ', 'إشارة سلبية', 'متابعة', '—'];
+
   const VERDICT_W = { 'إشارة إيجابية': 5, 'إشارة محايدة': 4, 'متابعة': 3, 'غير كافٍ': 2, 'إشارة سلبية': 1 };
 
   function sortRows(rows) {
@@ -859,55 +859,10 @@
   }
 
   /* ══════════════ مجموعات الفلاتر ══════════════ */
-  const GRPS = [
-  { id: 'val', n: '💎 التقييم', f: [
-  ['P/E — أقصى', 'peMax', 0, 200, 1], ['P/E — أدنى', 'peMin', 0, 100, 1],
-  ['P/B — أقصى', 'pbMax', 0, 30, 0.5] ] },
-  { id: 'prof', n: '📈 الربحية', f: [
-  ['ROE أدنى %', 'roeMin', -30, 80, 1], ['ROA أدنى %', 'roaMin', -30, 60, 1],
-  ['ROIC أدنى %', 'roicMin', -30, 60, 1], ['هامش صافي %', 'nmMin', -100, 90, 1],
-  ['هامش تشغيلي %', 'omMin', -200, 90, 1], ['هامش إجمالي %', 'gmMin', -200, 95, 1] ] },
-  { id: 'lev', n: '⚖️ الرافعة', f: [
-  ['دين / حقوق %', 'deMax', 0, 500, 5], ['سيولة_current', 'crMin', 0, 15, 0.1],
-  ['سيولة سريعة', 'qrMin', 0, 15, 0.1] ] },
-  { id: 'div', n: '💵 التوزيعات', f: [
-  ['عائد أدنى %', 'dyMin', 0, 30, 0.5], ['نسبة التوزيع %', 'payoutMax', 0, 200, 5] ] },
-  { id: 'tech', n: '📊 الفنية', sel: [
-  ['ma200', 'above', 'فوق SMA200'], ['ma200', 'below', 'تحت SMA200'],
-  ['macd', 'above', 'MACD فوق الإشارة'], ['macd', 'below', 'MACD تحت الإشارة'] ] },
-  { id: 'perf', n: '📊 الأداء', f: [
-  ['1 أسبوع %', 'p1wMin', -100, 500, 5], ['1 شهر %', 'p1mMin', -100, 500, 5],
-  ['3 شهور %', 'p3mMin', -100, 900, 5], ['6 شهور %', 'p6mMin', -200, 2000, 10],
-  ['1 سنة %', 'p1yMin', -200, 3000, 10], ['من بداية السنة %', 'pYtdMin', -200, 3000, 10] ] },
-  { id: 'liq', n: '💧 السيولة', f: [
-  ['حجم 30 يوم', 'volMin', 0, 1e9, 10000], ['قيمة سوقية (مليون)', 'mcMin', 0, 1e7, 100],
-  ['قيمة متداولة', 'valMin', 0, 1e9, 100000] ] },
-  { id: 'rsi', n: '🌡️ RSI', f: [
-  ['RSI أدنى', 'rsiMin', 0, 100, 5], ['RSI أقصى', 'rsiMax', 0, 100, 5] ] },
-  { id: 'tv', n: '🎯 توصية TV', sel: [
-  ['tv', 'شراء قوي', 'شراء قوي'], ['tv', 'شراء', 'شراء'], ['tv', 'حيادي', 'حيادي'],
-  ['tv', 'إشارة سلبية', 'إشارة سلبية'], ['tv', 'بيع قوي', 'بيع قوي'] ] }
-  ];
+
 
   /* ══ مجموعات OCTA ══ */
-  const GRPS_O = [
-  { id: 'qual', n: '🎯 الجودة', f: [
-  ['تقييم OCTA أدنى', 'oScoreMin', 0, 100, 5],
-  ['ثقة البيانات أدنى %', 'oConfMin', 0, 100, 10],
-  ['ROIC أدنى %', 'oRoicMin', -20, 50, 1],
-  ['كاش تشغيلي (FCF)', 'oFcfMin', -1e12, 1e12, 1e8] ] },
-  { id: 'val', n: '💎 القيمة', f: [
-  ['P/E أقصى', 'peMax', 0, 200, 1], ['P/B أقصى', 'pbMax', 0, 30, 0.5] ] },
-  { id: 'risk', n: '🛡️ المخاطرة', f: [
-  ['أقصى هبوط %', 'oMddMax', 5, 100, 5],
-  ['تذبذب سنوي %', 'oVolMax', 10, 200, 5] ] },
-  { id: 'perf', n: '📊 الأداء', f: [
-  ['شارب أدنى', 'oSharpeMin', -5, 10, 0.25],
-  ['CAGR 3 سنين %', 'oCagrMin', -50, 100, 5] ] },
-  { id: 'dec', n: '⚖️ القرار', sel: [
-  ['oVerdict', 'إشارة إيجابية', 'إشارة إيجابية'], ['oVerdict', 'إشارة محايدة', 'إشارة محايدة'],
-  ['oVerdict', 'غير كافٍ', 'غير كافٍ'], ['oVerdict', 'إشارة سلبية', 'إشارة سلبية'] ] }
-  ];
+
 
   /* ══════════════════════════════════════════════════════════════
   ⭐ الأمثلة السريعة (presets) — زرار واحد = شروط جاهزة
@@ -1744,8 +1699,8 @@
   window.scAdv = () => { S.advOpen = !S.advOpen; render(); };
   window.scAbout = () => { S.aboutOpen = !S.aboutOpen; render(); };
   window.scLvl = function (l) { S.lvl = l; render(); };
-  window.scGrp = g => { S.grp = g; render(); };
-  window.scGrpO = function (g) { S.grpO = g; render(); };
+
+
   window.scMode = function (m) {
   if (S.mode === m) return;
   S.mode = m;
@@ -1755,20 +1710,9 @@
   S.preset = null;
   render();
   };
-  window.scSel = (k, v) => { S[k] = v || null; S.shown = 40; render(); };
+
   /* إدخال رقم — بيحافظ على التركيز والـcursor مثل السيرش */
-  window.scInp = function (k, el, mn, mx) {
-  const pos = el.selectionStart;
-  let v = el.value;
-  /* لو المستخدم كاتب سالب في خانة من 0 — سيبه */
-  let n = parseFloat(v);
-  if (!isNaN(n)) { n = Math.max(mn, Math.min(mx, n)); }
-  S[k] = isNaN(n) ? null : n;
-  S.shown = 40;
-  render();
-  const again = document.getElementById('f_' + k);
-  if (again) { again.focus(); try { again.setSelectionRange(pos, pos); } catch (e) { } }
-  };
+
 
   window.scNum = function (k, v, mn, mx) {
   const n = parseFloat(v);

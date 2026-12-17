@@ -240,7 +240,6 @@ let OPEN = localStorage.getItem('octa_sidebar') === '1';
  if (typeof window.OCTAGate.open === 'function') window.OCTAGate.open();
  }
  } catch (e) {}
- if (typeof window.OCTAAuthFailShown !== 'undefined') window.OCTAAuthFailShown = false;
  /* ⭐⭐ ١٤ نوفمبر ٢٠٢٦ — ⛔ النسخة القديمة كانت بتعمل reload بس ⇒
   الكوكي HttpOnly بيفضل موجود ⇒ المستخدم بيدخل تاني فوراً.
   ⭐ clearUser بيعمل navigation لـ /api/auth/logout ⇒ السيرفر بيمسح
@@ -278,11 +277,7 @@ let OPEN = localStorage.getItem('octa_sidebar') === '1';
  G.bioToggle(!bioState());
  };
 
- window.sbOpenBtn = function () {
- OPEN = true;
- try { localStorage.setItem('octa_sidebar', '1'); } catch (e) {}
- syncOpen();
- };
+
 
  window.addEventListener('DOMContentLoaded', () => {
  build();

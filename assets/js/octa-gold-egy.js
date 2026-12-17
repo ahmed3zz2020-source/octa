@@ -1533,5 +1533,5 @@
     riskOf: riskOf,
     yearlyReturns: yearlyReturns
   };
-  window.openEgyGold = openEgy;
+
 })();

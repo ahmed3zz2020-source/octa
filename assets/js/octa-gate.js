@@ -1034,17 +1034,7 @@ var flow = { email: '', code: '', unlock: '', cd: 0, cdTimer: null, tries: 0,
  } catch (e) { return ''; }
  }
 
- function bioOn() {
- if (!isPhone()) return;
- var s2 = bioSecret();
- if (!s2) return;
- postAuth('/api/auth/bio', { device: s2 })
- .then(function (o) {
- if (o.s === 200) say('✅ البصمة اتسجّلت على الجهاز ده', false);
- else say('❌ ' + ((o.d && o.d.error) || 'مقدرناش نسجّل البصمة'), false);
- })
- .catch(function () { say('❌ مش قادرين نوصل للسيرفر', false); });
- }
+
 
 
  /* ═══════════════════════════════════════════════════════════
@@ -2361,37 +2351,7 @@ var flow = { email: '', code: '', unlock: '', cd: 0, cdTimer: null, tries: 0,
  والـuser مبيعرفش إن السبب إن sessionته انتهت.
  ⛌ دلوقتي: نقوله بالظبط ونرجّعه للبابة بدل ما نسيبه قدام
  صفحة صامتة. */
- window.OCTAAuthFail = function (path) {
- if (window.__octaAuthFailShown) return; /* مرة واحدة بس */
- window.__octaAuthFailShown = true;
- logoutLocal();
- var b = document.getElementById('octaAuthMsg');
- if (!b) {
- b = document.createElement('div');
- b.id = 'octaAuthMsg';
- b.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;'
- + 'align-items:center;justify-content:center;background:rgba(10,14,20,.82);'
- + 'padding:20px;font-family:system-ui,sans-serif';
- b.innerHTML = '<div style="max-width:340px;background:var(--pri2);'
- + 'border:1px solid var(--line);border-radius:16px;padding:26px;'
- + 'text-align:center;color:var(--txt)">'
- + '<div style="font-size:34px">🔑</div>'
- + '<div style="margin:10px 0 6px;font-size:18px;font-weight:700">انتهت جلستك</div>'
- + '<div style="color:var(--muted);font-size:14px;line-height:1.7">'
- + 'حسابك مش متعرّف عليه — ادخل بالباسورد تاني</div>'
- + '<button id="octaAuthAgain" style="margin-top:18px;width:100%;padding:12px;'
- + 'border:0;border-radius:10px;background:var(--gold);color:var(--pri4);'
- + 'font-weight:700;font-size:15px;cursor:pointer">إعادة الدخول</button></div>';
- document.body.appendChild(b);
- var g = document.getElementById('octaAuthAgain');
- if (g) g.onclick = function () {
- try { b.remove(); } catch (e) { }
- window.__octaAuthFailShown = false;
- welcome();
- open();
- };
- }
- };
+
 
  window.addEventListener('DOMContentLoaded', function () {
  /* ⛔ localhost ميفتحش البوابة — للتطوير */

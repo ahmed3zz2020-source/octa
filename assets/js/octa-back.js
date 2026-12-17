@@ -338,12 +338,5 @@
     last: function () { return stack[stack.length - 1] || 'home'; }
   };
 
-  window.__octaNav = {
-    stack: function () { return stack.slice(); },
-    depth: function () { return stack.length; },
-    home: window.octaHome,
-    back: window.octaBack,
-    exit: window.octaExit,
-    standalone: isStandalone
-  };
+
 })();

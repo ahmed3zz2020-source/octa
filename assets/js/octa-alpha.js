@@ -786,6 +786,4 @@
     }
     load();
   };
-
-  if (typeof window !== 'undefined') window.__alphaState = S;
 })();

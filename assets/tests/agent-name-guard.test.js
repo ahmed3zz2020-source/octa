@@ -27,7 +27,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const EXTS = ['.js', '.css', '.html'];
 
 /* ⛔ ideographs + kana + hangul + fullwidth forms
-   (مستبعدين الـemoji وعلامات الترقيم当时的 CJK) */
+   (مستبعدين الـemoji وعلامات الترقيم الصينية) */
 const BAD = /[\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\uFF01-\uFF60\uFFE0-\uFFE6]/;
 
 function walk(dir, out) {

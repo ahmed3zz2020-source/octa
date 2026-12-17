@@ -517,7 +517,7 @@
   { id: 'more', ic: '🛡️', t: 'المزيد' }
   ];
   var CUR_NAME = { egp: 'ج.م', EGP: 'EGP', usd: '$' };
-  var CUR_RATE = { egp: 1, EGP: 1, usd: 48.5 };
+
 
   var sec = 'market';
 

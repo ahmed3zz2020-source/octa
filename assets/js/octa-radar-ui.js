@@ -330,7 +330,7 @@
       const codes = list.map(u => u.code);
       const tHist = Date.now();
       const meta = { profile: S.profile, money: S.money };
-      const PAR = 2;
+
       let idx = 0;
       async function worker() {
         while (idx < codes.length) {

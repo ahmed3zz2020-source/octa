@@ -13,16 +13,13 @@ function safeDate(d) {
   const dt = new Date(s);
   return isNaN(dt.getTime()) ? null : dt;
 }
-function safeTime(d) {
-  const dt = safeDate(d);
-  return dt ? dt.toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }) : '—';
-}
+
 
 /* ═══════════ DIVIDENDS PAGE ═══════════ */
-let DIV_DATA = null;
-let DIV_FILTERS = { type: 'all', status: 'all', yield: 'all' };
-let DIV_SORT = { key: 'date', dir: -1 };
-let DIV_LOADING = false;
+
+
+
+
 
 
 
@@ -34,47 +31,18 @@ function fmtDate(d) {
   } catch (e) { return d; }
 }
 
-function daysUntil(d) {
-  if (!d) return null;
-  const dt = safeDate(d); if (!dt) return null; return Math.ceil((dt - new Date()) / 86400000);
-}
-
-function statusBadge(a) {
-  const map = { upcoming: ['قادم', 'upcoming'], recent: ['آخر 30 يوم', 'recent'], past: ['منتهي', 'past'] };
-  const [label, cls] = map[a.status] || ['—', 'past'];
-  return `<span class="div-badge ${cls}">${label}</span>`;
-}
-
-function typeBadge(a) {
-  const map = {
-  cash: ['💰 نقدي', 'cash'], stock: ['📈 أسهم', 'stock'],
-  stock_split: ['✂️ تقسيم', 'split'], rights_issue: ['📋 زيادة رأس مال', 'rights']
-  };
-  const [label, cls] = map[a.kind] || [a.kindAr || a.kind, 'cash'];
-  return `<span class="div-badge ${cls}">${label}</span>`;
-}
-
-function valueCell(a) {
-  if (a.mode === 'cash' && a.value) {
-  return `<span class="div-val-cash">${Number(a.value).toFixed(2)} EGP</span>`;
-  }
-  if (a.mode === 'stock' && a.ratio) {
-  const pct = a.ratio.pct;
-  return `<span class="div-val-stock">+${pct !== null ? pct.toFixed(2) : '?'}%</span><br><small style="color:var(--muted);font-size:0.68rem;">${a.ratio.newShares} / ${a.ratio.perShares}</small>`;
-  }
-  return '<span style="color:var(--muted)">—</span>';
-}
 
 
 
 
-function yieldCell(a) {
-  if (a.mode !== 'cash') return '<span class="div-yield-na">غير منطبق</span>';
-  if (a.yieldPct === null || a.yieldPct === undefined) {
-  return '<span class="div-yield-na" title="السعر غير متاح">—</span>';
-  }
-  return `<span class="div-yield">${a.yieldPct}%</span>`;
-}
+
+
+
+
+
+
+
+
 
 
 
@@ -85,7 +53,7 @@ function yieldCell(a) {
 
 
 /* ═══ لوجوهات ═══ */
-const LOGO_HAVE = new Set([]);
+
 
 function stockLogo(code, cls) {
   const big = cls === 'lg';
@@ -1312,7 +1280,7 @@ async function loadArmContent(arm) {
   }
 }
 
-const armS = (arr, keys) => arr.map(s => keys.map(k => s[k]).join(' | ')).join('\n');
+
 
 
 function stockTable(rows, cols) {
@@ -1671,40 +1639,9 @@ async function initTvList() {
   } catch (e) { TV_LIST = []; }
 }
 
-function tvSearch(q) {
-  const box = document.getElementById('tvResults');
-  if (!box) return;
-  q = String(q || '').trim();
-  if (!q) { box.innerHTML = ''; return; }
-  initTvList().then(() => {
-  const up = q.toUpperCase();
-  const hits = TV_LIST.filter(s =>
-  (s.code||'').toUpperCase().includes(up) || (s.name||'').includes(q)
-  ).slice(0, 15);
-  if (!hits.length) {
-  box.innerHTML = '<div class="ds-empty">لا توجد نتائج لـ "' + q + '"</div>';
-  return;
-  }
-  box.innerHTML = hits.map((s,i) => {
-  const c = s.change || 0;
-  return '<div class="ds-row" data-i="' + i + '" onclick="tvPick(' + i + ')">' +
-  '<div class="ds-badge">' + (s.code||'').slice(0,2) + '</div>' +
-  '<div class="ds-info"><div class="ds-code">' + s.code + '</div>' +
-  '<div class="ds-name">' + (s.name||'').slice(0,28) + '</div></div>' +
-  '<div class="ds-price"><div class="ds-p">' + Number(s.price||0).toFixed(2) + '</div>' +
-  '<div class="ds-c ' + (c>=0?'pos':'neg') + '">' + (c>=0?'+':'') + c.toFixed(2) + '%</div></div>' +
-  '</div>';
-  }).join('');
-  });
-}
 
-function tvKey(e) {
-  const box = document.getElementById('tvResults');
-  if (!box || !box.children.length) return;
-  if (e.key === 'ArrowDown') { e.preventDefault(); TV_SEL = Math.min(TV_SEL+1, box.children.length-1); tvHi(); }
-  else if (e.key === 'ArrowUp') { e.preventDefault(); TV_SEL = Math.max(TV_SEL-1, 0); tvHi(); }
-  else if (e.key === 'Enter') { e.preventDefault(); if (TV_SEL >= 0) tvPick(TV_SEL); }
-}
+
+
 
 function tvHi() {
   document.querySelectorAll('#tvResults .ds-row').forEach((r,i) => {
@@ -4046,7 +3983,6 @@ async function dvLoadLight(){
                     change: Number(r.change || 0), sector: r.sector || '—' };
   }
   DV_LIGHT = map;
-  try { window.OS_LIGHT = DV_LIGHT; } catch (e) { }
   return DV_LIGHT;
 }
 
@@ -4587,66 +4523,9 @@ function ssEsc(s) {
   .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-async function ssSearch(q) {
-  q = String(q || '').trim();
-  const box = document.getElementById('ssResults');
-  if (!box) return;
 
-  if (!q) { box.classList.remove('open'); SS_SEL = -1; return; }
-  if (!SS_ALL.length) await initStockSearch();
 
-  const up = q.toUpperCase();
-  SS_FILTERED = SS_ALL.filter(s =>
-  (s.code || '').toUpperCase().includes(up) ||
-  (s.name || '').toUpperCase().includes(up) ||
-  (s.sector || '').includes(q)
-  ).slice(0, 25);
 
-  if (!SS_FILTERED.length) {
-  /* ⛔⛔⛔ ٢٥ أكتوبر ٢٠٢٦ — الـq اتهرب قبل ما يدخل الـHTML.
-     ⛌⛌⛌ قبل: `${q}` خام ⬇️ ⛌⛌⛌ دلوقتي: `ssEsc(q)`. */
-  box.innerHTML = `<div class="ss-empty">لا توجد نتائج لـ "${ssEsc(q)}"<br>
-  <span style="font-size:.74rem;opacity:.7">${SS_ALL.length} سهم في قاعدة البيانات</span></div>`;
-  box.classList.add('open');
-  return;
-  }
-
-  box.innerHTML = SS_FILTERED.map((s, i) => {
-  const c = s.change || 0;
-  const col = c > 0 ? 'var(--sec)' : (c < 0 ? 'var(--red2)' : 'var(--muted)');
-  /* ⛔⛔⛔ ٢٥ أكتوبر ٢٠٢٦ — ⭐ الـcode والـname جايين من الـAPI.
-     ⛌⛌⛌ قبل: `${s.code}` و `${s.name}` خام ⬇️
-     ⛌⛌⛌ ⇒ لو الـAPI رجّع اسم فيه HTML ⇒ XSS.
-     ⛌⛌⛌ دلوقتي: ssEsc() على كل قيمة نصية.
-     ⛌⛌⛌ (الأرقام والـindex آمنين — p يعني رقم). */
-  return `<div class="ss-row" data-i="${i}" onclick="event.stopPropagation(); ssPick(${i})">
-  <div class="ss-badge">${ssEsc((s.code||'').slice(0,2))}</div>
-  <div class="ss-info">
-  <div class="ss-code">${ssEsc(s.code)}</div>
-  <div class="ss-name">${ssEsc((s.name||'').slice(0,30))}</div>
-  </div>
-  <div class="ss-price">
-  <div class="ss-p" style="color:${col}">${Number(s.price).toFixed(2)}</div>
-  <div class="ss-c" style="color:${col}">${c>=0?'+':''}${Number(c).toFixed(2)}%</div>
-  </div>
-  </div>`;
-  }).join('');
-  box.classList.add('open');
-  SS_SEL = -1;
-}
-
-function ssKey(e) {
-  const box = document.getElementById('ssResults');
-  if (!box || !box.classList.contains('open')) return;
-  if (e.key === 'ArrowDown') { e.preventDefault(); SS_SEL = Math.min(SS_SEL + 1, SS_FILTERED.length - 1); ssHi(); }
-  else if (e.key === 'ArrowUp') { e.preventDefault(); SS_SEL = Math.max(SS_SEL - 1, 0); ssHi(); }
-  else if (e.key === 'Enter') {
-  e.preventDefault();
-  const i = SS_SEL >= 0 ? SS_SEL : 0;
-  if (SS_FILTERED[i]) ssPick(i);
-  }
-  else if (e.key === 'Escape') { box.classList.remove('open'); }
-}
 
 function ssHi() {
   document.querySelectorAll('.ss-row').forEach((r, i) => r.classList.toggle('sel', i === SS_SEL));
@@ -4824,12 +4703,7 @@ function icRows(list, valKey) {
 })();
 
 /* ══════ GLOBAL ASSETS — صف بعرض زي المؤشرات المصرية ══════ */
-const GA_WANT = [
-  { id:'tk-gold',  n:'🥇 XAU/USD' },
-  { id:'tk-oil',  n:'🛢️ US Oil'  },
-  { id:'tk-spx',  n:'🇺🇸 S&P 500' },
-  { id:'tk-nasdaq', n:'💻 Nasdaq'  },
-];
+
 
 
 

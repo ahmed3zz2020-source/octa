@@ -30,7 +30,25 @@ const DEAD_FN = [
   'renderGlobalAssets', 'renderHomeDividends', 'renderSearchUI',
   'renderTvSearchBox', 'round0', 'runCompare', 'shortDay', 'softRender',
   'sortDivBy', 'sref', 'stopNewsAutoRefresh', 'switchTopMovers',
-  'toggleMobileTools', 'updateEnginePriceBox'
+  'toggleMobileTools', 'updateEnginePriceBox',
+  /* ── جولة ٢٠ (١٧ ديسمبر ٢٠٢٦): دفعة تانية ──
+     📌 القياس: كل اسم في القايمة دي كان ليه ظهور واحد بس في كل
+        ملفات الكود (JS + HTML) ⇒ تعريف بلا نداء ولا string literal.
+     📌 ٦٦ تعريف في ٢٢ ملف اتشالوا + ملفين كاملين (مكتبة المؤشرات
+        وجسر هالان) اتشالوا. */
+  '__alphaState', 'OCTA_HITS', '__octaMktLast', 'PICK_HINT_T',
+  '__octaNav', 'octaCopyOpen', 'octaCopyClose', 'octaCopyMount',
+  'ENGINE_BARS', 'EGX_COLS', 'updateCompareTVWidgets', 'TM_LABEL',
+  'screenerMarket', 'ENGINE_AXES_UNUSED_GUARD', 'ENGINE_AXES',
+  'renderDecision', 'withEbitda', 'NZ_FV', 'nzAxisRow', 'bioOn',
+  'OCTAAuthFail', 'openEgyGold', 'OCTAGOLDCOPY', 'safeTime',
+  'DIV_DATA', 'DIV_FILTERS', 'DIV_SORT', 'DIV_LOADING', 'daysUntil',
+  'statusBadge', 'typeBadge', 'valueCell', 'yieldCell', 'LOGO_HAVE',
+  'armS', 'tvSearch', 'tvKey', 'OS_LIGHT', 'ssSearch', 'ssKey',
+  'GA_WANT', 'PAR', 'OCTA_ORDER', 'GRPS', 'GRPS_O', 'scGrp', 'scGrpO',
+  'scSel', 'scInp', 'CUR_RATE', 'sbOpenBtn', 'OCTAAuthFailShown',
+  'avVol', 'OCTAStats', 'usArmBuilders', 'REGIME_AR', 'SC_AR',
+  'watchIsOn', 'watchToggle', 'watchSave'
 ];
 
 function jsFiles() {
@@ -79,13 +97,35 @@ test('🧹 مفيش اسم كلاس تالف (حرف عربي جوّه اسم ل
 test('🧹 لوحة الإدارة: مساراتها نسبية (عشان تشتغل من الملف كمان)', () => {
   const idx = fs.readFileSync(path.join(ROOT, 'admin/index.html'), 'utf8');
   assert.ok(!/fetch\('\/admin\//.test(idx),
-    'admin/index.html لسه فيه مسار مطلق — المسار الن��بي لازم يفضل');
+    'admin/index.html لسه فيه مسار مطلق — المسار النسبي لازم يفضل');
   assert.ok(/fetch\('data\.json'\)/.test(idx),
     'admin/index.html لازم يقرأ data.json بمسار نسبي');
   assert.ok(/location\.href='users\.html'/.test(idx),
     'admin/index.html لازم يربط users.html بمسار نسبي');
 });
 
+
+test('🧹 مفيش ملف JS ميت (مش متحمّل في أي صفحة)', () => {
+  /* 📌 القصة: assets/js/octa-indicators.js (35 ك.ب) كان في الريبو
+     من أكتوبر بس مفيش أي صفحة بتحمّله (الوسم اتشال في مزامنة) ⇒
+     كود ميت بيتنشر مع كل نسخة. الحارس ده بيمنع رجوعه.
+     📌 نفس الحاجة لمكتبة المؤشرات ولجسر هالان (اتشالوا جولة ٢٠). */
+  const HTML = ['index.html', 'market.html', 'gate.html', 'reset.html',
+    'admin/index.html', 'admin/users.html', 'assets/chart.html'];
+  const corpus = HTML.map(f => fs.readFileSync(path.join(ROOT, f), 'utf8'))
+    .concat(fs.readdirSync(JS_DIR).filter(n => n.endsWith('.js'))
+      .map(n => fs.readFileSync(path.join(JS_DIR, n), 'utf8')))
+    .join('\n');
+  const dead = fs.readdirSync(JS_DIR)
+    .filter(n => n.endsWith('.js'))
+    .filter(n => !corpus.includes(n));
+  assert.deepEqual(dead, [], 'ملفات JS مش متحمّلة في أي صفحة:\n' + dead.join('\n'));
+});
+
+test('🧹 جسر هالان القديم مش راجع (عامل halan-feed بيملّي الـKV)', () => {
+  assert.ok(!fs.existsSync(path.join(ROOT, 'halan-bridge.js')),
+    'halan-bridge.js رجع تاني — اتقفل بعد ما الـKV بقى المصدر الوحيد');
+});
 test('🧹 /admin بيرجّع اللوحة (مش 404) والمسارات النسبية صح', () => {
   const w = fs.readFileSync(path.join(ROOT, 'worker.js'), 'utf8');
   /* 📌 '/admin' ⇒ 302 لـ'/admin/' ⇒ المسارات النسبية بتتحسب صح */

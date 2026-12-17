@@ -57,8 +57,8 @@
   };
 
   const TREND_AR = { up: 'صاعد', down: 'هابط', range: 'عرضي', sideways: 'عرضي', unclear: 'غير واضح' };
-  const REGIME_AR = { strong_uptrend: 'صاعد بقوة', uptrend: 'صاعد', sideways: 'عرضي', downtrend: 'هابط', strong_downtrend: 'هابط بقوة', uncertain: 'غير واضح', range: 'نطاق' };
-  const SC_AR = { bullish: 'صاعد للدولار', bearish: 'هابط للدولار', range: 'عرضي' };
+
+
 
   /* ══════════════════════════════════════════════════════════════════
      ① المودال

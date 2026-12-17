@@ -2341,7 +2341,7 @@ function fzCfwRender(){
   const f = FZ_CFW;
   f._skipBoth = false;
   const all = OS_DB.filter(s=>s.fcf != null);
-  const withEbitda = OS_DB.filter(s=>s.fcf != null && s.ebitda != null);
+
   const rows = fzCfwRows().map(s=>{ const c=Object.assign({},s); c._cfw=fzCfwScore(s); c._q=fzCashQuality(s); return c; })
   .sort((a,b)=>b._cfw-a._cfw);
   const secs = [...new Set(all.map(s=>s.sectorAr).filter(Boolean))].sort();
@@ -3891,11 +3891,7 @@ function nzAxisScore(s){
   ⛔ مصدر ناقص = «—» ووزنه بينتشر على الموجودين — عمره ما يتحوّل لصفر.
   ⛔ لو النتيجة خارج المدى المعقول (أقل من ÷3 أو أكبر من ×3 السعر)
      بتعتبر مش معقولة وبتعرض «—» — عشان ما يظهرش رقم مستحيل. */
-const NZ_FV = [
-  { id:'an', ic:'🎯', ar:'هدف المحللين',  w:40 },
-  { id:'bv', ic:'📚', ar:'القيمة الدفترية', w:30 },
-  { id:'tc', ic:'📐', ar:'النموذج الفني', w:30 },
-];
+
 function nzFair(s){
   const res = { px:null, src:[], notes:[], ok:false };
   const p1 = nzNum(s.price), p2 = nzNum(s.p);
@@ -4144,25 +4140,7 @@ function nzPctCell(v, how){
   return '<span class="flt-pct" dir="ltr" title="'+escFlt(nzTip(how))+'">'
        +  (n>0?'+':'')+n.toFixed(1)+'<b class="flt-pu">%</b></span>';
 }
-function nzAxisRow(a){
-  const eff = (a.eff*100);
-  let h = '<div class="nz-ar-row'+(a.have===0?' na':'')+'" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:3px 0">';
-  h += '<span class="nz-ar-n" style="flex:1 1 130px">'+a.ic+' '+escFlt(a.ar)+'</span>';
-  h += '<span class="nz-ar-w" dir="ltr" title="'+escFlt(nzTip('وزن المحور المعلن '+a.w+'٪ — كل مؤشر جوّه المحور وزنه متساوي'))+'">'
-     +  a.w+'٪</span>';
-  h += '<span class="nz-ar-h" dir="ltr" title="'+escFlt(nzTip('المؤشرات المتاحة من أصل '+a.n+' في بيانات هذا السهم'))+'">'
-     +  a.have+'/'+a.n+'</span>';
-  if (a.have===0){
-    h += '<span class="nz-ar-m" title="'+escFlt('⛔ المحور ده كله ناقص لهذا السهم — بيتشال من الحساب ووزنه ('+a.w+'٪) بيتوزّع على المحاور التانية. مش درجة صفر.')+'">'
-       +  'مش متاح — وزنه اتوزّع</span>';
-  } else {
-    h += '<span class="nz-ar-m">'+nzGrade(a.mean, 70, 50)+' · وزن فعلي '
-       +  '<b dir="ltr">'+eff.toFixed(1)+'٪</b>'
-       +  ' <span class="nz-ar-s" title="'+escFlt(nzTip('الوزن بعد استبعاد المؤشرات الناقصة: '+a.w+'٪ × ('+a.have+'÷'+a.n+')'))+'">(من '+a.w+'٪)</span></span>';
-  }
-  h += '</div>';
-  return h;
-}
+
 
 /* ══════════════════════════════════════════════════════════════
   📊 الخمسة فرص في جدول — قرار أحمد 16 أكتوبر 2026

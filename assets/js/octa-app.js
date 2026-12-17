@@ -204,7 +204,7 @@ if (typeof window !== 'undefined'){
   if (window.__octaMktNext && _now < window.__octaMktNext) return;
   window.__octaMktNext = _now + _wait;
   window.__octaMktWait = Math.min(60000, _wait * 2);
-  window.__octaMktLast = _now;
+
   if (typeof armMarket === 'function') {
   Promise.resolve(armMarket(document.getElementById('armBody'))).catch(function () { });
   }
@@ -2842,7 +2842,7 @@ const PICK_HINTS = [
   { c:'HRHO',  k:'هيرميس',  a:'المجموعة المالية هيرميس' },
   { c:'CIEB',  k:'البنك التجاري',  a:'البنك التجاري المصري' },
 ];
-let PICK_HINT_T = null;
+
 
 /* 💡 شريط الاقتراحات — يظهر تحت السيرش وقت الكتابة */
 function pickHints(){

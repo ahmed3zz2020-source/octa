@@ -717,7 +717,7 @@
     for (var k = c.length - 3; k >= Math.max(2, c.length - 7); k--) {
       /* ⚠️ بلا look-ahead: متوسط الجسم والحجم لحد الشمعة الثالثة بس */
       var avBody = sma(bodies.slice(0, k + 3), 20) || 1;
-      var avVol = sma(vs.slice(0, k + 3), 20) || 1;
+
       var c1 = c[k], c2 = c[k + 1], c3 = c[k + 2];
 
       /* ── صاعد ── */
