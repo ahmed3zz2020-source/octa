@@ -1786,8 +1786,8 @@ static-audit.py · interact.py · link-audit.py · report.py) اتفقدوا و�
 ### لسه مفتوح
 - مفيش بنود open. الباقي: F-041 و F-045 (blocked) · F-009 و F-014 و F-015 و F-018 و F-029
   و F-030 و F-034 و F-036 و F-072 و F-078 (skipped).
-- F-078 (جديد · skipped) — اسم شركة كوري في بيانات السوق السعودية (8010 = «سامسونج전자»
-  والاسم الإنجليزي Company for Cooperative Insurance) ⇒ بيانات سوق + قرار متّفق عليه
+- F-078 (جديد · skipped) — اسم شركة كوري في بيانات السوق السعودية (الرمز 8010 — الاسم
+  الإنجليزي Company for Cooperative Insurance) ⇒ بيانات سوق + قرار متّفق عليه
   في الحارس (assets/tests/agent-name-guard.test.js:12) ⇒ متسجّل skipped مع ملاحظة للمالك.
 
 ### الأرقام (جولة ٢٤)
