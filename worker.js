@@ -1011,6 +1011,27 @@ async function handle(request, env, ctx) {
     } catch (e) { }
   }
 
+  /* 🔒 ١٧ ديسمبر ٢٠٢٦ — F-079: لقطتا المعاينة كانتا مفتوحتين للعامة
+     📌 السبب: /data/opp_snapshot.json (١.٤٦ م.ب أسعار وأساسيات) و
+        /data/alpha_snapshot.json كانوا بيترجعوا 200 لأي زائر من غير
+        توكن — على الإنتاج والمعاينة.
+        ⛔ البناء (build:strict) بينسخ الملفين (عشان الـworker يجيبهم
+        داخلياً) ⇒ المسار العام كان مكشوف، زي ملف data_markets.js
+        قبل ما يتقفل.
+     📌 الأثر: داتا سوق عامة + النص العربي المعطوب جوه alpha_snapshot.
+     ✅ الحل: نمنع المسارين في الـworker ⇒ 404.
+        ⛔ القراءة الداخلية (oppSnapshot · alphaSnapshot) بتستخدم
+           env.ASSETS.fetch مباشرة ⇒ مش بتعدّي من هنا ⇒ المعاينة
+           ومختبر Alpha شغالين زي ما هم. */
+  if (url.pathname === '/data/opp_snapshot.json' ||
+      url.pathname === '/data/alpha_snapshot.json') {
+    return new Response(JSON.stringify({ ok: false, error: 'not_found' }),
+      { status: 404, headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-store'
+      } });
+  }
+
   /* ⭐⭐⭐ ٩ نوفمبر ٢٠٢٦ — ⭐ `/sw.js` = «مفتاح الإطفاء» متاح دائماً
      📌 المشكلة: في الإنتاج `/sw.js` كان **404** ⇒ أي Service Worker
         قديم (٢٩ أكتوبر) مش بيقدر يتحدّث ولا يتشال ⇒ التطبيق المثبّت
