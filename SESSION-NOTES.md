@@ -1670,7 +1670,7 @@ static-audit.py · interact.py · ledger.py · report.py) اتفقدوا وات�
 - F-074 — نفس العيب في زر «عرض المزيد»: .pm-more { display: block } (css-public-market.css:113).
   elMore.hidden = true وقت ما مفيش صفوف زيادة (octa-public-market.js:180) ⇒ الزر بيفضل ظاهر
   ويقول «عرض المزيد (٠ باقي)».
-  📌 الأثر: مستخدم بيختار قطاع فيه أقل من ٤٠ سهم بيشوف زر增加 ما بيعملش حاجة.
+  📌 الأثر: مستخدم بيختار قطاع فيه أقل من ٤٠ سهم بيشوف زر ما بيعملش حاجة.
 
 ### اتصلح
 - F-073 — assets/css-public-market.css:127 ⇒ .pm-empty[hidden] { display: none !important; }
@@ -1679,7 +1679,7 @@ static-audit.py · interact.py · ledger.py · report.py) اتفقدوا وات�
   (كل صفحة فيها CSS خارجي بتحمّل الملف ده).
   📌 النمط موجود أصلاً في المشروع: .mv-sheet[hidden] (assets/css-movers.css:200) — يعني
   الـbug كان في المكوّنات الجديدة اللي نسيت تاخد نفس القاعدة.
-- F-075 — .gitignore:21 فيه حرفين كوريين (인 · 데) جوّه تعليق عربي ⇒ اتحولوا لـ «وانت».
+- F-075 — .gitignore:21 فيه حرفين كوريين جوّه تعليق عربي ⇒ اتحولوا لـ «وانت».
 - F-076 — ٣ سطور صينية/يابانية في ملفين داخل .bak (octa-armsfilter.js:214 · octa-config.js:57,59)
   ⇒ اتحوّلت عربي. الملفين مفيش عليهم أي مرجع في الكود.
 - حارس جديد — assets/tests/hidden-attr-guard.test.js (٣ اختبارات):
