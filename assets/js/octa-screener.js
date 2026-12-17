@@ -113,8 +113,6 @@
   }
   return out;
   }
-  /* عدد + كلمة — زي «٧٨ سهم مطابق» */
-  function arN(v, unit) { return '<bdi>' + ar(v) + '</bdi> ' + unit; }
 
   const f2 = v => N(v) != null ? Number(v).toFixed(2) : null;
   const f1 = v => N(v) != null ? Number(v).toFixed(1) : null;
@@ -973,78 +971,7 @@
   return QUICK.filter(function (f) { return !f.octa; });
   }
 
-  function grpBar() {
-  if (S.mode === 'octa') {
-  return '<div class="sv-grps">' + GRPS_O.map(g =>
-  '<button class="sv-grp-b' + (S.grpO === g.id ? ' on' : '') +
-  '" onclick="scGrpO(\'' + g.id + '\')">' + g.n + '</button>').join('') + '</div>';
-  }
-  return '<div class="sv-grps">' + GRPS.map(g =>
-  '<button class="sv-grp-b' + (S.grp === g.id ? ' on' : '') +
-  '" onclick="scGrp(\'' + g.id + '\')">' + g.n + '</button>').join('') + '</div>';
-  }
 
-  function advPanel() {
-  if (S.mode === 'octa') {
-  const g = GRPS_O.find(x => x.id === S.grpO) || GRPS_O[0];
-  let body = '';
-  if (g.sel) {
-  const seen = {};
-  g.sel.forEach(function (x) {
-  const k = x[0], v = x[1], l = x[2];
-  if (seen[k]) return; seen[k] = 1;
-  body += '<label class="sv-f"><i>' + l + '</i><select class="sv-sel" onchange="scSel(\'' + k + '\',this.value)">' +
-  '<option value="">الكل</option>' +
-  g.sel.filter(y => y[0] === k).map(y => '<option value="' + y[1] + '"' +
-  (String(S[k] || '') === y[1] ? ' selected' : '') + '>' + y[2] + '</option>').join('') +
-  '</select></label>';
-  });
-  } else {
-  body = g.f.map(function (x) {
-  const l = x[0], k = x[1], mn = x[2], mx = x[3], st = x[4];
-  return '<label class="sv-f"><i>' + l + '</i>' +
-  '<input type="number" min="' + mn + '" max="' + mx + '" step="' + st +
-  '" value="' + (S[k] == null ? '' : S[k]) + '" placeholder="الكل" ' +
-  'oninput="scInp(\'' + k + '\',this,' + mn + ',' + mx + ')" ' +
-  'onchange="scNum(\'' + k + '\',this.value,' + mn + ',' + mx + ')"></label>';
-  }).join('');
-  }
-  return '<div class="sv-advp">' + body +
-  '<div class="sv-advf">' +
-  '<button class="sv-rst" onclick="scReset()">🔄 مسح الكل</button>' +
-  (advCount() ? '<span>' + advCount() + ' فلتر مُفعّل</span>' : '<span>مفيش فلاتر مفعّلة</span>') +
-  '</div></div>';
-  }
-
-  const g = GRPS.find(x => x.id === S.grp) || GRPS[0];
-  let body = '';
-  if (g.sel) {
-  const seen = {};
-  g.sel.forEach(function (x) {
-  const k = x[0], v = x[1], l = x[2];
-  if (seen[k]) return; seen[k] = 1;
-  body += '<label class="sv-f"><i>' + l + '</i><select class="sv-sel" onchange="scSel(\'' + k + '\',this.value)">' +
-  '<option value="">الكل</option>' +
-  g.sel.filter(y => y[0] === k).map(y => '<option value="' + y[1] + '"' +
-  (String(S[k] || '') === y[1] ? ' selected' : '') + '>' + y[2] + '</option>').join('') +
-  '</select></label>';
-  });
-  } else {
-  body = g.f.map(function (x) {
-  const l = x[0], k = x[1], mn = x[2], mx = x[3], st = x[4];
-  return '<label class="sv-f"><i>' + l + '</i>' +
-  '<input id="f_' + k + '" type="number" min="' + mn + '" max="' + mx + '" step="' + st +
-  '" value="' + (S[k] == null ? '' : S[k]) + '" placeholder="الكل" ' +
-  'oninput="scInp(\'' + k + '\',this,' + mn + ',' + mx + ')" ' +
-  'onchange="scNum(\'' + k + '\',this.value,' + mn + ',' + mx + ')"></label>';
-  }).join('');
-  }
-  return '<div class="sv-advp">' + body +
-  '<div class="sv-advf">' +
-  '<button class="sv-rst" onclick="scReset()">🔄 مسح الكل</button>' +
-  (advCount() ? '<span>' + advCount() + ' فلتر مُفعّل</span>' : '<span>مفيش فلاتر مفعّلة</span>') +
-  '</div></div>';
-  }
 
   function advCount() {
   return Object.keys(S).filter(function (k) {
@@ -1617,8 +1544,6 @@
   }
   return '<div class="sv-g"><b>' + isolateLatin(esc(ttl)) + '</b><span>' + desc + '</span></div>';
   };
-
-  const abR = (a, b) => '<div class="sv-ab-r"><b>' + esc(a) + '</b><span>' + esc(b) + '</span></div>';
 
   /* ══════════════ الجدول ══════════════ */
   const COLS = [

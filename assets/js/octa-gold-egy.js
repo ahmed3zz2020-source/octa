@@ -56,7 +56,6 @@
       return r.json();
     });
   }
-  function pctOf(a, b) { return b == null || a == null ? null : (b / a - 1) * 100; }
 
   /* ── الكاش ───────────────────────────────────────────── */
   var CACHE = { data: null, at: 0 };

@@ -2717,7 +2717,7 @@
   .fz-tab:hover { color:var(--txt); background:var(--wash); }
   .fz-tab.on { color:var(--gold); border-bottom-color:var(--gold);
   background:rgba(212,175,55,.09); }
-  /* ⭐ النجمة —.dshتAlways مميزة حتى وهي نشطة */
+  /* ⭐ النجمة — .fz-tab.star مميزة حتى وهي نشطة */
   .fz-tab.star.on { color:var(--gold); border-bottom-color:var(--gold);
   background:linear-gradient(135deg, rgba(212,175,55,.34), rgba(212,175,55,.12));
   box-shadow:inset 0 1px 0 rgba(212,175,55,.3); font-weight:800; }

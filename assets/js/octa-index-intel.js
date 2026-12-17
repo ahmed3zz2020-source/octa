@@ -57,12 +57,6 @@
      📌 ده بيشتغل سواء النص اتهرّب (escaped) أو اتحط HTML — بخلاف الـspan. */
   const LRI = '\u2066', PDI = '\u2069';
   function lnum(v) { return LRI + v + PDI; }
-  /* 📌 نسبة بنفس الشكل في كل مكان (العلامة جوه العزل) */
-  function pctN(v, d) {
-    if (v == null || isNaN(v)) return '—';
-    d = (d === undefined) ? 2 : d;
-    return lnum((v >= 0 ? '+' : '') + Number(v).toFixed(d) + '%');
-  }
   function num(v, d) {
     if (v == null || isNaN(v)) return '—';
     d = (d === undefined) ? 2 : d;
@@ -83,10 +77,6 @@
   function drange(a, b) {
     const t = dayTs(a) + (b && b !== a ? ' \u2192 ' + dayTs(b) : '');
     return '<span class="ix-date">' + t + '</span>';
-  }
-  function shortDay(ts) {
-    const d = new Date(ts * 1000);
-    return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' });
   }
   /* 📌 شرح كل وضع عرض بلغة بسيطة */
   const MODE_LEGEND = {

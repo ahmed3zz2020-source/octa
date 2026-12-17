@@ -190,13 +190,6 @@
       if (typeof v === 'object' && v !== null && 'value' in v) return v.value;
       return v;
     }
-    function sref(k) {
-      var v = snap[k];
-      if (v && typeof v === 'object' && v.source) {
-        return { source: v.source, as_of: v.as_of || '', status: '' };
-      }
-      return null;
-    }
 
     /* أ — لماذا اخترنا السهم */
     h += sec('لماذا ترشّح هذا السهم؟', (it.reasons || []).map(function (r) {

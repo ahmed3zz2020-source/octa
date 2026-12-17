@@ -875,10 +875,6 @@
   else if (!e.shiftKey && document.activeElement === b) { e.preventDefault(); a.focus(); }
   }
 
-  /* ══════════════════════════════════════════════════════════
-  15) الأحداث — كله بـ delegation
-  ══════════════════════════════════════════════════════════ */
-  function softRender() { render(); }
 
   function onSet(name, val) {
   switch (name) {

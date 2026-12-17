@@ -1085,8 +1085,29 @@ async function handle(request, env, ctx) {
       /* ⛔⛔⛔ ٢٥ أكتوبر ٢٠٢٦ — ⭐ '/admin' ⇒ '/admin/index.html'
       📌 السبب: الأصول بتشتغل بـhtml_handling="none" ⇒ مفيش "/admin"
       📌 ⛌⛌⛔ ⇒ 404 فاضي ⇒ لوحة الإدارة مش بتفتح (كانت ٢٠٠ قبل).
-      📌 ✅ الحل: نوجّه '/admin' لـ'/admin/index.html' قبل الـfetch. */
-      const adminTarget = (url.pathname === '/admin')
+      📌 ✅ الحل: نوجّه '/admin' لـ'/admin/index.html' قبل الـfetch.
+      📌 ⭐ ١٧ ديسمبر ٢٠٢٦ — F-059 + F-060 (اتقاسوا بالضغط على الزر):
+      📌 ① '/admin/' (بشرطةslash) كان بيرجع 404 فاضي ⇒ صفحة ميتة.
+      📌    السبب: html_handling="none" ⇒ مفيش أصل اسمه '/admin/'.
+      📌 ② '/admin' (من غير slash) كان بيقدّم الصفحة على المسار '/admin'
+      📌    ⇒ المسارات النسبية جوه الصفحة بتتحسب على الجذر ⇒ زر
+      📌    «سجل المستخدمين» كان بيفتح '/users.html' (404) بدل
+      📌    '/admin/users.html'.
+      📌 ✅ الحل: '/admin' ⇒ إعادة توجيه (302) لـ'/admin/' + '/admin/'
+      📌    بيقدّم '/admin/index.html' ⇒ المسارات النسبية صح، والصفحة
+      📌    تفتح، وdata.json/users.json بيفضلوا محميين (404 بالتصميم). */
+      if (url.pathname === '/admin') {
+        const toAdmin = new URL('/admin/', url).toString();
+        return new Response(null, {
+          status: 302,
+          headers: {
+            'Location': toAdmin,
+            'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+            'X-Robots-Tag': 'noindex, nofollow'
+          }
+        });
+      }
+      const adminTarget = (url.pathname === '/admin/')
         ? new URL('/admin/index.html', url).toString()
         : url.toString();
       const h2 = new Headers();

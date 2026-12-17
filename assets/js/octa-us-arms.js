@@ -104,7 +104,6 @@ function byKey(list, key, dir){
     return dir ? (y-x) : (x-y);
   });
 }
-function keyVal(o, k){ return (o && o[k]!=null) ? o[k] : null; }
 
 /* ── لوحات كل ذراع ────────────────────────────────────── */
 function buildMarket(list){

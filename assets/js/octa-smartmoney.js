@@ -60,7 +60,6 @@
     var p = Math.pow(10, d);
     return Math.round(v * p) / p;
   }
-  function round0(v) { return Math.round(v); }
 
   /* أول قيمة موجودة من القايمة (لأن أسماء الحقول بتختلف من مصدر لمصدر) */
   function pick() {

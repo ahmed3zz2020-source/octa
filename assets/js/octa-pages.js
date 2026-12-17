@@ -25,10 +25,6 @@ let DIV_SORT = { key: 'date', dir: -1 };
 let DIV_LOADING = false;
 
 
-function sortDivBy(key) {
-  if (DIV_SORT.key === key) DIV_SORT.dir *= -1;
-  else DIV_SORT = { key, dir: -1 };
-}
 
 function fmtDate(d) {
   if (!d) return '—';
@@ -70,61 +66,7 @@ function valueCell(a) {
 }
 
 
-function openTradingView(code, name) {
-  const old = document.getElementById('tv-chart-modal');
-  if (old) old.remove();
-  const wrap = document.createElement('div');
-  wrap.id = 'tv-chart-modal';
-  wrap.className = 'tv-modal-overlay';
-  wrap.onclick = (e) => { if (e.target === wrap) wrap.remove(); };
-  wrap.innerHTML = `
-  <div class="tv-modal-box">
-  <div class="tv-modal-head">
-  <div>
-  <div class="tv-modal-title">${code}${name ? ' — ' + name : ''}</div>
-  <div class="tv-modal-sub">📈 EGX:${code} • (TradingView)</div>
-  </div>
-  <div class="tv-modal-actions">
-  <a href="https://www.tradingview.com/chart/?symbol=EGX:${code}" target="_blank" rel="noopener"
-  class="tv-btn">🔗 فتح في موقع التحليل</a>
-  <button class="tv-btn ghost" onclick="document.getElementById('tv-chart-modal').remove()">✕</button>
-  </div>
-  </div>
-  <div class="tv-modal-body" id="tv-chart-holder"></div>
-  </div>`;
-  document.body.appendChild(wrap);
 
-  const cfg = {
-  symbol: 'EGX:' + code,
-  width: '100%', height: 520, locale: 'ar',
-  colorTheme: 'dark', isTransparent: true,
-  interval: 'D', timezone: 'Africa/Cairo',
-  theme: 'dark', style: '1', autosize: true,
-  withdateranges: true, hide_side_toolbar: false,
-  allow_symbol_change: true,
-  studies: [
-  'MASimple@tv-basicstudies', 'RSI@tv-basicstudies', 'MACD@tv-basicstudies'
-  ]
-  };
-  const holder = wrap.querySelector('#tv-chart-holder');
-  holder.innerHTML = '';
-  /* ✅ 19 أكتوبر 2026 — شارت TradingView واحد (tv-shim.js).
-     ⛌ القديم: s3.tradingview.com/external-embedding/... → widget
-        بيتولد ناقص ويفضل فاضي (∅) — نفس المشكلة في كل مكان. */
-  try {
-    window.OCTA_TV.whenSized(holder, function () {
-      window.OCTA_TV.mount(holder, { symbol: cfg.symbol, interval: '1D' });
-    });
-  } catch (e) {
-    holder.innerHTML = '<div class="si-empty">تعذر تحميل الرسم البياني</div>';
-  }
-}
-
-function lastCloseCell(a) {
-  const v = a.lastClose || (LIVE_PRICES && LIVE_PRICES[a.code] ? Number(LIVE_PRICES[a.code].price) : null);
-  if (!v) return '<span class="div-yield-na" title="السعر غير متاح">—</span>';
-  return `<span style="color:var(--txt);font-weight:700;">${Number(v).toFixed(2)}</span>`;
-}
 
 function yieldCell(a) {
   if (a.mode !== 'cash') return '<span class="div-yield-na">غير منطبق</span>';
@@ -134,99 +76,12 @@ function yieldCell(a) {
   return `<span class="div-yield">${a.yieldPct}%</span>`;
 }
 
-function applyDivFilters() {
-  if (!DIV_DATA) return [];
-  if (!Array.isArray(DIV_DATA.actions)) return [];
-  let list = [...DIV_DATA.actions];
-  const f = DIV_FILTERS;
-  if (f.type !== 'all') list = list.filter(a => f.type === 'cash' ? a.mode === 'cash' : a.mode === 'stock');
-  if (f.status !== 'all') list = list.filter(a => a.status === f.status);
-  if (f.yield !== 'all') {
-  list = list.filter(a => {
-  const y = a.yieldPct;
-  if (y === null || y === undefined) return false;
-  if (f.yield === 'lt2') return y < 2;
-  if (f.yield === '2to5') return y >= 2 && y < 5;
-  if (f.yield === '5to10') return y >= 5 && y < 10;
-  if (f.yield === 'gt10') return y >= 10;
-  });
-  }
-  const { key, dir } = DIV_SORT;
-  list.sort((a, b) => {
-  let va = a[key], vb = b[key];
-  if (key === 'yieldPct') { va = va ?? -999; vb = vb ?? -999; }
-  if (va === null) va = '';
-  if (vb === null) vb = '';
-  if (typeof va === 'string') return va.localeCompare(vb) * dir;
-  return (va - vb) * dir;
-  });
-  return list;
-}
 
 
 
-function openDivModal(id) {
-  if (!DIV_DATA) return;
-  const a = DIV_DATA.actions.find(x => x.id === id);
-  if (!a) return;
-  const d = daysUntil(a.date);
-  const price = (LIVE_PRICES && LIVE_PRICES[a.code]) ? Number(LIVE_PRICES[a.code].price) : null;
-  showModal(`
-  <button class="modal-close" onclick="closeModal()">×</button>
-  <h3>${a.code} — ${a.nameAr || ''}</h3>
-  <div style="display:flex;gap:8px;margin:12px 0;flex-wrap:wrap;">
-  ${typeBadge(a)} ${statusBadge(a)}
-  </div>
-  <div style="background:rgba(255,255,255,0.04);border-radius:12px;padding:14px;margin-bottom:12px;">
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-  <div><div style="color:var(--muted);font-size:0.74rem;">القيمة</div><div style="font-size:1.05rem;font-weight:800;margin-top:3px;">${valueCell(a)}</div></div>
-  <div><div style="color:var(--muted);font-size:0.74rem;">نسبة التوزيع / الإغلاق</div><div style="margin-top:3px;">${yieldCell(a)}</div></div>
-  ${price ? `<div><div style="color:var(--muted);font-size:0.74rem;">آخر سعر</div><div style="font-size:1.05rem;font-weight:800;margin-top:3px;">${price.toFixed(2)} EGP</div></div>` : ''}
-  <div><div style="color:var(--muted);font-size:0.74rem;">تاريخ الاستحقاق</div><div style="font-weight:800;margin-top:3px;">${fmtDate(a.recordDate)}</div></div>
-  <div><div style="color:var(--muted);font-size:0.74rem;">تاريخ الصرف</div><div style="font-weight:800;margin-top:3px;">${fmtDate(a.distributionDate)}</div></div>
-  ${d !== null ? `<div><div style="color:var(--muted);font-size:0.74rem;">المتبقي</div><div style="font-weight:800;margin-top:3px;color:${d < 0 ? 'var(--red2)' : d <= 7 ? 'var(--gold)' : 'var(--sec)'}">${d < 0 ? 'منتهي' : d + ' يوم'}</div></div>` : ''}
-  ${a.couponNumber ? `<div><div style="color:var(--muted);font-size:0.74rem;">رقم الكوبون</div><div style="font-weight:800;margin-top:3px;">${a.couponNumber}</div></div>` : ''}
-  </div>
-  </div>
-  ${a.mode === 'stock' ? '<div style="background:rgba(77,171,247,0.1);border-left:3px solid var(--sec2);padding:10px;border-radius:8px;font-size:0.8rem;color:var(--txt);">📈 ده <strong>توزيع أسهم</strong> مش نقدي. يعني بتاخد أسهم زيادة — مش عائد نقدي.</div>' : ''}
-  <div style="color:var(--muted);font-size:0.7rem;text-align:center;margin-top:12px;border-top:1px solid var(--line);padding-top:10px;">
-  المصدر: ${DIV_DATA.source || '—'}<br>آخر تحديث: ${DIV_DATA.lastUpdate ? safeTime(DIV_DATA.lastUpdate) : '—'}
-  </div>
-  `);
-}
 
 
 
-function renderHomeDividends() {
-  if (!DIV_DATA) return;
-  const s = DIV_DATA.stats || {};
-  const el = id => document.getElementById(id);
-  if (el('hd-count')) el('hd-count').textContent = s.upcomingCount || 0;
-  if (el('hd-cash')) el('hd-cash').textContent = (s.totalCashEGP || 0).toFixed(1);
-  if (el('hd-week')) el('hd-week').textContent = s.in7Days || 0;
-  const n = s.nextUpcoming;
-  if (el('hd-next')) el('hd-next').textContent = n ? n.code : '—';
-  if (el('hd-sub') && n) {
-  const d = daysUntil(n.date);
-  el('hd-sub').textContent = d !== null ? (d < 0 ? 'آخرها انتهى' : 'أقرب خلال ' + d + ' يوم') : 'اضغط للدخول للتفاصيل';
-  }
-  // قائمة أقرب 3
-  const list = el('hd-list');
-  if (list) {
-  const soon = (DIV_DATA.actions || []).filter(a => a.status === 'upcoming').slice(0, 3);
-  list.innerHTML = soon.length ? soon.map(a => {
-  const d = daysUntil(a.date);
-  const v = a.mode === 'cash'
-  ? `<span class="div-val-cash">${Number(a.value).toFixed(2)} EGP</span>`
-  : `<span class="div-val-stock">+${(a.ratio || {}).pct}% أسهم</span>`;
-  return `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 9px;background:rgba(255,255,255,0.03);border-radius:8px;font-size:0.78rem;">
-  <span style="display:flex;align-items:center;gap:6px;font-weight:800;">${stockLogo(a.code)}${typeBadge(a)} ${a.code}</span>
-  <span style="color:var(--muted);font-size:0.7rem;">${d !== null ? d + ' يوم' : ''}</span>
-  <span>${v}</span>
-  </div>`;
-  }).join('') : '<div style="text-align:center;color:var(--muted);padding:10px;font-size:0.78rem;">📭 لا توجد توزيعات قادمة</div>';
-  }
-}
 
 
 /* ═══ لوجوهات ═══ */
@@ -1459,19 +1314,6 @@ async function loadArmContent(arm) {
 
 const armS = (arr, keys) => arr.map(s => keys.map(k => s[k]).join(' | ')).join('\n');
 
-function armStats(items) {
-  if (!items.length) return '';
-  const avg = k => {
-  const xs = items.map(i => Number(i[k])).filter(x => !isNaN(x));
-  return xs.length ? (xs.reduce((a,b)=>a+b,0)/xs.length) : 0;
-  };
-  return '<div class="arm-stats">' +
-  `<div class="arm-stat"><div class="as-v">${items.length}</div><div class="as-l">سهم</div></div>` +
-  `<div class="arm-stat"><div class="as-v">${avg('final_score').toFixed(0)}</div><div class="as-l">متوسط النتيجة</div></div>` +
-  `<div class="arm-stat"><div class="as-v">${avg('safety').toFixed(0)}</div><div class="as-l">متوسط الأمان</div></div>` +
-  `<div class="arm-stat"><div class="as-v">${avg('liquidity').toFixed(0)}</div><div class="as-l">متوسط السيولة</div></div>` +
-  '</div>';
-}
 
 function stockTable(rows, cols) {
   if (!rows.length) return '<div class="opps-loading opps-msg">لا توجد بيانات</div>';
@@ -1568,22 +1410,6 @@ const PERIODS = [
   { k:'change', n:'اليوم' }, { k:'perf_w', n:'الأسبوع' }, { k:'perf_1m', n:'الشهر' },
   { k:'perf_3m', n:'٣ شهور' }, { k:'perf_6m', n:'٦ شهور' }, { k:'perf_y', n:'السنة' },
 ];
-async function loadPeriodData(p) {
-  const body = document.getElementById('glBody');
-  if (!body) return;
-  document.querySelectorAll('#glTabs .uc-tab').forEach(t => t.classList.toggle('on', t.dataset.p === p));
-  body.innerHTML = '<div class="dc-loading" style="padding:22px;text-align:center;color:#8b9eb0">🔄 جاري التحميل...</div>';
-  try {
-  const all = (await apiGet('/api/rank?limit=400', 20000)).results || [];
-  const sorted = all.slice().sort((a,b)=>(b[p]||0)-(a[p]||0));
-  const up = sorted.filter(s=>(s[p]||0) > 0).slice(0,10);
-  const dn = sorted.filter(s=>(s[p]||0) < 0).slice(-10).reverse();
-  if (!up.length && !dn.length) { body.innerHTML = '<div class="dc-loading" style="padding:22px;text-align:center;color:#8b9eb0">لا توجد حركة</div>'; return; }
-  body.innerHTML = '<div class="dc-cols">' +
-  '<div><div class="dc-col-h up">▲ أعلى ١٠</div>' + up.map(barRow).join('') + '</div>' +
-  '<div><div class="dc-col-h down">▼ أقل ١٠</div>' + dn.map(barRow).join('') + '</div></div>';
-  } catch (e) { body.innerHTML = '<div class="dc-loading" style="padding:18px;text-align:center;color:#ff5252">تعذر: ' + (e.message||'') + '</div>'; }
-}
 function buildMoversCard() {
   /* ⭐⭐ ١٤ نوفمبر ٢٠٢٦ — اتغيّر للوحة المتحرّكين (octa-movers.js).
      📌 السبب: الكارت القديم كان بيقرأ /api/rank ⇒ مفيش `changeHas`
@@ -1836,14 +1662,6 @@ const TOOLS_HUB = [
 let TV_LIST = [];
 let TV_SEL = -1;
 
-function renderTvSearchBox() {
-  const el = document.getElementById('tvSearchBox');
-  if (!el) return;
-  el.innerHTML = '<input class="ds-input" id="tvInput" type="text" ' +
-  'placeholder="اكتب كود السهم — مثال: COMI" autocomplete="off" ' +
-  'oninput="tvSearch(this.value)" onkeydown="tvKey(event)">' +
-  '<div class="ds-results" id="tvResults"></div>';
-}
 
 async function initTvList() {
   if (TV_LIST.length) return;
@@ -3341,12 +3159,6 @@ function initObPanel(){
   /* 🚫 اتشال obSaveKey + obUseDemo — مابقاش في طريق يدخل به المستخدم مفتاح */
 }
 
-/* ══════════ 📱 سلوك الموبايل ══════════ */
-function toggleMobileTools(){
-  const open = document.body.classList.toggle('m-tools-open');
-  const b = document.getElementById('mToolsBtn');
-  if (b) b.setAttribute('aria-expanded', open ? 'true' : 'false');
-}
 
 /* 🧰 الشريط مفتوح افتراضياً — العنوان اتشال والطي اختياري */
 document.documentElement.classList.add('m-tools-open');
@@ -3664,7 +3476,6 @@ function spReload(){
   ══════════════════════════════════════════════════════════════ */
 let DV_DATA = null, DV_LOADING = false, DV_TYPE = 'all', DV_STATUS = 'all', DV_SORT = 'date', DV_Q = '', DV_HIDE = true;
 
-function dvAr(s){ return String(s||'').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)); }
 function dvDate(s){
   if (!s) return { d: '—', sh: '' };
   const p = String(s).split('-');
@@ -3700,13 +3511,6 @@ function dvLiveYield(x, price){
   if (!price || !x.value) return null;
   const p = (price/100) * Number(x.value||0);
   return p > 0 ? (Number(x.value) / price) * 100 : null;
-}
-/* نسبة زيادة رأس المال — ratio object: {newShares, pct, perShares} */
-function dvRatio(x){
-  const r = x.ratio;
-  if (!r) return '';
-  if (typeof r === 'object') return r.pct != null ? 'زيادة ' + Number(r.pct).toFixed(0) + '%' : '';
-  return String(r);
 }
 
 function dvRows(){
@@ -4761,19 +4565,6 @@ async function initStockSearch() {
   if (!SS_ALL.length) console.warn('⚠️ search: no stocks loaded');
 }
 
-function renderSearchUI() {
-  return `<div class="smart-search">
-  <div class="ss-input-wrap">
-  <span class="ss-ico">🔍</span>
-  <input class="ss-input" id="ssInput" type="text"
-  placeholder="اكتب رمز أو اسم السهم — مثال: بنك أو COMI"
-  autocomplete="off" oninput="ssSearch(this.value)" onkeydown="ssKey(event)">
-  <span class="ss-hint">اكتب حرف</span>
-  </div>
-  <div class="ss-results" id="ssResults"></div>
-  <div id="ssDebug" style="font-size:.68rem;color:var(--muted);margin-top:6px"></div>
-  </div>`;
-}
 
 /* ══════════════════════════════════════════════════════════════
  🛡️ ⭐ ٢٥ أكتوبر ٢٠٢٦ — ⭐ escaping للمدخلات في innerHTML
@@ -5040,24 +4831,6 @@ const GA_WANT = [
   { id:'tk-nasdaq', n:'💻 Nasdaq'  },
 ];
 
-function renderGlobalAssets(ticker) {
-  const map = {}; const seen = new Set();
-  for (const t of (ticker||[])) { if (!seen.has(t.id)) { seen.add(t.id); map[t.id] = t; } }
-  return '<div class="ticker-row-scroll" style="grid-template-columns:repeat(4,1fr)">' +
-  GA_WANT.map(w => {
-  const t = map[w.id];
-  if (!t) return `<div class="tk-mini" style="--tc:#64748b">
-  <div class="tkm-n">${w.n}</div>
-  <div class="tkm-v">—</div><div class="tkm-c">—</div></div>`;
-  const c = Number(t.change || 0);
-  const col = c > 0.05 ? '#22c55e' : (c < -0.05 ? '#ef4444' : '#94a3b8');
-  return `<div class="tk-mini" style="--tc:${col}">
-  <div class="tkm-n">${w.n}</div>
-  <div class="tkm-v">${Number(t.value||0).toLocaleString('en-US',{maximumFractionDigits:2})}</div>
-  <div class="tkm-c" style="color:${col}">${c>=0?'▲ +':'▼ '}${c.toFixed(2)}%</div>
-  </div>`;
-  }).join('') + '</div>';
-}
 
 
 /* ══════ BULL vs BEAR — مضغوط بنفس حجم التيكر ══════ */

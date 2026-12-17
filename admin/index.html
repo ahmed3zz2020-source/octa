@@ -141,7 +141,10 @@ code{background:var(--card2); padding:2px 7px; border-radius:5px; font-size:12px
 let D = null;
 
 function load(){
-  fetch('data.json').then(r=>r.json()).then(d=>{ D=d; render(); })
+  /* ⭐ F-060 — الـ404 بيتبان (مش JSON مشوّه) + المسار نسبي زي ما هو
+     عشان الصفحة تشتغل كمان لو فتحتها من الملف على طول (زي الـREADME). */
+  fetch('data.json').then(r=>{ if(!r.ok) throw new Error('http '+r.status); return r.json(); })
+    .then(d=>{ D=d; render(); })
     .catch(()=>{
       document.getElementById('kpis').innerHTML =
         '<div class="empty">مفيش data.json — دوس «سحب من السيرفر» أو حط الملف جنب الصفحة</div>';

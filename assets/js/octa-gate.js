@@ -838,51 +838,7 @@ var flow = { email: '', code: '', unlock: '', cd: 0, cdTimer: null, tries: 0,
  return;
  }
 
- function lockedOld(sec) {
- var s = Math.max(1, Math.ceil(Number(sec) || 0) || 60);
- state.lock = s;
- /* ⛌ نفضّي النقط: متبقاش 4 نقط مملوءة وباسورد غلط */
- state.pin = '';
- paintDots();
- paintCode();
- paintPad(true);
 
- var m = document.getElementById('gtMsg');
- if (m) {
- m.className = 'gt-msg no';
- m.innerHTML = '⛔ مقفول ' + Math.floor(s / 60) + ' دقيقة' +
- ' <span class="gt-cd" id="gtLockCd">(' + mm(s) + ')</span>';
- }
- stopLock();
- state.lock = s;
- state.lockTimer = setInterval(function () {
- state.lock--;
- var cd = document.getElementById('gtLockCd');
- if (cd) cd.textContent = '(' + mm(Math.max(0, state.lock)) + ')';
- var mm0 = document.getElementById('gtMsg');
- if (state.lock <= 0) {
- stopLock();
- paintPad(false);
- clearMsg();
- return;
- }
- if (mm0 && state.lock % 60 === 0) {
- mm0.innerHTML = '⛔ مقفول ' + Math.floor(state.lock / 60) + ' دقيقة' +
- ' <span class="gt-cd">(' + mm(state.lock) + ')</span>';
- }
- }, 1000);
- }
-
- /* 📌 رقم المحاولات اللي فاضل.
- ⛔ السيرفر مش بيبعته (بيسلّم 401 {why:"bad_pin"} بس) — فبنحسبه
- من عندنا على PIN_FAIL_LIMIT بتاع الباك (٥). لو الباك بعت
- رقم في المستقبل، إحنا بنحترمه. */
- function leftTries(d, tries) {
- var v = d && (d.remaining != null ? d.remaining
- : (d.left != null ? d.left : (d.tries_left != null ? d.tries_left : null)));
- if (v == null || isNaN(v)) return Math.max(0, PIN_TRIES - (tries || 0));
- return Math.max(0, Number(v));
- }
 
  /* ═══ أخطاء مش متوقعة — السيرفر واقع أو مفيش نت ═══ */
  function down(what) {
@@ -1090,12 +1046,6 @@ var flow = { email: '', code: '', unlock: '', cd: 0, cdTimer: null, tries: 0,
  .catch(function () { say('❌ مش قادرين نوصل للسيرفر', false); });
  }
 
- function bioOff() {
- var s2 = bioSecret();
- postAuth('/api/auth/bio', { device: s2, off: '1' })
- .then(function () { say('🚪 البصمة اتشالت من الجهاز ده', false); })
- .catch(function () { });
- }
 
  /* ═══════════════════════════════════════════════════════════
  👆 شاشة تفعيل البصمة  موبايل بس
@@ -1259,13 +1209,6 @@ var flow = { email: '', code: '', unlock: '', cd: 0, cdTimer: null, tries: 0,
  var coarse = window.matchMedia
  && window.matchMedia('(pointer: coarse)').matches;
  return coarse || (navigator.maxTouchPoints > 0);
- } catch (e) { return false; }
- }
- function isTouch() { return isPhone(); }
- function hasBio() {
- try {
- return typeof window.PublicKeyCredential === 'function'
- && !!(navigator.credentials && navigator.credentials.get);
  } catch (e) { return false; }
  }
 

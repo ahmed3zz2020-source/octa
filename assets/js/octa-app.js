@@ -1844,7 +1844,6 @@ const CMP_AXES = ['roe','pe','sharpe','cagr3y','score','yield'];
 const CMP_HUES = ['#16c79a','#d4af37','#4dabf7','#ff8f4d','#e05fa8','#8b7cf6'];
 
 const cmpN = v => (typeof v==='number' && isFinite(v)) ? v : null;
-const cmpF = (v,d) => v==null ? '—' : Number(v).toFixed(d==null?1:d);
 const cmpColor = i => CMP_HUES[i % CMP_HUES.length];
 function cmpMcap(v){
   if (!v) return '—';
@@ -2198,30 +2197,6 @@ function pickScore(s){
     pts += v*a.w; wsum += a.w; cnt++;
   });
   return { total: wsum?Math.round(pts/wsum):null, axes:axes, have:cnt, wHave:wsum };
-}
-/* 🎯 القرار — بنسق منطقي موثّق */
-function pickDecision(s, sc){
-  const n = v => (typeof v==='number' && isFinite(v)) ? v : null;
-  const rs=n(s.rsi), mdd=n(s.mdd), roe=n(s.roe), pe=n(s.pe), dy=n(s.dy), cg=n(s.cagr3y), vol=n(s.vol1y);
-  const notes = [];
-  if (pe!=null) notes.push(pe<8 ? '💎 رخيص — P/E '+pe.toFixed(1)
-  : pe>28 ? '⚠️ غالي — P/E '+pe.toFixed(1) : '📊 تقييم معقول — P/E '+pe.toFixed(1));
-  if (roe!=null && roe>18) notes.push('📈 ROE قوي — '+roe.toFixed(0)+'%');
-  if (rs!=null) notes.push(rs<32 ? '⚡ RSI '+rs.toFixed(0)+' — متشبع بيعي (فرصة)'
-  : rs>70 ? '🔴 RSI '+rs.toFixed(0)+' — متشبع شرائي (خطر)' : '📈 RSI '+rs.toFixed(0)+' — منطقة آمنة');
-  if (mdd!=null) notes.push(mdd>70 ? '⚠️ أقصى هبوط '+mdd.toFixed(0)+'% — مخاطرة عالية'
-  : mdd<30 ? '🛡️ هبوط محدود '+mdd.toFixed(0)+'%' : null);
-  if (vol!=null) notes.push(vol<25 ? '〰️ هادي — تذبذب '+vol.toFixed(0)+'%'
-  : vol>55 ? '🎢 متذبذب — '+vol.toFixed(0)+'%' : null);
-  if (dy!=null && dy>=4) notes.push('💰 عائد توزيعي '+dy.toFixed(1)+'%');
-  if (cg!=null && cg>20) notes.push('🚀 نمو سعر '+cg.toFixed(0)+'٪ سنوي 3 سنين');
-  return notes.filter(Boolean).slice(0,4);
-}
-function pickLabel(s, total){
-  if (total>=72) return {t:'🟢 تجميع — أقوى خيار', c:'good'};
-  if (total>=60) return {t:'🔵 احتفظ — كويس بس مش مغري', c:''};
-  if (total>=45) return {t:'🟡 متابعة — راقبه', c:'warn'};
-  return {t:'🔴 تجنّب — ضعيف دلوقتي', c:'bad'};
 }
 
 /* 🔎 البحث — كود أو اسم عربي (مرن: تشكيل، همزة، تاء مربوطة) */

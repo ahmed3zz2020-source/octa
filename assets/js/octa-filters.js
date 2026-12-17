@@ -3010,11 +3010,6 @@ function fzTripleDrift(f){
   return (b/a - 1) * 100;
 }
 
-function nzTripleCount(){
-  /* ⛔ العدّاد = عدد الصفوف اللي بتظهر (3) مش عدد المرشحين (14).
-     غير كده الـbadge هيقول 14 والجدول هيعرض 3 = رقمان مختلفين لنفس الحاجة. */
-  try { return Math.min(3, fzTripleRows().length); } catch(e){ return null; }
-}
 
 function fzIdealRender(){
   const box = document.getElementById('fltIdealBox'); if (!box) return;
@@ -3157,43 +3152,7 @@ function fzBestAdd(code){
      والسعر العادل من nzFair (٣ مصادر مرجّحة) والتاريخ من nzDataWhen().
   ══════════════════════════════════════════════════════════════ */
 
-/* 🧱 شريحة المحور الواحد: أيقونة + الدرجة. «—» = المحور كله ناقص */
-function fzHeroAxisChip(a){
-  const m = a.mean;
-  const cls = (m==null) ? 'na' : (m>=70 ? 'hi' : (m>=50 ? 'md' : 'lo'));
-  const t = a.ar+' — وزن '+a.w+'٪ · درجة '+(m==null?'—':Math.round(m))+' من 100'
-          + ' · تغطية '+a.have+' من '+a.n+' مؤشر'
-          + (a.have===0 ? ' · المحور ده كله ناقص — وزنه اتوزّع على المحاور التانية، ومش درجة صفر' : '');
-  return '<span class="fz-hax '+cls+'" title="'+escFlt(t)+'">'
-       + a.ic+'<b dir="ltr">'+(m==null?'—':Math.round(m))+'</b></span>';
-}
 
-/* ❓ ليش دي فرصة — من نفس المحاور الخمسة، مش من مقياس تاني.
-   بنقول: أقوى محور · أضعف محور · التغطية · السعر مقابل العادل. */
-function fzHeroWhy(row){
-  const sc = row.sc, fv = row.fv, up = row.up;
-  const have = sc.axes.filter(function(a){ return a.have>0 && a.mean!=null; });
-  if (!have.length) return '⛔ بيانات المحاور ناقصة — مش قادر نرتّبه';
-  const srt = have.slice().sort(function(a,b){ return b.mean-a.mean; });
-  const hi = srt[0], lo = srt[srt.length-1];
-  const out = ['✅ أقوى: '+hi.ic+' '+hi.ar+' ('+Math.round(hi.mean)+' من 100)'];
-  if (srt.length>1 && lo.id!==hi.id){
-  out.push('⚠️ أضعف: '+lo.ic+' '+lo.ar+' ('+Math.round(lo.mean)+' من 100)');
-  }
-  out.push('تغطية '+Math.round(sc.wGot*100)+'٪ من أوزان المحاور');
-  /* ⛔ صريح في عدد مصادر السعر العادل — الداتا الحقيقية مفيش فيها
-     هدف محللين (0 من 296)، فالسعر العادل بيتحسب من مصدرين بس
-     والوزن الناقص بيتوزّع ⇒ الرقم بيتأرجح. نقوله للمستخدم بدل ما نخفّيه. */
-  const used = (fv.src||[]).filter(function(x){ return x.v!=null; }).length;
-  if (fv.ok && used < 3){
-  out.push('السعر العادل من '+used+' من 3 مصادر بس (الباقي «—» اتشال ووزنه اتوزّع)');
-  }
-  if (up==null) out.push('⛔ مفيش سعر عادل محسوب');
-  else if (up>0.5)   out.push('سعره '+fzLtr(Math.abs(up).toFixed(0)+'%')+' تحت السعر العادل');
-  else if (up<-0.5)  out.push('سعره '+fzLtr(Math.abs(up).toFixed(0)+'%')+' فوق السعر العادل — مش شراء دلوقتي');
-  else out.push('سعره قريب من السعر العادل');
-  return out.join(' · ');
-}
 
 /* 📊 الخمسة فرص في **جدول** — 16 أكتوبر 2026 (قرار أحمد: ⛔ كروت · ✅ جدول)
    ──────────────────────────────────────────────────────────────────────
@@ -3357,10 +3316,6 @@ const NZ_SRC = 'محرك الأسعار عبر (TradingView)';
 /* 🏷️ tooltip إلزامي: المصدر + تاريخ السحب + طريقة الحساب */
 function nzTip(how, src){
   return 'المصدر: '+(src||NZ_SRC)+' · تاريخ السحب: '+nzDataWhen()+' · الطريقة: '+how;
-}
-function nzMoney(v, dec){
-  const n = nzNum(v); if (n==null) return '<span class="flt-na">—</span>';
-  return '<span dir="ltr">'+n.toFixed(dec==null?2:dec)+'</span>';
 }
 /* درجة المحور: من 0 لـ 100 */
 function nzGrade(v, hi, mid){
@@ -3616,10 +3571,6 @@ function nzSortPaint(tab){
   body.appendChild(frag);
 }
 
-/* 👆 ضغطة على رأس العمود */
-function nzSortKey(tab, k, ev){
-  if (ev){ if (ev.key==='Enter' || ev.key===' '){ if (ev.preventDefault) ev.preventDefault(); nzSortBy(tab,k); } }
-}
 function nzSortBy(tab, k){
   const cfg = NZ_SORT_COLS[tab]; if (!cfg) return;
   const st = nzSortState(tab);
@@ -3672,10 +3623,6 @@ function nzRow2Host(){
   else if (bar.parentNode) bar.parentNode.insertBefore(b2, bar.nextSibling);
   }
   return b2;
-}
-function nzBestCount(){
-  try { return (typeof fzBestRows==='function') ? fzBestRows().length : null; }
-  catch(e){ return null; }
 }
 
 /* 🆕 الـbox بتاع التلاتة — بينعمل dynamic
@@ -4213,113 +4160,6 @@ function nzAxisRow(a){
        +  '<b dir="ltr">'+eff.toFixed(1)+'٪</b>'
        +  ' <span class="nz-ar-s" title="'+escFlt(nzTip('الوزن بعد استبعاد المؤشرات الناقصة: '+a.w+'٪ × ('+a.have+'÷'+a.n+')'))+'">(من '+a.w+'٪)</span></span>';
   }
-  h += '</div>';
-  return h;
-}
-function nzItemsBox(a){
-  let h = '<div class="nz-items" style="display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-top:4px">';
-  for (let i=0;i<a.items.length;i++){
-    const it = a.items[i];
-    const v = (it.v==null) ? null : it.v;
-    h += '<div class="nz-it'+(it.v==null?' na':'')+'" style="display:flex;gap:4px;align-items:baseline;font-size:10px;opacity:.85">';
-    h +=  '<span class="nz-it-n" style="flex:1 1 auto">'+escFlt(it.n)+(it.u?(' <i>'+escFlt(it.u)+'</i>'):'')+'</span>';
-    h +=  '<span class="nz-it-v" dir="ltr" title="'+escFlt(nzTip(it.how))+'">'
-       +  (v==null ? '—' : v.toFixed(Math.abs(v)<10?2:1))+'</span>';
-    h +=  '<span class="nz-it-s" dir="ltr" title="'+escFlt(nzTip('درجة المؤشر من 100 حسب المدى المكتوب — دي مساهمته في متوسط المحور'))+'">'
-       +  (it.sc==null ? '—' : Math.round(it.sc))+'</span>';
-    h += '</div>';
-  }
-  h += '</div>';
-  return h;
-}
-function nzStockCard(row, rank, medal){
-  const s = row.s, sc = row.sc, fv = nzFair(s), pl = nzPlan(s, fv);
-  const px = fv.px;
-  const up = (pl.target!=null && px!=null && px>0) ? (pl.target/px-1)*100 : null;
-  const fx = (pl.entry!=null && pl.stop!=null && pl.entry>0) ? ((pl.stop/pl.entry-1)*100) : null;
-  const cov = Math.round(sc.wGot*100);
-
-  /* ⛔ ستايل مدمج جوّه الكود: octa.css ملف سلمى — من غيره الكارت بيتقرا ملخبط.
-     لو سلمى زوّقت الـclasses دي في الـCSS، كل حاجة هتفضل شغالة. */
-  let h = '<div class="nz-card" data-c="'+escFlt(s.code)+'"'
-     +  ' style="margin:10px 0;padding:10px;border:1px solid var(--line,#1e3a5c);'
-     +  'border-radius:12px;background:var(--card,#0e2033)">';
-  /* ── الرأس ── */
-  h += '<div class="nz-card-h" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px">';
-  h +=  '<span class="nz-medal" style="font-size:14px">'+medal+'</span>';
-  h +=  '<b class="nz-code" style="font-size:15px">'+escFlt(s.code)+'</b>';
-  h +=  '<small class="nz-name" style="opacity:.75;flex:1 1 120px">'+escFlt((s.name||'').slice(0,26))+'</small>';
-  h +=  '<span class="nz-grade" dir="ltr" title="'+escFlt(nzTip('متوسط درجات المحاور الخمسة بأوزانها، بعد توزيع وزن كل محور على مؤشرات المتاحة فيه'))+'">'
-     +  nzGrade(sc.total, 70, 50)+'</span>';
-  if (pl.target!=null && px!=null && up!=null && up<0){
-  h += '<span class="nz-warn" style="font-size:10px;color:#f0a020" title="'+escFlt('سعر السهم أعلى من السعر العادل المحسوب — يعني مش فرصة شراء دلوقتي. الهدف اللي تحت معناه «السعر محترم» مش «اشترِ دلوقتي».')+'">⚠️ السعر فوق العادل</span>';
-  }
-  h +=  '<span class="nz-cov" style="font-size:11px;opacity:.8" dir="ltr" title="'+escFlt(nzTip('نسبة أوزان المحاور اللي اتحسبت من بيانات حقيقية — '+Math.round(sc.wGot*10000)+'٪ من '+10000+' نقطة وزن'))+'">تغطية '
-     +  cov+'٪</span>';
-  h += '</div>';
-
-  /* ── الأرقام الأربعة ── */
-  h += '<div class="nz-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px">';
-  h +=  '<div class="nz-g" style="display:flex;flex-direction:column;gap:2px;padding:6px;border-radius:8px;background:rgba(255,255,255,.04)"><span>السعر الآن</span>'
-     +  nzValCell(px,' ج','سعر السهم الحالي وقت العرض',2,'flt-b')+'</div>';
-  h +=  '<div class="nz-g" style="display:flex;flex-direction:column;gap:2px;padding:6px;border-radius:8px;background:rgba(255,255,255,.04)"><span>السعر العادل</span>'
-     +  nzValCell(fv.ok?fv.fair:null,' ج', fv.ok
-          ? ('متوسط مرجّح لـ'+fv.used.length+' مصدر: '+fv.src.filter(x=>x.v!=null).map(x=>x.ar).join(' + '))
-          : (fv.notes[0]||'المصادر ناقصة'), 2, 'flt-safe s'+((fv.ok&&up>0)?'hi':(fv.ok?'md':'lo')))+'</div>';
-  h +=  '<div class="nz-g"><span>الفرق</span>'
-     +  (up==null ? '<span class="flt-na" title="'+escFlt('مفيش سعر عادل — من غير هدف مش بنحسب فرق')+'">—</span>'
-          : '<span class="flt-pct" dir="ltr" title="'+escFlt(nzTip('(السعر العادل ÷ السعر الحالي − 1) × 100'))+'">'
-          +(up>0?'+':'')+up.toFixed(1)+'<b class="flt-pu">%</b></span>')+'</div>';
-  h +=  '<div class="nz-g"><span>نقطة الدخول</span>'
-     +  nzValCell(pl.entry,' ج', pl.entryWhy, 2, 'flt-b')+'</div>';
-  h +=  '<div class="nz-g"><span>الهدف</span>'
-     +  nzValCell(pl.target,' ج', pl.targetWhy, 2, 'flt-safe s'+((up!=null&&up>0)?'hi':'lo'))+'</div>';
-  h +=  '<div class="nz-g"><span>وقف الخسارة</span>'
-     +  nzValCell(pl.stop,' ج', pl.stopWhy, 2, 'flt-b')+'</div>';
-  h +=  '<div class="nz-g"><span>مسافة الوقف</span>'
-     +  (fx==null ? '<span class="flt-na" title="'+escFlt('مفيش نقطة دخول أو المدى الحقيقي (ATR) — من غيرهم مش بنحسب مسافة الوقف')+'">—</span>'
-          : '<span class="flt-pct" dir="ltr" title="'+escFlt(nzTip('نسبة وقف الخسارة من نقطة الدخول'))+'">'
-          +fx.toFixed(1)+'<b class="flt-pu">%</b></span>')+'</div>';
-  h +=  '<div class="nz-g"><span>التقييم الفني</span>'
-     +  nzValCell(nzNum(s.tvRec),'', 'توصية المحللين من −1 (بيع) لـ+1 (شراء)', 2, 'flt-b')+'</div>';
-  h += '</div>';
-
-  /* ── مصادر السعر العادل التلاتة ── */
-  const _cov = nzTargetCover();
-  h += '<div class="nz-srcs" style="margin-top:8px;padding:6px;border-radius:8px;background:rgba(255,255,255,.03)">';
-  h +=  '<div style="font-size:10px;opacity:.75;margin-bottom:4px" title="'
-     +  escFlt('عدد الأسهم اللي في الداتا عندها هدف محللين — رقم حقيقي من المصدر')+'">'
-     +  '📊 تغطية هدف المحللين: <b dir="ltr">'+_cov.have+'/'+_cov.all+'</b> ('+_cov.pct+'٪) — '
-     +  (_cov.pct>=50?'الباقي بنستبعده من المتوسط':'اللي ناقص بنستبعده من المتوسط')+'</div>';
-  h +=  '<div class="nz-srcs-t" style="font-size:11px;opacity:.8;margin-bottom:4px">💰 مصادر السعر العادل — 3 مصادر، ومين فيهم موجود ومنين لأ</div>';
-  for (let i=0;i<fv.src.length;i++){
-    const x = fv.src[i];
-    const meta = NZ_FV[i];
-    h += '<div class="nz-src'+(x.v==null?' na':'')+'" style="display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;padding:3px 0">';
-    h +=  '<span class="nz-src-i">'+meta.ic+'</span>';
-    h +=  '<span class="nz-src-n" style="flex:1 1 150px">'+escFlt(meta.ar)+'</span>';
-    h +=  '<span class="nz-src-w" dir="ltr" title="'+escFlt(nzTip('وزن المصدر في المتوسط المرجّح'))+'">'+meta.w+'٪</span>';
-    if (x.v!=null){
-      h += '<span class="nz-src-v" dir="ltr" title="'+escFlt(nzTip(x.how, x.src))+'">'+x.v.toFixed(2)+'</span>';
-    } else {
-      h += '<span class="flt-na" title="'+escFlt(x.why)+'">—</span>';
-      h += '<small class="nz-src-why" style="flex:1 1 100%;opacity:.7;font-size:10px;line-height:1.5">'+escFlt(x.why)+'</small>';
-    }
-    h += '</div>';
-  }
-  if (fv.ok){
-    h += '<div class="nz-src-calc" title="'+escFlt(nzTip('Σ(قيمة المصدر × وزنه) ÷ مجموع أوزان المصادر المتاحة'))+'">'
-       + 'المتوسط المرجّح على '+(100 - Math.round(100 - fv.wUsed))+'٪ من الأوزان (الباقي «—» وبيتشال)</div>';
-  } else {
-    h += '<div class="nz-src-calc na">⛔ '+(fv.notes[0]||'مفيش مصدر متاح')+'</div>';
-  }
-  h += '</div>';
-
-  /* ── المحاور الخمسة ── */
-  h += '<div class="nz-axes" style="margin-top:8px;padding:6px;border-radius:8px;background:rgba(255,255,255,.03)">';
-  h +=  '<div class="nz-axes-t" style="font-size:11px;opacity:.8;margin-bottom:4px">🧱 الدرجة من 5 محور — '+escFlt('الأساسيات 30٪ · المخاطرة 25٪ · الفني 20٪ · التقييم 15٪ · التوزيع والسيولة 10٪')+'</div>';
-  for (let i=0;i<sc.axes.length;i++) h += nzAxisRow(sc.axes[i]);
-  h += '</div>';
   h += '</div>';
   return h;
 }

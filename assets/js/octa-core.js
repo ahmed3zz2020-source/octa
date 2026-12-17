@@ -326,12 +326,6 @@ function startNewsAutoRefresh() {
   newsAutoRefreshInterval = setInterval(fetchAllNews, 5 * 60 * 1000); // 5 min
 }
 
-function stopNewsAutoRefresh() {
-  if (newsAutoRefreshInterval) {
-  clearInterval(newsAutoRefreshInterval);
-  newsAutoRefreshInterval = null;
-  }
-}
 
 const CALCS = {
   profit: { title:'💰 حاسبة الربح',
@@ -1036,15 +1030,6 @@ function openUsWip(id){
 window.toolGo = toolGo;
 window.openUsWip = openUsWip;
 
-/* ══════ لوحة الترتيب ══════ */
-function openToolEditor(){
-  const ov = document.createElement('div');
-  ov.className = 'te-overlay';
-  ov.id = 'teOverlay';
-  ov.onclick = e => { if (e.target === ov) closeToolEditor(); };
-  document.body.appendChild(ov);
-  renderToolEditor();
-}
 
 function closeToolEditor(){
   const ov = document.getElementById('teOverlay');
@@ -1996,10 +1981,6 @@ function renderEngine() {
   }
 }
 
-function renderEnginePicker() {
-  const el = document.getElementById('engineStockPicker');
-  if (el) el.innerHTML = '';
-}
 
 function analyzeStock(code) {
   console.log('🔍 analyzeStock:', code);
@@ -2095,11 +2076,6 @@ function startEnginePriceAutoRefresh() {
 
 // ============ TradingView Live (كل 30 ثانية) ============
 // يجيب السعر والتغير من TradingView مباشرة
-async function fetchLiveFromTradingView(code) {
-  // Use a hidden iframe approach - load the mini-symbol-overview via TradingView's internal API
-  // Alternative: just use the JSON approach for now (every 5 min is enough)
-  return null; // placeholder
-}
 
 let livePriceInterval = null;
 
@@ -2275,98 +2251,13 @@ function renderStocks() {
   `).join('');
 }
 
-function filterStocks(q) {
-  q = q.trim().toLowerCase();
-  const f = q ? STOCKS.filter(s => s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q) || s.sector.includes(q)) : STOCKS;
-  document.getElementById('allStocksList').innerHTML = f.map(s => `
-  <div class="stock-row" onclick="openStockModal('${s.code}')">
-  <div class="stock-icon">${s.code.substring(0,2)}</div>
-  <div><div class="stock-code">${s.code}</div><div class="stock-name">${s.name}</div></div>
-  <div class="stock-price">${s.price.toFixed(2)}</div>
-  <div class="stock-change ${s.change>=0?'up':'down'}">${s.change>=0?'+':''}${s.change.toFixed(2)}%</div>
-  </div>
-  `).join('');
-}
 
-function openIntelLegacy(code) {
-  const s = STOCKS.find(x => x.code === code);
-  if (!s) return;
-  showModal(`
-  <button class="modal-close" onclick="closeModal()">×</button>
-  <h3>${s.code} — ${s.name}</h3>
-  <div class="sub">${s.sector} • السهم المصري</div>
-  <div style="background:rgba(212,175,55,0.1);border:1px solid var(--gold);border-radius:12px;padding:16px;text-align:center;margin-bottom:16px;">
-  <div style="font-size:2.4rem;font-weight:900;color:var(--gold);">${s.price.toFixed(2)} EGP</div>
-  <div style="color:${s.change>=0?'var(--sec)':'var(--red2)'};font-weight:800;margin-top:4px;">${s.change>=0?'▲':'▼'} ${Math.abs(s.change).toFixed(2)}%</div>
-  </div>
-  <h4>📊 بيانات أساسية</h4>
-  <ul>
-  <li><strong>القطاع:</strong> ${s.sector}</li>
-  <li><strong>حجم التداول:</strong> ${s.vol}</li>
-  <li><strong>P/E:</strong> ${s.pe}x</li>
-  <li><strong>التوزيعات:</strong> ${s.div} ج (${s.yield.toFixed(2)}%)</li>
-  </ul>
-  <h4>🐙 تحليل OCTA</h4>
-  <div class="example">
-  <span class="lbl">قرار المحرك:</span>
-  ${s.change>=0?'✅ شراء / تجميع':'⚠️ حذر / مراقبة'}<br>
-  <span class="lbl">السبب:</span>
-  السهم ${s.pe<10?'رخيص نسبياً (P/E منخفض)':s.pe<15?'مقبول التقييم':'غالي نسبياً'} 
-  وعائد التوزيعات ${s.yield>3?'ممتاز':s.yield>1.5?'جيد':'ضعيف'}.
-  </div>
-  `);
-}
 
 function renderCompare(){
   /* الدالة القديمة اتستبدلت — بقا نوجّه للمقارنة الجديدة */
   if (typeof cmpInit === 'function') cmpInit();
 }
 
-function runCompare() {
-  const c1 = document.getElementById('cmp1').value;
-  const c2 = document.getElementById('cmp2').value;
-  const c3 = document.getElementById('cmp3').value;
-  const codes = [c1,c2,c3].filter(c => c);
-  if (codes.length < 2) {
-  document.getElementById('compareResult').innerHTML = '<p style="text-align:center;color:var(--muted);padding:30px;">اختار سهمين على الأقل للمقارنة</p>';
-  document.getElementById('cmp-tv-3-wrap').style.display = 'none';
-  return;
-  }
-  const stocks = codes.map(c => STOCKS.find(s => s.code === c));
-
-  // تحديث TradingView widgets
-  updateCompareTVWidgets(stocks);
-
-  // الجدول
-  let table = '<table class="compare-table"><thead><tr><th>المعيار</th>';
-  stocks.forEach(s => table += `<th>${s.code}</th>`);
-  table += '</tr></thead><tbody>';
-  const rows = [
-  { label:'الاسم', get:s=>s.name },
-  { label:'القطاع', get:s=>s.sector },
-  { label:'السعر (EGP)', get:s=>s.price.toFixed(2) },
-  { label:'التغير %', get:s=>`<span style="color:${s.change>=0?'var(--sec)':'var(--red2)'};font-weight:800;">${s.change>=0?'+':''}${s.change.toFixed(2)}%</span>` },
-  { label:'P/E', get:s=>s.pe.toFixed(1)+'x' },
-  { label:'التوزيعات', get:s=>s.div.toFixed(2)+' ج' },
-  { label:'العائد', get:s=>s.yield.toFixed(2)+'%' },
-  { label:'الحجم', get:s=>s.vol }
-  ];
-  rows.forEach(r => {
-  table += `<tr><td class="row-label">${r.label}</td>`;
-  stocks.forEach(s => table += `<td>${r.get(s)}</td>`);
-  table += '</tr>';
-  });
-  table += '</tbody></table>';
-  const winner = stocks.reduce((a,b) => a.yield>b.yield?a:b);
-  const cheaper = stocks.reduce((a,b) => a.pe<b.pe?a:b);
-  const perf = stocks.reduce((a,b) => a.change>b.change?a:b);
-  table += `<div style="margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
-  <div class="calc-result"><div class="lbl">🏆 أعلى توزيعات</div><div class="num" style="font-size:1.1rem;">${winner.code}</div></div>
-  <div class="calc-result"><div class="lbl">💎 الأرخص</div><div class="num" style="font-size:1.1rem;">${cheaper.code}</div></div>
-  <div class="calc-result"><div class="lbl">🚀 الأفضل أداءً</div><div class="num" style="font-size:1.1rem;">${perf.code}</div></div>
-  </div>`;
-  document.getElementById('compareResult').innerHTML = table;
-}
 
 // ============ COMPARE + TRADINGVIEW ============
 function updateCompareTVWidgets(stocks) {
@@ -2584,13 +2475,6 @@ const TM_PHASE = {
   weekend: '⚪ ويك إند'
 };
 
-function switchTopMovers(tab) {
-  if (tab === 'gainers' || tab === 'losers') {
-  switchTMPeriod(TM_PERIOD);
-  return;
-  }
-  renderTopMovers();
-}
 
 function toggleTMCard() {
   TM_COLLAPSED = !TM_COLLAPSED;
@@ -2805,17 +2689,6 @@ function closeModal() {
   document.body.style.overflow = '';
 }
 
-function openQuoteOfWeek() {
-  showModal(`
-  <button class="modal-close" onclick="closeModal()">×</button>
-  <h3>💡 مقولة الأسبوع</h3>
-  <div class="sub">حكمة من عمالقة الاستثمار</div>
-  <div class="what" style="font-size:1.1rem;line-height:1.9;text-align:center;padding:20px;color:var(--gold);font-weight:800;">
-  "كن خايف لما غيرك جريان، واجري لما غيرك خايف"
-  </div>
-  <div class="example"><span class="lbl">— وارن بافيت</span>لما السوق بيكبر والكل بيشتري، ده وقت الخطر. لما السوق بينزل والكل بيبيع، ده وقت الفرص.</div>
-  `);
-}
 
 document.addEventListener('DOMContentLoaded', () => {
   console.log('🐙 OCTA v35 starting...');
@@ -3272,60 +3145,8 @@ function loadEngineTVWidgets(symbol) {
 }
 
 // خانة السعر — البيانات من TradingView widget (الـ widget بيظهر السعر الحقيقي)
-function updateEnginePriceBox(symbol) {
-  const stockNames = {
-  'COMI':'البنك التجاري الدولي','TMGH':'طلعت مصطفى','SWDY':'السويدي إليكتريك',
-  'PHDC':'بالم هيلز','ETEL':'المصرية للاتصالات','EMFD':'إعمار مصر للتنمية',
-  'ABUK':'أبو قير للأسمدة','ADIB':'مصرف أبوظبي الإسلامي','EFIH':'إي فاينانس',
-  'FWRY':'فوري','HRHO':'مجموعة أي إف جي القابضة','ESRS':'إيسترن كومباني',
-  'JUFO':'جهينة للصناعات الغذائية','MNHD':'مصر الجديدة للإسكان',
-  'AMOC':'الإسكندرية لمنتجات البترول','SKPC':'سيدي كرير للبتروكيماويات',
-  'CCAP':'القلعة القابضة'
-  };
-  document.getElementById('enginePriceSymbol').textContent = symbol;
-  document.getElementById('enginePriceName').textContent = stockNames[symbol] || '';
-  document.getElementById('enginePriceValue').innerHTML = `<span class="live-tick"></span>📊 سعر لحظي`;
-  const chg = document.getElementById('enginePriceChange');
-  chg.textContent = 'EGX:' + symbol;
-  chg.className = 'price-change up';
-
-  // الـ 8 محاور — من محرك OCTA AI (مش hash عشوائي)
-  fetchAiAnalysis(symbol);
-}
 
 // ⚠️ الكود القديم ده كان hash عشوائي — اتشال. الباقي محفوظ للـ reference فقط
-function calculateOctopusScore(symbol) {
-  let hash = 0;
-  for (let i = 0; i < symbol.length; i++) {
-  hash = ((hash << 5) - hash) + symbol.charCodeAt(i);
-  hash |= 0;
-  }
-  const seed = (hash % 100) / 100; // 0-1
-
-  // كل سهم عنده base score + variation
-  const baseScore = 50 + (seed * 40); // 50-90
-
-  // الـ 8 محاور — قيم حول الـ base مع variation
-  const variation = () => Math.round((Math.random() - 0.5) * 20);
-
-  const scores = [
-  { ...ENGINE_AXES[0], value: Math.min(100, Math.max(20, baseScore + variation())) },
-  { ...ENGINE_AXES[1], value: Math.min(100, Math.max(20, baseScore + variation())) },
-  { ...ENGINE_AXES[2], value: Math.min(100, Math.max(20, baseScore + variation())) },
-  { ...ENGINE_AXES[3], value: Math.min(100, Math.max(20, baseScore + variation())) },
-  { ...ENGINE_AXES[4], value: Math.min(100, Math.max(20, baseScore + variation())) },
-  { ...ENGINE_AXES[5], value: Math.min(100, Math.max(20, baseScore + variation())) },
-  { ...ENGINE_AXES[6], value: Math.min(100, Math.max(20, baseScore + variation())) },
-  { ...ENGINE_AXES[7], value: Math.min(100, Math.max(20, baseScore + variation())) }
-  ];
-
-  // إجمالي مرجح
-  const totalWeight = scores.reduce((s, a) => s + a.weight, 0);
-  const weightedSum = scores.reduce((s, a) => s + (a.value * a.weight), 0);
-  const finalScore = Math.round(weightedSum / totalWeight);
-
-  renderEngineBars(scores, finalScore);
-}
 
 // عرض الـ 8 محاور بالـ bars — نسخة AI
 function renderEngineBars(scores, finalScore, extra) {
