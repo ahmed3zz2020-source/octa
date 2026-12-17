@@ -24,7 +24,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const EXTS = ['.js', '.css', '.html'];
+/* ⛔ ١٧ ديسمبر ٢٠٢٦ — وسّعنا المسح لملفات التوثيق (.md) كمان.
+   📌 السبب:Measured على المستودع — فيه ١٠ أسطر في ٦ ملفات .md
+   📌   (ARCHITECTURE · DOMAINS · docs/*) كان فيها حروف صينية متسرّبة.
+   📌   الـguard القديم كان بيسكن الكود بس ⇒ رجعت التسرّبة في التوثيق.
+   📌 الـMarkdown مش كود ⇒ ما بيأثّرش على التشغيل، بس بيبوّخ الشكل. */
+const EXTS = ['.js', '.css', '.html', '.md'];
 
 /* ⛔ ideographs + kana + hangul + fullwidth forms
    (مستبعدين الـemoji وعلامات الترقيم الصينية) */
