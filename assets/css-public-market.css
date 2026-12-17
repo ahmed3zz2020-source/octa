@@ -116,10 +116,15 @@
   background: var(--goldBg); color: var(--gold);
   font-size: 15px; font-weight: 800; font-family: inherit; cursor: pointer;
 }
+/* ⛔ سمة hidden لازم تخفي فعلاً (جولة ٢٣ · ١٧ ديسمبر ٢٠٢٦)
+   أي قاعدة display للك_author بتتكسر مع [hidden] بتاعة المتصفح ⇒ العنصر بيفضل ظاهر.
+   نفس النمط المستخدم في .mv-sheet[hidden] (assets/css-movers.css:200). */
+.pm-more[hidden] { display: none !important; }
 .pm-empty {
   text-align: center; padding: 40px 16px; color: var(--muted);
   display: flex; flex-direction: column; gap: 6px;
 }
+.pm-empty[hidden] { display: none !important; }
 .pm-empty b { color: var(--txt); font-size: 16px; }
 
 /* ═══ جوّا OCTA ═══ */

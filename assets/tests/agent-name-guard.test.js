@@ -36,13 +36,26 @@ const EXTS = ['.js', '.css', '.html', '.md'];
    (مستبعدين الـemoji وعلامات الترقيم الصينية) */
 const BAD = /[\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\uFF01-\uFF60\uFFE0-\uFFE6]/;
 
+/* ⛔ ١٧ ديسمبر ٢٠٢٦ (جولة ٢٣) — وسّعنا المسح كمان:
+   · ملفات .bak — اسمها بيتلخبط بـ‎.bak1791851057 أو .1791862955
+     ⇒ الامتداد بيطلع مش من EXTS ⇒ كانت بتفوت المسح كله.
+   · الملفات من غير امتداد (.gitignore و _headers).
+   📌 المقاس: حروف كورية اتسرّبت في .gitignore:21 (تعليق عربي)
+     وحروف صينية/يابانية في ملفين جوّه .bak (3 سطور). */
+function isCodeFile(name) {
+  if (EXTS.some(e => name.endsWith(e))) return true;
+  if (EXTS.some(e => name.includes(e + '.'))) return true;
+  if (!path.extname(name)) return true;
+  return false;
+}
+
 function walk(dir, out) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     if (e.name === 'node_modules' || e.name === '.git' || e.name === 'dist'
       || e.name === 'vendor' || e.name === 'data' || e.name === 'output') continue;
     const p = path.join(dir, e.name);
     if (e.isDirectory()) walk(p, out);
-    else if (EXTS.includes(path.extname(e.name))) out.push(p);
+    else if (isCodeFile(e.name)) out.push(p);
   }
   return out;
 }
