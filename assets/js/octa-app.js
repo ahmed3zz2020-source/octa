@@ -1980,7 +1980,7 @@ function cmpProfile(s){
   if (cmpN(s.mdd)!=null) t.push(s.mdd>70 ? {i:'⚠️',c:'bad',x:'أقصى هبوط '+s.mdd.toFixed(0)+'% — مخاطرة عالية'}
   : (s.mdd<35 ? {i:'🛡️',c:'good',x:'هبوط محدود ('+s.mdd.toFixed(0)+'%)'} : null));
   if (cmpN(s.vol1y)!=null) t.push(s.vol1y<28 ? {i:'〰️',c:'good',x:'هادي — تذبذب '+s.vol1y.toFixed(0)+'%'}
-  : (s.vol1y>60 ? {i:'🎢',c:'bad',x:'م··ذبذب — '+s.vol1y.toFixed(0)+'%'} : null));
+  : (s.vol1y>60 ? {i:'🎢',c:'bad',x:'متذبذب — '+s.vol1y.toFixed(0)+'%'} : null));
   if (cmpN(s.rsi)!=null) t.push(s.rsi<32 ? {i:'⚡',c:'good',x:'متشبع بيعي — RSI '+s.rsi.toFixed(0)}
   : (s.rsi>70 ? {i:'🔴',c:'bad',x:'متشبع شرائي — RSI '+s.rsi.toFixed(0)} : null));
   if (cmpN(s.roe)>20)  t.push({i:'📈',c:'good',x:'مشترك قوي — ROE '+s.roe.toFixed(0)+'%'});

@@ -1366,7 +1366,7 @@ async function loadEgxFile(){
   volatility: lv.volatility != null ? lv.volatility : r.vol,
   tvRating: lv.tv_rating != null ? lv.tv_rating : r.tv,
   relVolume: lv.rel_volume != null ? lv.rel_volume : r.rv,
-  /* 🆕 startamarkets — المؤشرات الفنية والهو··ش (مفاتيح مختصرة) */
+  /* 🆕 startamarkets — المؤشرات الفنية والهوامش (مفاتيح مختصرة) */
   /* 🆕 المخاطرة الحقيقية — من كامل تاريخ السهم المتاح (من Railway أو من ملفنا)
      ملاحظة: عمق التاريخ يختلف من سهم للتاني — أقدم سجل في المصدر 2000-11-27،
      وأحدث الأسهم تاريخها أقل من سنة. فمفيش رقم واحد ينطبق على الكل. */
@@ -1407,7 +1407,7 @@ async function loadEgxFile(){
   put('sectorEn', r.sector);  put('sectorAr', r.sectorAr);
   put('pack', r.pack);  put('packNote', r.packNote);
   put('industry', r.industry);
-  /* الف··ي والأداء */
+  /* الفني والأداء */
   put('macd', r.macd);  put('macdSignal', r.macdSig);
   put('relVolume2', r.relvol); put('avgVol30', r.av30);
   put('tvRec',  r.tvRec);  put('float', r.float);
@@ -1541,7 +1541,7 @@ async function octaLoadDB(){
   const live = {};
   for (const s of apiRows) if (s && s.code) live[s.code] = s;
 
-  // لو السجل مو··ودش ← نرجع للسلوك القديم (الـ API بس)
+  // لو السجل موجودش ← نرجع للسلوك القديم (الـ API بس)
   if (!full) {
   OS_DB = apiRows.map(s => ({ code:s.code, name:OCTA_NAME_FIX[s.code]||s.name||s.code, sector:s.sector||'—',
   price:Number(s.price??0), change:Number(s.change??0),
@@ -1593,7 +1593,7 @@ async function octaLoadDB(){
   ⛌ الأصح دايماً — لأنها محسوبة لحظياً وفيها التوصية. */
   score: Number(l.final_score ?? l.score ?? f.score ?? f.total ?? 0),
   decision: (l.decision || f.decision || f.verdict || '—'),
-  /* ⭐ الحقول الجديدة ··من data_full */
+  /* ⭐ الحقول الجديدة · من data_full */
   scoreConf: f.conf, whyNote: f.why || '',
   partial: f.partial || [], missingSections: f.missing || [],
   /* ⚠ الأرقام دي متخزّنة جوه EGX_DB كـ f.sect مش f.q.

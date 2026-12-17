@@ -302,7 +302,7 @@
   .dv-row { grid-template-columns:46px 1fr; gap:9px; padding:10px 11px; }
   .dv-row .dv-date { grid-area:1/1; width:46px; }
   .dv-row-who { grid-area:1/2; }
-  /* ⭐ الشريط السفلي — صف واحد مرن يمتل·· على كل العرض */
+  /* ⭐ الشريط السفلي — صف واحد مرن يمتلئ على كل العرض */
   .dv-strip { grid-area:2/1/auto/-1; display:flex; align-items:center; gap:9px;
   flex-wrap:wrap; padding-top:9px; border-top:1px dashed var(--line); }
   .dv-cellv { text-align:start; }
