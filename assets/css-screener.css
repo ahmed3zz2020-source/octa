@@ -441,7 +441,7 @@ td.sn {
   }
   /* ⛌ نخفي المؤشّر بعد ما المستخدم يحرّك الجدول */
   .sv-tbl tr td { transition: none; }
-  .sv-tbl tr:hover td:nth-child(1), .sv-tbl tr:hover td:nth-child(2) { background: var(--card2); }
+  .sv-tbl tr:hover td:nth-child(1), .sv-tbl tr:hover td:nth-child(2) { background: var(--pri3); }
 
   .sv-ab-tbl { grid-template-columns: 1fr; }
   .sv-about-b { padding: 0 13px 13px; }
