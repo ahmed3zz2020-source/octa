@@ -251,12 +251,43 @@
 
   /* 🩺 شغّل على السيرفر التاني لو الرئيسي واقع */
   const ORIG = ORIG_FETCH;
+  /* ⭐⭐⭐ ١٨ ديسمبر ٢٠٢٦ — ⭐ انتظار التوكن قبل الطلبات المحمية
+  ────────────────────────────────────────────────────────────────
+  📌 السبب: استرجاع الجلسة في الـhead بقى **async** (bootstrap)
+     ⇒ في نافذة قصيرة الـlocalStorage ممكن يكون فاضي ⇒ الطلب
+     بيطلع **بلا Authorization** ⇒ 401 ⇒ الداتا فاضية والصفحة
+     شكلها «مفيش بيانات».
+  ✅ الحل: لو المسار محمي ومفيش توكن ⇒ نستنى الـbootstrap
+     (window.__octaAuthReady) لحد ما يجيب التوكن.
+  ⛔ المسارات المفتوحة (health · auth · radar · logos) مش بتستنى.
+  ⛔ الحماية: علامة __octaAuthWaited ⇒ الاستدعاء ما بيتكررش. */
+  function _authReady() {
+  let p = null;
+  try { p = window.__octaAuthReady || null; } catch (e) { }
+  if (!p || typeof p.then !== 'function') return Promise.resolve();
+  /* ⛔ سقف ١٢ ثانية: يغطي كول-ستارت السيرفر (≈١٢ ثانية) */
+  const cap = new Promise(function (res) { setTimeout(function () { res(null); }, 12000); });
+  return Promise.race([
+  Promise.resolve(p).catch(function () { return null; }),
+  cap
+  ]);
+  }
+
   window.fetch = function (url, opts) {
   const s = String(url || '');
   /* ⛌ URL خارجي (مش نداء بتاعنا) → يفضل زي ما هو */
   if (!_isOurs(s)) return ORIG.apply(this, arguments);
   /* ⛌ مش /api/ → يفضل زي ما هو */
   if (s.indexOf('/api/') === -1) return ORIG.apply(this, arguments);
+
+  /* ⭐ نستنى التوكن لو المسار محمي ومفيش توكن (bootstrap async) */
+  if (!_isOpen(_pathOf(s)) && !_token() && !(opts && opts.__octaAuthWaited)) {
+  const o2 = Object.assign({}, opts || {});
+  o2.__octaAuthWaited = true;
+  return _authReady().then(function () {
+  return window.fetch(url, o2);
+  });
+  }
 
   const opt = _withToken(s, opts);
 

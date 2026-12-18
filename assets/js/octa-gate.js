@@ -2666,10 +2666,47 @@ var flow = { email: '', code: '', unlock: '', cd: 0, cdTimer: null, tries: 0,
   }
  }
 
+ /* ⭐⭐⭐ ١٨ ديسمبر ٢٠٢٦ — ⭐ انتظار استرجاع الجلسة (async)
+ 📌 ليش؟ استرجاع الجلسة في الـhead بقى fetch مش XHR متزامن
+ 📌   (عشان ما يحجبش الصفحة) ⇒ ممكن يوصل بعد ثانية.
+ 📌 ✅ نستنى الـpromise بسقف ٢٫٥ ثانية (من غيره ⇒ شاشة الدخول).
+ 📌 ⛔ لو التوكن وصل متأخر ⇒ نغلق البوابة وندخله التطبيق. */
+ function _authPending() {
+ var p = null;
+ try { p = window.__octaAuthReady || null; } catch (e) { }
+ if (!p || typeof p.then !== 'function') return false;
+ var settled = false;
+ function step(late) {
+ if (settled) return;
+ settled = true;
+ var t = '';
+ try { t = token(); } catch (e) { }
+ if (t) { verify(); return; }
+ if (late) {
+ /* ⛔ التوكن وصل بعد ما شاشة الدخول ظهرت ⇒ ادخله للتطبيق */
+ try { clearHint(); shut(); } catch (e) { }
+ return;
+ }
+ try { mount(); welcome(); open(); } catch (e) { }
+ }
+ var cap = setTimeout(function () { step(false); }, 2500);
+ p.then(function () {
+ clearTimeout(cap);
+ var t = '';
+ try { t = token(); } catch (e) { }
+ if (t && settled) { try { clearHint(); shut(); } catch (e) { } return; }
+ step(false);
+ }, function () { clearTimeout(cap); step(false); });
+ return true;
+ }
+
  /* التأكد إن التوكن لسه صالح — لو مش كده نرجع للبوابة */
  function verify() {
  var t = token();
- if (!t) { mount(); welcome(); open(); return; }
+ if (!t) {
+ /* ⭐ نستنى استرجاع الجلسة (async) قبل ما نعرض شاشة الدخول */
+ if (_authPending()) return;
+ mount(); welcome(); open(); return; }
 /* ⛔⛔⛔⛔ ⭐ الإصلاح ٢٠ أكتوبر ٢٠٢٦
  ⛌ الكود القديم كان بيشيل البوابة **قبل** الـfetch:
  ⛌   try { var g0 = gateEl(); if (g0) g0.remove(); } catch (e) { }
@@ -2730,7 +2767,14 @@ var flow = { email: '', code: '', unlock: '', cd: 0, cdTimer: null, tries: 0,
  📌 السبب: مهلة السماح (٤٫٥s) بتتكفّل بالانتظار ⇒ مفيش داعي
  📌   نقعد ٢٠ ثانية. ⛔ بس لازم تغطي cold start (≈١٢s) ⇒
  📌   الـworker بيعيد المحاولة جوه (٦s×٣) ⇒ هو اللي يرد. */
- var to = setTimeout(function () { if (ctrl) try { ctrl.abort(); } catch (e) { } }, 9000);
+ /* ⭐⭐⭐ ١٨ ديسمبر ٢٠٢٦ — ⭐ ٩ ⇒ ٢٠ ثانية
+ 📌 السبب: مهلة ٩ ثواني كانت **تقطع** طلب البوابة بالظبط وقت ما
+ 📌   السيرفر يرد (cold start ≈ ١٢–١٨ ثانية والـWorker بيعيد
+ 📌   المحاولة ٣ مرات) ⇒ الرد كان بيوصل بعد ما الطلب اتبطَل.
+ 📌 ✅ ٢٠ ثانية تغطي الكول-ستارت كامل ⇒ الرد بيوصل فعلاً.
+ 📌 ⛔ «مهلة السماح» (٤٫٥ ثانية) هي اللي بتفتح للتطبيق — فالمستخدم
+ 📌   مش بيستنى ٢٠ ثانية قدام البوابة. */
+ var to = setTimeout(function () { if (ctrl) try { ctrl.abort(); } catch (e) { } }, 20000);
  /* ⭐⭐⭐ ١٤ نوفمبر ٢٠٢٦ — ⭐ طلب التحقق يخرج **مباشرة**
  📌 السبب (مقيس): البوابة كانت بتطلب /api/auth/me و**الصفحة كلها**
    بتطلب ~٣٥ طلب تاني ⇒ طلب البوابة وقف **ورا** الطابور ⇒ استنّى
@@ -2816,6 +2860,13 @@ var flow = { email: '', code: '', unlock: '', cd: 0, cdTimer: null, tries: 0,
  mount(); welcome(); open();
  }).catch(function () {
  clearTimeout(to);
+ /* ⭐⭐⭐ ١٨ ديسمبر ٢٠٢٦ — ⭐ ما نكتبش رسالة فوق التطبيق المفتوح
+ 📌 العَرَض (من واقع المستخدم): «⏳ بنحاول نتأكد من حسابك… (1/2)»
+ 📌   ظهرت **فوق التطبيق** بعد ما «مهلة السماح» فتحته.
+ 📌 السبب: فرع الـcatch كان بيكتب الـhint من غير ما يشوف إن
+ 📌   RESOLVED اتقفل (يعني البوابة اتفتحت والتطبيق شغال).
+ 📌 ✅ الحل: لو RESOLVED ⇒ نخرج فوراً (التحقق شغال في الخلفية). */
+ if (RESOLVED) return;
  tries++;
  var elapsed = (Date.now() - STARTED) / 1000;
 /* ⛔⛔⛔ ٥ نوفمبر ٢٠٢٦ — ⭐ إصلاح «بنحاول تاني» اللي مكانش بيحاول
