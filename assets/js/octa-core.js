@@ -2613,7 +2613,12 @@ async function renderTopMovers() {
   : '—';
   }
 
-  TM_CACHE = { gainers, losers, phase: data.market_phase, period: TM_PERIOD };
+  /* ⛔ ١٨ ديسمبر ٢٠٢٦ — ⛔ كان هنا: phase: data.market_phase
+  📌 السبب: `data` متعرّف **جوه** فرع الـelse بس (const data = ...)
+  📌   ⇒ في فترة «يوم» (الافتراضية) المتغير مش موجود ⇒ ReferenceError
+  📌   ⇒ الكارت كان بيقع في الـcatch ويطلع «⚠️ فشل الاتصال» بدل الأرقام.
+  ✅ الحل: phase متحسب فوق فيBranches الاتنين ⇒ نستخدمه مباشرة. */
+  TM_CACHE = { gainers, losers, phase: phase, period: TM_PERIOD };
 
   if (!gainers.length && !losers.length) {
   g.innerHTML = l.innerHTML = '<div class="tm-empty">⏳ السوق مقفول — استنى الفتح</div>';
