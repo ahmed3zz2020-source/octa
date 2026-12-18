@@ -102,21 +102,47 @@ window.__octaDiag = function () {
    واضحة: «السيرفر بينزل، جرب كمان شوية» — بدل الصمت.
 ══════════════════════════════════════════════════════════════ */
 window.octaGuardApi = function(){
-    /* ⭐⭐⭐ ٥ ديسمبر ٢٠٢٦ — الحارس بقى صبور وما بيعلنش «السيرفر بينزل» على أول تأخير
-       📌 السبب (مُقاس على الإنتاج): الفحص كان **نداء واحد** بمهلة **٦ ث** وبيعدّي من
-       📌   طابور الطلبات + السيرفر بيخدم طلب واحد في المرة (gunicorn --workers 1)
-       📌   ⇒ أي زحمة عند الفتح (~٣٧ طلب) = بانر أحمر كاذب والسيرفر شغّال.
-       📌 ✅ الحل: ① يخرج **برّه الطابور** (OCTA_RAW_FETCH — نفس حل /api/auth/me)
-       📌   ② مهلة ٢٠ ث بدل ٦ (تغطي cold start) ③ **٣ فشل متتاليين** قبل أي بانر
-       📌   ④ تمييز «الاتصال بطيء» (مهلة/شبكة) عن «السيرفر بينزل» (٥٠٢/٥٠٣). */
+    /* ══════════════════════════════════════════════════════════════
+       🛡️ حارس الاتصال (v2) — ١٨ ديسمبر ٢٠٢٦
+       ══════════════════════════════════════════════════════════════
+       📌 المشكلة (اللي كانت بتجيب بانر «الاتصال بطيء» وانت شايف
+         الداتا قدامك): الحارس القديم كان بيحكم بـ**٣ محاولات فاشلة
+         لفحص /api/health** بس — من غير أي دليل إن داتا المستخدم
+         نفسها مبقتش بتوصل.
+       📌 السبب الحقيقي: فتح التطبيق = ~٢٥ طلب + ~٢٫٨ م.ب داتا
+         (منها /api/gold/history لوحده ١٫٦ م.ب) ⇒ على شبكة موبايل
+         بطيئة الطلبات بتتأخر ⇒ فحص الصحة بيوقّف ٢٠ ثانية
+         ⇒ ٣ فشل متتاليين ⇒ **بانر كاذب** بينما الداتا وصلت.
+       📌 ✅ القاعدة الجديدة (بانر صادق):
+         ① الفحص بيتعاد ×٢ في الجولة (محاولة واحدة مش دليل).
+         ② مهلة سماح ٤٥ ثانية بعد فتح الصفحة (الداتا بتبان الأول).
+         ③ **لازم دليل حقيقي**: آخر رد ناجح (window.__octaNet.lastOkAt)
+            لازم يكون أقدم من ٦٠ ثانية — ساعتها البانر يبقى مبرّر.
+            لو الداتا وصلت ⇒ **صفر بانر**.
+         ④ تفريق السبب: ٥٠٢/٥٠٣ = السيرفر بينزل · ٤٢٩ = طلبات كتير ·
+            مهلة/شبكة = الاتصال بطيء · ٤٠١/٤٠٣ = مش مشكلة سيرفر (صامت).
+         ⑤ أول ما يوصل أي رد ناجح ⇒ البانر يختفي فوراً.
+       ══════════════════════════════════════════════════════════════ */
     var base = (typeof window !== 'undefined' && window.OCTA_API) || '';
     var raw = (typeof window !== 'undefined' && window.OCTA_RAW_FETCH) || window.fetch;
-    var TIMEOUT = 20000, GAP = 2000, NEED = 3;
+    var TIMEOUT = 20000, GAP = 2500, NEED = 2, GRACE = 45000, STALE = 60000;
     var fails = 0, banner = null, poll = null;
+    var startedAt = Date.now();
 
-    function once(){
+    /* 📡 حالة الشبكة الحقيقية — بتحدّثها octa-api.js (نجاح/فشل حقيقي) */
+    function netState() {
+      try { return (window.__octaNet && typeof window.__octaNet === 'object') ? window.__octaNet : null; }
+      catch (e) { return null; }
+    }
+    /* ⭐⭐⭐ الداتا وصلت ⇒ مفيش بانر (المشكلة مش في السيرفر) */
+    function dataFresh() {
+      var s = netState();
+      if (!s || !s.lastOkAt) return false;
+      return (Date.now() - s.lastOkAt) < STALE;
+    }
+    function probeOnce() {
       var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      var to = setTimeout(function(){ if (ctrl) try { ctrl.abort(); } catch(e){} }, TIMEOUT);
+      var to = setTimeout(function () { if (ctrl) try { ctrl.abort(); } catch (e) { } }, TIMEOUT);
       var p;
       try {
         p = raw.call(window, base + '/api/health', {
@@ -128,30 +154,37 @@ window.octaGuardApi = function(){
         clearTimeout(to);
         return Promise.reject(e);
       }
-      return Promise.resolve(p).then(function(r){
+      return Promise.resolve(p).then(function (r) {
         clearTimeout(to);
         if (r && r.ok) return true;
         var err = new Error('http ' + (r ? r.status : '?'));
         err.httpStatus = r ? r.status : 0;
         throw err;
-      }, function(err){
+      }, function (err) {
         clearTimeout(to);
         throw err || new Error('network');
       });
     }
-
-    function hideBanner(){
-      if (poll) { try { clearInterval(poll); } catch(e){} poll = null; }
-      if (banner && banner.parentNode) { try { banner.parentNode.removeChild(banner); } catch(e){} }
-      banner = null;
-      try { sessionStorage.removeItem('octa_api_down'); } catch(e){}
+    /* ⭐ محاولتين في الجولة — محاولة واحدة مش دليل (مهلة واحدة ممكن تكون تشويش) */
+    function probe() {
+      return probeOnce().catch(function (e1) {
+        return new Promise(function (res) { setTimeout(res, 1200); })
+          .then(function () { return probeOnce(); });
+      });
     }
 
-    function showBanner(kind){
+    function hideBanner() {
+      if (poll) { try { clearInterval(poll); } catch (e) { } poll = null; }
+      if (banner && banner.parentNode) { try { banner.parentNode.removeChild(banner); } catch (e) { } }
+      banner = null;
+      try { sessionStorage.removeItem('octa_api_down'); } catch (e) { }
+    }
+
+    function showBanner(kind) {
       if (banner) return;
       /* ⛔ المستخدم ضغط «إخفاء» قبل كده في نفس الجلسة ⇒ متظهرش تاني. */
-      try { if (sessionStorage.getItem('octa_api_down') === '1') return; } catch(e){}
-      try { sessionStorage.setItem('octa_api_down','1'); } catch(e){}
+      try { if (sessionStorage.getItem('octa_api_down') === '1') return; } catch (e) { }
+      try { sessionStorage.setItem('octa_api_down', '1'); } catch (e) { }
 
       var d = document.createElement('div');
       d.id = 'octaApiDown';
@@ -160,9 +193,12 @@ window.octaGuardApi = function(){
        + 'background:#7a2b16;color:#ffd9c9;padding:10px 12px;margin:0 0 10px;'
        + 'display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;'
        + 'font:600 13.5px/1.5 system-ui;text-align:center;border-radius:12px';
-      var msg = (kind === 'down')
-        ? '⚠️ السيرفر بينزل — الأدوات اللي محتاجته هتطلع فاضية. الفلتر شغّال ببيانات مباشرة.'
-        : '⚠️ الاتصال بطيء — بنحاول تاني. البيانات هتظهر أول ما توصل.';
+      var msg = '⚠️ الاتصال بطيء — بنحاول تاني. البيانات هتظهر أول ما توصل.';
+      if (kind === 'down') {
+        msg = '⚠️ السيرفر بينزل — الأدوات اللي محتاجته هتطلع فاضية. الفلتر شغّال ببيانات مباشرة.';
+      } else if (kind === 'busy') {
+        msg = '⚠️ طلبات كتير في وقت قصير — بنستنى ثواني ونجرب تاني.';
+      }
       d.innerHTML = '<span>' + msg + '</span>'
        + '<button id="octaApiRetry" style="background:#2563eb;color:#fff;border:0;padding:8px 16px;'
        + 'min-height:44px;display:inline-flex;align-items:center;justify-content:center;'
@@ -190,9 +226,11 @@ window.octaGuardApi = function(){
       /* ⭐ الـpoll بيحدّث الشريط في مكانه من غير reload. */
       var tick = 0;
       var span = d.querySelector('span');
-      poll = setInterval(function(){
+      poll = setInterval(function () {
         tick++;
-        once().then(function(){ hideBanner(); }, function(){ });
+        /* ⭐⭐⭐ أول ما الداتا توصل ⇒ البانر يختفي فوراً (مش مستنى الدوران) */
+        if (dataFresh()) { hideBanner(); return; }
+        probe().then(function () { hideBanner(); }, function () { });
         if (span) {
           if (tick === 3) span.textContent = 'لسه بنستنى السيرفر…';
           if (tick === 6) span.textContent = 'الخدمة بترجع دلوقتي — استنى ثواني.';
@@ -200,26 +238,33 @@ window.octaGuardApi = function(){
       }, 10000);
 
       var b = document.getElementById('octaApiRetry');
-      if (b) b.onclick = function(){ hideBanner(); location.reload(); };
+      if (b) b.onclick = function () { hideBanner(); location.reload(); };
       var sk = document.getElementById('octaApiSkip');
-      if (sk) sk.onclick = function(){
-        if (poll) { try { clearInterval(poll); } catch(e){} poll = null; }
-        if (banner && banner.parentNode) { try { banner.parentNode.removeChild(banner); } catch(e){} }
+      if (sk) sk.onclick = function () {
+        if (poll) { try { clearInterval(poll); } catch (e) { } poll = null; }
+        if (banner && banner.parentNode) { try { banner.parentNode.removeChild(banner); } catch (e) { } }
         banner = null;
       };
     }
 
-    function round(){
-      once().then(function(){
+    function round() {
+      probe().then(function () {
         fails = 0;
         if (banner) hideBanner();
-        else { try { sessionStorage.removeItem('octa_api_down'); } catch(e){} }
-      }, function(err){
+        else { try { sessionStorage.removeItem('octa_api_down'); } catch (e) { } }
+      }, function (err) {
         fails++;
+        /* ⛔⛔⛔ قاعدة الدليل (١٨ ديسمبر ٢٠٢٦) — البانر لازم يكون مبرّر
+           📌 ⛔ مفيش بانر قبل مهلة السماح (الصفحة لسه بتحمّل داتاها).
+           📌 ⛔ مفيش بانر لو الداتا وصلت (المشكلة مش في السيرفر). */
+        if ((Date.now() - startedAt) < GRACE) { setTimeout(round, GAP); return; }
+        if (dataFresh()) { setTimeout(round, GAP); return; }
         if (fails >= NEED) {
-          /* ٥٠٢/٥٠٣ من السيرفر = «واقع» · مهلة/شبكة = «بطيء» */
-          var isDown = !!(err && err.httpStatus >= 500);
-          showBanner(isDown ? 'down' : 'slow');
+          var st = (err && err.httpStatus) ? err.httpStatus : 0;
+          /* ٥٠٢/٥٠٣ = «واقع» · ٤٢٩ = «طلبات كتير» · ٤٠١/٤٠٣ = مش سيرفر */
+          if (st === 401 || st === 403) { setTimeout(round, GAP); return; }
+          var kind = (st >= 500) ? 'down' : (st === 429 ? 'busy' : 'slow');
+          showBanner(kind);
           return;
         }
         setTimeout(round, GAP);
@@ -419,7 +464,7 @@ window.addEventListener('error', function (e) {
 <script id="octa-cache-clear">
   /* 🧹 مسح كاش التطبيق — يخلي أي تعديل جديد يوصل فوراً */
   (function () {
-  var BUILD = 'v=202612172312';
+  var BUILD = 'v=202612180201';
   var KEY = 'octa_build_v1';
   try {
   var prev = localStorage.getItem(KEY);
@@ -485,7 +530,7 @@ window.addEventListener('error', function (e) {
      ✅ الحل ١: الختم بتاعه صح (بتبنيه أداة الـbump دلوقتي).
      ✅ الحل ٢: ⭐⭐⭐ الضغط مش بيمسح الكاش ولا بيعمل reload أعمى —
         ولا يسلّم لـoctaApplyUpdate() (اللي بقى آمن). */
-  var BUILD = 'v=202612172312';
+  var BUILD = 'v=202612180201';
   var KEY = 'octa_build_v1';
   var LAST = 'octa_build_seen';
   try {
@@ -601,27 +646,27 @@ window.addEventListener('error', function (e) {
 <meta name="apple-mobile-web-app-title" content="OCTA">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="icon" type="image/png" href="assets/icon-192.png">
-<link rel="stylesheet" href="assets/octa-fonts.css?v=202612172312">
-<link rel="stylesheet" href="assets/octa-tokens.css?v=202612172312">
-<link rel="stylesheet" href="assets/ix-intel.css?v=202612172312">
+<link rel="stylesheet" href="assets/octa-fonts.css?v=202612180201">
+<link rel="stylesheet" href="assets/octa-tokens.css?v=202612180201">
+<link rel="stylesheet" href="assets/ix-intel.css?v=202612180201">
 <!-- 💵 ذكاء الدولار — OCTA USD INTELLIGENCE (٢٦ أكتوبر ٢٠٢٦) -->
-<link rel="stylesheet" href="assets/usd-intel.css?v=202612172312">
-<link rel="stylesheet" href="assets/octa.css?v=202612172312">
-  <link rel="stylesheet" href="assets/css-decide.css?v=202612172312">
-  <link rel="stylesheet" href="assets/css-screener.css?v=202612172312">
-  <link rel="stylesheet" href="assets/css-chart.css?v=202612172312">
+<link rel="stylesheet" href="assets/usd-intel.css?v=202612180201">
+<link rel="stylesheet" href="assets/octa.css?v=202612180201">
+  <link rel="stylesheet" href="assets/css-decide.css?v=202612180201">
+  <link rel="stylesheet" href="assets/css-screener.css?v=202612180201">
+  <link rel="stylesheet" href="assets/css-chart.css?v=202612180201">
 <!-- 🔥 لوحة المتحرّكين (أعلى ١٠ صعوداً وهبوطاً) -->
-<link rel="stylesheet" href="assets/css-movers.css?v=202612172312">
-<link rel="stylesheet" href="assets/css-gold-egy.css?v=202612172312">
+<link rel="stylesheet" href="assets/css-movers.css?v=202612180201">
+<link rel="stylesheet" href="assets/css-gold-egy.css?v=202612180201">
 <!-- 🆕 محرك إشارة الذهب (16 أكتوبر 2026) — شارة + مودال التحليل -->
-<link rel="stylesheet" href="assets/css-gold.css?v=202612172312">
+<link rel="stylesheet" href="assets/css-gold.css?v=202612180201">
 <!-- 💰 Smart Money (22 أكتوبر 2026) — صفحة الفلتر والكروت -->
-<link rel="stylesheet" href="assets/css-money.css?v=202612172312">
-<link rel="stylesheet" href="assets/css-radar.css?v=202612172312">
-<link rel="stylesheet" href="assets/css-setups.css?v=202612172312">
-<link rel="stylesheet" href="assets/css-opps.css?v=202612172312">
-<link rel="stylesheet" href="assets/css-alpha.css?v=202612172312">
-<link rel="stylesheet" href="assets/css-challenges.css?v=202612172312">
+<link rel="stylesheet" href="assets/css-money.css?v=202612180201">
+<link rel="stylesheet" href="assets/css-radar.css?v=202612180201">
+<link rel="stylesheet" href="assets/css-setups.css?v=202612180201">
+<link rel="stylesheet" href="assets/css-opps.css?v=202612180201">
+<link rel="stylesheet" href="assets/css-alpha.css?v=202612180201">
+<link rel="stylesheet" href="assets/css-challenges.css?v=202612180201">
   <!-- 🔒 سياسة الأمان — بتتقرأ وتتركّب من octa-csp.js (report-only) -->
   <meta name="octa-csp-report" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; frame-src 'self' https://*.tradingview.com https://*.tradingview-widget.com https://s.tradingview.com https://www.tradingview.com; frame-src 'self' https://*.tradingview.com https://*.tradingview-widget.com; form-action 'self'; img-src 'self' data: blob: https://*.tradingview.com https://*.tradingview-widget.com; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' https://s3.tradingview.com; connect-src 'self' https://octa-prices-production-4ccb.up.railway.app https://scanner.tradingview.com https://*.tradingview.com https://*.tradingview-widget.com https://www.tradingview-widget.com https://*.tradingview.com https://news.google.com https://api.rss2json.com https://foudalens.com https://api.cors.lol; frame-src https://s3.tradingview.com https://www.tradingview.com https://*.tradingview-widget.com https://*.tradingview.com; media-src 'self' blob:; worker-src 'self' blob:">
 </head>
@@ -2324,38 +2369,38 @@ window.addEventListener('error', function (e) {
  📌 ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌
  📌 ⚠️ مهم: لو رجعت الـcore قبل البوابة ⇒ المشكلة دي هترجع تاني.
  ════════════════════════════════════════════════════════════════ -->
-<script src="assets/js/octa-api.js?v=202612172312"></script>
-<script src="assets/js/octa-config.js?v=202612172312"></script>
+<script src="assets/js/octa-api.js?v=202612180201"></script>
+<script src="assets/js/octa-config.js?v=202612180201"></script>
 <!-- ⭐ البوابة هنا — قبل الـcore (عشان استرجاع الجلسة يسبق الطلبات) -->
-<script src="assets/js/octa-gate.js?v=202612172312"></script>
-<script src="assets/js/octa-auth.js?v=202612172312"></script>
-<script src="assets/js/octa-stats.js?v=202612172312"></script>
-<script src="assets/js/octa-core.js?v=202612172312"></script>
-<script src="assets/js/octa-sidebar.js?v=202612172312"></script>
-<script src="assets/js/octa-dev.js?v=202612172312"></script>
-<script src="assets/js/octa-clock.js?v=202612172312"></script>
+<script src="assets/js/octa-gate.js?v=202612180201"></script>
+<script src="assets/js/octa-auth.js?v=202612180201"></script>
+<script src="assets/js/octa-stats.js?v=202612180201"></script>
+<script src="assets/js/octa-core.js?v=202612180201"></script>
+<script src="assets/js/octa-sidebar.js?v=202612180201"></script>
+<script src="assets/js/octa-dev.js?v=202612180201"></script>
+<script src="assets/js/octa-clock.js?v=202612180201"></script>
 <!-- 🌍 ماسح الأسواق غير المصرية (سعودي/إمارات/أمريكا) — للفلتر -->
 <!-- 🏷️ خريطة القطاعات المشتركة (التطبيق + الصفحة العامة) -->
-<script src="assets/js/octa-sectors.js?v=202612172312"></script>
-<script src="assets/js/octa-mk-scan.js?v=202612172312"></script>
+<script src="assets/js/octa-sectors.js?v=202612180201"></script>
+<script src="assets/js/octa-mk-scan.js?v=202612180201"></script>
 <!-- 🔥 لوحة المتحرّكين — نفس الكود في الصفحة العامة والتطبيق -->
-<script src="assets/js/octa-movers.js?v=202612172312"></script>
-<script src="assets/js/octa-screener.js?v=202612172312"></script>
-<script src="assets/js/octa-index-intel.js?v=202612172312"></script>
-<script src="assets/js/octa-usd-intel.js?v=202612172312"></script>
-<script src="assets/js/octa-pages.js?v=202612172312"></script>
-<script src="assets/js/octa-app.js?v=202612172312"></script>
-<script src="assets/js/octa-us-intel.js?v=202612172312"></script>
+<script src="assets/js/octa-movers.js?v=202612180201"></script>
+<script src="assets/js/octa-screener.js?v=202612180201"></script>
+<script src="assets/js/octa-index-intel.js?v=202612180201"></script>
+<script src="assets/js/octa-usd-intel.js?v=202612180201"></script>
+<script src="assets/js/octa-pages.js?v=202612180201"></script>
+<script src="assets/js/octa-app.js?v=202612180201"></script>
+<script src="assets/js/octa-us-intel.js?v=202612180201"></script>
 <!-- ⭐ ٦ نوفمبر ٢٠٢٦ — سياق السوق (مصر/أمريكا) + أذرع السوق الأمريكي -->
-<script src="assets/js/octa-us-arms.js?v=202612172312"></script>
-<script src="assets/js/octa-ctx.js?v=202612172312"></script>
+<script src="assets/js/octa-us-arms.js?v=202612180201"></script>
+<script src="assets/js/octa-ctx.js?v=202612180201"></script>
 <!-- ⭐ ٦ نوفمبر ٢٠٢٦ — فحص التحديث (التطبيق المثبّت كان بيعرض نسخة قديمة) -->
-<script src="assets/js/octa-update.js?v=202612172312"></script>
-<script src="assets/js/octa-back.js?v=202612172312"></script>
-<script src="assets/js/octa-filters.js?v=202612172312"></script>
+<script src="assets/js/octa-update.js?v=202612180201"></script>
+<script src="assets/js/octa-back.js?v=202612180201"></script>
+<script src="assets/js/octa-filters.js?v=202612180201"></script>
 <!-- 📈 ١٤ نوفمبر ٢٠٢٦ — المُصفّي الفني (الذراع الفني + تبويب الفلاتر).
      لازم بعد octa-filters.js (بيستخدم أدواته) وبعد octa-pages.js (الذراع). -->
-<script src="assets/js/octa-techfilter.js?v=202612172312"></script>
+<script src="assets/js/octa-techfilter.js?v=202612180201"></script>
 
 <!-- ❓ شرح تبويبات الصف التاني (؟) — لازم بعد octa-filters.js عشان
      fzRenderTabs/fzGo يبقوا موجودين وقت الـhook. الـmount بيعيد نفسه
@@ -2364,38 +2409,38 @@ window.addEventListener('error', function (e) {
 <!-- 🐙 19 أكتوبر 2026 — tv-shim.js = مصدر الرسومات الوحيد في الموقع.
      شارت TradingView واحد للفلتر والذهب وصفحة الشارت وتحليل السهم.
      اتشال: octa-chart.js · octa-chart-v2.js (الشارت canvas القديم). -->
-<script src="assets/js/tv-shim.js?v=202612172312"></script>
-<script src="assets/js/octa-gold.js?v=202612172312"></script>
-<script src="assets/js/octa-gold-savings.js?v=202612172312"></script>
-<script src="assets/js/octa-gold-egy.js?v=202612172312"></script>
-<script src="assets/js/octa-copy.js?v=202612172312"></script>
-<script src="assets/js/octa-opps.js?v=202612172312"></script>
-<script src="assets/js/octa-alpha.js?v=202612172312"></script>
-<script src="assets/js/octa-opps-copy.js?v=202612172312"></script>
-<script src="assets/js/octa-watch.js?v=202612172312"></script>
-<script src="assets/js/octa-decide.js?v=202612172312"></script>
-<script src="assets/js/octa-settings.js?v=202612172312"></script>
-<script src="assets/js/octa-csp.js?v=202612172312"></script>
-<script src="assets/js/octa-armsfilter.js?v=202612172312"></script>
+<script src="assets/js/tv-shim.js?v=202612180201"></script>
+<script src="assets/js/octa-gold.js?v=202612180201"></script>
+<script src="assets/js/octa-gold-savings.js?v=202612180201"></script>
+<script src="assets/js/octa-gold-egy.js?v=202612180201"></script>
+<script src="assets/js/octa-copy.js?v=202612180201"></script>
+<script src="assets/js/octa-opps.js?v=202612180201"></script>
+<script src="assets/js/octa-alpha.js?v=202612180201"></script>
+<script src="assets/js/octa-opps-copy.js?v=202612180201"></script>
+<script src="assets/js/octa-watch.js?v=202612180201"></script>
+<script src="assets/js/octa-decide.js?v=202612180201"></script>
+<script src="assets/js/octa-settings.js?v=202612180201"></script>
+<script src="assets/js/octa-csp.js?v=202612180201"></script>
+<script src="assets/js/octa-armsfilter.js?v=202612180201"></script>
 
 <!-- 💰 Smart Money (22 أكتوبر 2026) — المحرك النقي + صفحة الفلتر.
      لازم بعد tv-shim.js عشان الشارت (OCTA_TV.mount) يكون موجود. -->
-<script src="assets/js/octa-egx-names.js?v=202612172312"></script>
-<script src="assets/js/octa-radar.js?v=202612172312"></script>
-<script src="assets/js/octa-radar-explain.js?v=202612172312"></script>
-<script src="assets/js/octa-radar-ref.js?v=202612172312"></script>
-<script src="assets/js/octa-radar-ui.js?v=202612172312"></script>
-<script src="assets/js/octa-smartmoney.js?v=202612172312"></script>
-<script src="assets/js/octa-money.js?v=202612172312"></script>
+<script src="assets/js/octa-egx-names.js?v=202612180201"></script>
+<script src="assets/js/octa-radar.js?v=202612180201"></script>
+<script src="assets/js/octa-radar-explain.js?v=202612180201"></script>
+<script src="assets/js/octa-radar-ref.js?v=202612180201"></script>
+<script src="assets/js/octa-radar-ui.js?v=202612180201"></script>
+<script src="assets/js/octa-smartmoney.js?v=202612180201"></script>
+<script src="assets/js/octa-money.js?v=202612180201"></script>
 <!-- 🧩 «نماذجي» — صفحة أنماط الكسر (٢٨ أكتوبر ٢٠٢٦) -->
-<script src="assets/js/octa-chartkit.js?v=202612172312"></script>
-<script src="assets/js/octa-sr.js?v=202612172312"></script>
-<script src="assets/js/octa-setups.js?v=202612172312"></script>
-<script src="assets/js/octa-zones.js?v=202612172312"></script>
-<script src="assets/js/octa-studio.js?v=202612172312"></script>
+<script src="assets/js/octa-chartkit.js?v=202612180201"></script>
+<script src="assets/js/octa-sr.js?v=202612180201"></script>
+<script src="assets/js/octa-setups.js?v=202612180201"></script>
+<script src="assets/js/octa-zones.js?v=202612180201"></script>
+<script src="assets/js/octa-studio.js?v=202612180201"></script>
 <!-- 🎯 «التحديات» — تحدي اليوم + لوحة المتصدرين (٢٨ أكتوبر ٢٠٢٦) -->
-<script src="assets/js/octa-challenges.js?v=202612172312"></script>
-<script src="assets/js/na-axis.js?v=202612172312"></script>
+<script src="assets/js/octa-challenges.js?v=202612180201"></script>
+<script src="assets/js/na-axis.js?v=202612180201"></script>
 <!-- 🛠️ أدوات المطوّر — بتظهر بالمصادفة ولا ما فيش زرار عادي -->
 <div class="octa-devbar">
   <button class="dev-hidden-gate" onclick="OCTADev.toggle()"
@@ -2506,7 +2551,7 @@ window.addEventListener('error', function (e) {
   later(tick, 2000);
 })();
 </script>
-<script src="assets/js/octa-sw.js?v=202612172312"></script>
+<script src="assets/js/octa-sw.js?v=202612180201"></script>
 
   <!-- ══════════════════════════════════════════════════════════════
        ⭐⭐⭐ كارت القرار — لازم يكون **خارج** أي .page (٩ نوفمبر ٢٠٢٦)

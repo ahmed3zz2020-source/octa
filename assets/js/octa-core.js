@@ -2051,8 +2051,9 @@ function updateTablePrices() {
 function startEnginePriceAutoRefresh() {
   fetchLivePrices().then(() => {
   updateTablePrices();
-  // Refresh every 5 minutes
+  // ⭐ ١٨ ديسمبر ٢٠٢٦ —Refresh every 5 minutes (بس لما جدول المحرك يكون ظاهر)
   setInterval(() => {
+  if (!enginePricesVisible()) return;
   fetchLivePrices().then(() => updateTablePrices());
   }, 5 * 60 * 1000);
   });
@@ -2063,12 +2064,32 @@ function startEnginePriceAutoRefresh() {
 
 let livePriceInterval = null;
 
+/* ⭐⭐⭐ ١٨ ديسمبر ٢٠٢٦ — ⭐⭐⭐ poll الأسعار مايشتغلش في الفاضي
+   📌 السبب (مقاس على الإنتاج): كل نداء = /api/prices = ٨٦٤ ك.ب خام
+     (١٠٤ ك.ب مضغوطة) ⇒ ٢٠٦ م.ب/ساعة بتتنزّل من غير داعي، والموبايل
+     بيفضل فاتح الشبكة (بطارية + بطء) + الباك (gunicorn عامل واحد).
+   📌 ✅ الحل: نطلب السعر بس لو (أ) فيه عناصر live-price-* (يعني جدول
+     المحرك ظاهر فعلاً) و(ب) التبويب مش مخفي.
+   📌 + أول ما المستخدم يرجع للتبويب ⇒ تحديث فوري. */
+function enginePricesVisible() {
+  try {
+    if (document.hidden) return false;
+    return !!document.querySelector('[id^="live-price-"]');
+  } catch (e) { return false; }
+}
 function startLivePriceUpdates() {
-  // تحديث كل 30 ثانية
+  // ⭐ تحديث كل 30 ثانية (بس لما يكون لازم)
   if (livePriceInterval) clearInterval(livePriceInterval);
   livePriceInterval = setInterval(async () => {
-  await refreshLivePrices();
+    if (!enginePricesVisible()) return;
+    await refreshLivePrices();
   }, 30 * 1000);
+  try {
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) return;
+      setTimeout(function () { refreshLivePrices(); }, 300);
+    });
+  } catch (e) { }
 }
 
 async function refreshLivePrices() {

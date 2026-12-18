@@ -189,6 +189,132 @@
     return _p;
   }
 
+  /* ══════════════════════════════════════════════════════════════
+     ①ب — ⭐⭐⭐ الوضع الخفيف (١٨ ديسمبر ٢٠٢٦)
+     ══════════════════════════════════════════════════════════════
+     📌 السبب (مقاس على الإنتاج): كارت «الذهب المصري» كان بيطلب
+       /api/gold/history **كاملة** = ٦٨٩٢ نقطة = ١٫٦٤ م.ب خام
+       (٢٢٨ ك.ب مضغوطة) — وهو محتاج السعر + التغير + الميزان بس.
+       ⇒ كل فتح للصفحة بينزّل ١٫٦ م.ب عشان كارت واحد.
+     📌 ✅ الحل: مسار خفيف = /api/gold/history?stats=1 (٩٫٦ ك.ب)
+       + سلسلة المؤشر لسنة واحدة (٣٥ ك.ب) + الصغيريات.
+       ⇒ توفير ≈ ١٫٧ م.ب خام / ٢٥٠ ك.ب مضغوطة **لكل فتح**.
+     📌 ⛔ السلسلة الكاملة بتفضل زي ما هي — بس بتتحمّل لما المستخدم
+       يفتح مودال الذهب (على الطلب) مش مع فتح الصفحة.
+     ══════════════════════════════════════════════════════════════ */
+  var LCACHE = { data: null, at: 0 };
+  var LINFLIGHT = null;
+  function loadLight(force) {
+    if (!force && LCACHE.data && (Date.now() - LCACHE.at) < TTL) {
+      return Promise.resolve(LCACHE.data);
+    }
+    if (!force && LINFLIGHT) return LINFLIGHT;
+    var certP = fetch('assets/data/cbe-cert-rates.json?v=1')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+    var techP = jf('/api/gold/technical?instrument=gram').catch(function () { return null; });
+    var localP = jf('/api/gold/local').catch(function () { return null; });
+    var liveP = jf('/api/gold').catch(function () { return null; });
+    LINFLIGHT = Promise.all([
+      jf('/api/gold/history?stats=1'),
+      jf('/api/indices/EGX30/analysis?period=1Y'),
+      jf('/api/gold/factors'),
+      jf('/api/gold/scenarios'),
+      certP, techP, localP, liveP
+    ]).then(function (r) {
+      var st = r[0], idx = r[1], fac = r[2], sav = r[3], cert = r[4], tech = r[5];
+      var local = r[6], live = r[7];
+      var stats = (st && st.ok && st.stats) ? st.stats : null;
+      if (!stats) throw new Error((st && st.error) || 'تاريخ الذهب غير متاح');
+      var D = {
+        gold: [],          /* ⭐ مفيش سلسلة كاملة في الوضع الخفيف */
+        egx: [],
+        egxMeta: null,
+        factors: (fac && fac.ok && fac.factors) || {},
+        savings: (sav && sav.ok && sav.savings) || null,
+        caveats: (sav && sav.caveats) || [],
+        cert: cert,
+        tech: (tech && tech.ok) ? tech : null,
+        local: (local && local.ok) ? local : null,
+        live: (live && live.gram_egp != null) ? live : null,
+        snapshot: st.snapshot_id || (sav && sav.snapshot_id) || null,
+        stats: stats,
+        light: true
+      };
+      /* ⭐ المؤشر: سنة واحدة بس (اللي محتاجه الميزان) */
+      var vals = (idx && idx.ok && idx.series && idx.series.values) || [];
+      vals.forEach(function (p) {
+        var t = (p[0] || 0) * 1000, v = p[1];
+        if (!t || v == null) return;
+        D.egx.push({ t: t, v: Number(v) });
+      });
+      D.egx.sort(function (a, b) { return a.t - b.t; });
+      D.egxMeta = (idx && idx.ok) ? {
+        name: (idx.index && idx.index.name_ar) || 'مؤشر البورصة المصرية',
+        coverage: idx.coverage || null, source: idx.source || null
+      } : null;
+      D.goldFrom = st.from || null;
+      D.goldTo = st.to || null;
+      D.last = {
+        gram: (stats.last_gram != null) ? Number(stats.last_gram) : null,
+        gramChangePct: null,
+        fx: null, ounce: null, date: st.to || null,
+        egx: D.egx.length ? D.egx[D.egx.length - 1].v : null,
+        dxy: (D.factors.dxy && D.factors.dxy.value) || null,
+        infl: (D.factors.cbe_inflation && D.factors.cbe_inflation.value) || null,
+        inflDate: (D.factors.cbe_inflation && D.factors.cbe_inflation.date) || null,
+        policy: (D.factors.cbe_policy && D.factors.cbe_policy.value) || null,
+        xau: (D.factors.xau && D.factors.xau.value) || null,
+        usdEgpCbe: (D.factors.usd_egp && D.factors.usd_egp.value) || null
+      };
+      /* ⭐⭐⭐ التغير اليومي من المصدر الحيّ (أونصة بالجنيه) — رقم حقيقي
+         📌 ملاحظة: سلسلة الذهب الكاملة بتطلع ٠٫٢٦٪ والتicker ٠٫٢٠٪
+           (فرق rounding/مصدر) ⇒ الكارت بياخد الحيّ، والمودال بياخد
+           سلسلة(=المصدر الأطول) — والاثنين حقيقيين. */
+      if (D.live) {
+        if (D.live.ounce_egp_change != null) D.last.gramChangePct = Number(D.live.ounce_egp_change);
+        if (D.live.gram_egp != null) D.last.gramLive = Number(D.live.gram_egp);
+        if (D.live.ounce_usd != null) D.last.ounceUsdLive = Number(D.live.ounce_usd);
+        if (D.live.egp_per_usd != null) D.last.fxLive = Number(D.live.egp_per_usd);
+        if (D.live.updated) D.last.liveAt = D.live.updated;
+      }
+      D.last.marketGram = (D.local && D.local.gram_24_reference != null)
+        ? Number(D.local.gram_24_reference) : null;
+      D.last.marketSource = D.local ? (D.local.source || '') : '';
+      D.last.marketAt = D.local ? (D.local.updated_text || '') : '';
+      D.last.marketFresh = D.local ? (D.local.freshness || null) : null;
+      D.last.marketUrl = D.local ? (D.local.source_url || '') : '';
+      LCACHE.data = D; LCACHE.at = Date.now();
+      return D;
+    });
+    var _p = LINFLIGHT;
+    _p.then(function () {
+      if (LINFLIGHT === _p) LINFLIGHT = null;
+    }, function () {
+      if (LINFLIGHT === _p) LINFLIGHT = null;
+    });
+    return _p;
+  }
+
+  /* ⭐⭐⭐ ميزان خفيف — نفس رقم الميزان الكامل (متحقَّق منه بالأرقام)
+     📌 السبب: في الوضع الخفيف مفيش سلسلة الذهب ⇒ compare() بتطلّع null
+       للذهب ⇒ الميزان «غير متاح».
+     📌 ✅ الحل: صفّ «ادخار» سنة واحدة (من /api/gold/scenarios) فيه
+       **نفس** عائد السنة بالظبط: −2.6 (الباك) مقابل −2.599127 (من
+       السلسلة الكاملة) ⇒ نفس الرقم المعروض.
+     📌 وسلسلة المؤشر لسنة واحدة تكفي ل ewside المقارنة. */
+  function badgeLight(D) {
+    var rows = (D && D.savings && D.savings.rows) || [];
+    var row = null;
+    for (var i = 0; i < rows.length; i++) {
+      if (Math.round(Number(rows[i].years)) === 1) { row = rows[i]; break; }
+    }
+    if (!row || row.nominal_pct == null || !row.from || !row.to) return null;
+    var e = retPct(D.egx, row.from, row.to, 'v');
+    if (!e || e.pct == null) return null;
+    return { gold: Number(row.nominal_pct), egx: Number(e.pct), label: 'سنة' };
+  }
+
   /* ══════════════════════════════════════════════════════════
      ② الفترات — نفس تواريخ الباك (مقارنة على نفس النافذة)
      ══════════════════════════════════════════════════════════ */
@@ -1468,24 +1594,27 @@
     var v = document.getElementById('egtile-v');
     if (!v) return;
     if (paintTileNow()) return;      /* ⭐ بيانات مخزّنة ⇒ رسم فوري */
-    load(false).then(function (D) {
+    /* ⭐⭐⭐ ١٨ ديسمبر ٢٠٢٦ — ⭐⭐⭐ الوضع الخفيف (٩٦ ك.ب بدل ١٫٧ م.ب)
+       📌 السبب (مقاس على الإنتاج): الكارت كان بيطلب السلسلة الكاملة
+         (٦٨٩٢ نقطة = ١٫٦٤ م.ب خام · ٢٢٨ ك.ب مضغوطة) وهو محتاج
+         السعر + التغير + الميزان بس.
+       📌 ✅ الحل: /api/gold/history?stats=1 (٩٫٦ ك.ب) + سلسلة المؤشر
+         لسنة واحدة (٣٥ ك.ب) ⇒ توفير ≈ ١٫٧ م.ب خام لكل فتح.
+       📌 ⭐ رقم الميزان بيفضل **نفسه** (متحقَّق بالأرقام). */
+    loadLight(false).then(function (D) {
       var mk = D.last.marketGram;
       var ref = (D.last.gramLive != null) ? D.last.gramLive : D.last.gram;
       var refTxt = (mk != null && ref)
         ? ('سوق مصر · المرجع ' + num(ref, 0) + ' (' +
           (mk >= ref ? '+' : '−') + num(Math.abs((mk / ref - 1) * 100), 1) + '٪)')
         : 'السعر المرجعي المحسوب';
+      var bal = badgeLight(D);
       var balTxt = '<span class="egtile-bal-t">⚖️ …</span>';
-      var p = buildPeriods(D);
-      var one = p.filter(function (x) { return x.key === '1Y'; })[0] || p[0];
-      var c2 = compare(D, one);
-      var g = c2.rows[0], e = c2.rows[1];
-      if (g.nominal == null || e.nominal == null) { balTxt = '<span class="egtile-bal-t">⚖️ غير متاح</span>'; }
-      else {
-        var win = g.nominal >= e.nominal;
+      if (bal) {
+        var win = bal.gold >= bal.egx;
         balTxt = '<span class="egtile-bal-t">⚖️ ' +
-          (win ? 'الذهب' : 'EGX30') + ' أعلى على ' + esc(one.label) +
-          ' (<bdi dir="ltr">' + num(Math.max(g.nominal, e.nominal), 1) + '%</bdi>)</span>';
+          (win ? 'الذهب' : 'EGX30') + ' أعلى على ' + esc(bal.label) +
+          ' (<bdi dir="ltr">' + num(Math.max(bal.gold, bal.egx), 1) + '%</bdi>)</span>';
       }
       TILE_LAST = {
         v: (mk != null ? mk : ref), ref: refTxt, ch: D.last.gramChangePct, bal: balTxt

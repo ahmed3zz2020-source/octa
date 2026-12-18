@@ -40,6 +40,32 @@
      ولا الطابور) ⇒ البوابة تفتح في ~٠٫٣ ثانية.
      📌 ⚠️ الطلب لازم يكون GET عادي والترويسات بتتحط بنفسها. */
   try { window.OCTA_RAW_FETCH = ORIG_FETCH; } catch (e) { }
+  /* ══════════════════════════════════════════════════════════════
+     📡 حالة الشبكة الحقيقية — الحارس في index.html بيقراها
+     ══════════════════════════════════════════════════════════════
+     📌 الهدف: بانر «الاتصال بطيء» يظهر **بس** لما داتا المستخدم
+       نفسها مابقتش بتوصل — مش لمجرد إن فحص صحي فاشل.
+     📌 lastOkAt = آخر رد من السيرفر (نجاح أو 4xx) · lastFailAt = آخر فشل.
+     📌 ⛔ الفحص الداخلي للحارس نفسه بيمشي على الـfetch الخام
+       ⇒ مش بيحسب نفسه دليل ⇒ مفيش تلاعب بالدليل.
+     ══════════════════════════════════════════════════════════════ */
+  try {
+    window.__octaNet = window.__octaNet || { lastOkAt: 0, lastFailAt: 0, fails: 0, oks: 0 };
+  } catch (e) { }
+  function _netOk() {
+    try {
+      var n = window.__octaNet;
+      if (!n) return;
+      n.lastOkAt = Date.now(); n.oks++;
+    } catch (e) { }
+  }
+  function _netFail() {
+    try {
+      var n = window.__octaNet;
+      if (!n) return;
+      n.lastFailAt = Date.now(); n.fails++;
+    } catch (e) { }
+  }
 
   let active = -1;  /* رقم السيرفر اللي شغال */
   let fails = {};   /* عدّاد فشل لكل سيرفر */
@@ -284,10 +310,13 @@
         .then(function (out) {
           if (timer) clearTimeout(timer);
           delete OCTA_INFLIGHT[key];
+          /* 📡 الحالة الحقيقية للشبكة (١٨ ديسمبر ٢٠٢٦) — الحارس بيقراها */
+          if (out && out.status < 500) _netOk(); else _netFail();
           return out;
         }, function (err) {
           if (timer) clearTimeout(timer);
           delete OCTA_INFLIGHT[key];
+          _netFail();
           throw err;
         });
       rec = OCTA_INFLIGHT[key] = { p: p };

@@ -249,48 +249,43 @@ function octaNetHint(msg){
 
 async function loadEgypt(){
   const B=OCTA_API, bus='?_='+Date.now();
-  const [prices,ticker]=await Promise.all([
-  fetchRetry(B+'/api/prices'+bus).then(r=>r.json()).catch(()=>null),
-  fetchRetry(B+'/api/ticker'+bus).then(r=>r.json()).catch(()=>null)
-  ]);
-  if(!prices||!prices.egx30) throw new Error('ما قدرتش أوصل لسيرفر السوق المصري');
+  /* ⭐⭐⭐ ١٨ ديسمبر ٢٠٢٦ — ⭐⭐⭐ مصدر واحد بدل اتنين
+     📌 السبب (مقاس على الإنتاج): الصفحة الرئيسية كانت بتطلب
+       /api/prices (٨٦٤ ك.ب خام · ١٠٤ ك.ب مضغوطة) **و** /api/rank
+       (١٤٥ ك.ب · ٢٥ ك.ب مضغوطة) ⇒ ١٢٩ ك.ب مضغوطة كل فتح، والتحديث
+       الدوري (كل ٦٠ ثانية أثناء التداول) بيضاعف الرقم — والواجهة
+       كانت بتستنى ٨٦٤ ك.ب عشان تجيب سعر ودرجة موجودين في /api/rank.
+     📌 ✅ الحل: /api/rank لوحده — فيه **كل** الحقول اللي الواجهة
+       بتستخدمها: code · name · price · change · score · final_score ·
+       decision · confidence · safety · sector · pe · risk_level.
+     📌 ⚠️ لو /api/rank فشل ⇒ fallback لـ/api/prices (زي ما كان) ⇒
+       مفيش كارت بيفضل فاضي. */
+  const ticker = await fetchRetry(B+'/api/ticker'+bus).then(r=>r.json()).catch(()=>null);
   const idx=(ticker&&ticker.ticker||[]).find(t=>t.id==='tk-egx');
+  let rows = [];
+  try {
+    const rj = await fetchRetry(B + '/api/rank?limit=400')
+      .then(r => r.json()).catch(() => null);
+    rows = ((rj && rj.results) || []).filter(s=>s&&s.code);
+  } catch (e) { }
   // كل الأسهم — مش بس أعلى 20
-  const all=prices.egx30.filter(s=>s&&s.code);
-  /* ════════════════════════════════════════════════════════════════
+  let all = rows;
+  if (!all.length) {
+    const prices = await fetchRetry(B+'/api/prices'+bus).then(r=>r.json()).catch(()=>null);
+    if(!prices||!prices.egx30) throw new Error('ما قدرتش أوصل لسيرفر السوق المصري');
+    all = prices.egx30.filter(s=>s&&s.code);
+  }
+  /* ══════════════════════════════════════════════════════════════
   ⭐⭐⭐ ٢٥ أكتوبر ٢٠٢٦ — ⭐ إصلاح الدرجة الـNaN في كروت لوحة الأسواق
-  ────────────────────────────────────────────────────────────────
-  📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌
-  📌 المشكلة: /api/prices بيخفي `final_score` (أمان) ⇒ `score` undefined
-  📌 ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌
-  📌 ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌
-  📌 ⛌ ⛌ ⇒ `Math.round(undefined)` = NaN ⇒ **width:NaN% + «NaN»**
-  📌 ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌
-  📌 ⛌ ⛌ ⇒ ⇒ ⇒ المستخدم شايف مربع أحمر فاضي و«NaN» بدل الدرجة!
-  📌 ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌
-  📌
+  📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌 📌
+  📌 المشكلة: /api/prices بيخفي final_score (أمان) ⇒ score undefined
+  📌 ⛌ ⛌ ⇒ Math.round(undefined) = NaN ⇒ width:NaN% + «NaN»
   📌 ✅ الحل: ندمج OS_DB (من /api/data_full المحمي — فيها الدرجة)
-  📌 ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌
-  📌 ⛌ ⛌ (السعر من /api/prices · الدرجة والقرار من OS_DB).
-  📌 ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌ ⛌
-  ════════════════════════════════════════════════════════════════ */
+  📌 ⛌ ⛌ (السعر من /api/rank · الدرجة والقرار من OS_DB).
+  ══════════════════════════════════════════════════════════════ */
   let scoreMap = {};
   try {
-  /* ⭐⭐⭐ ١٤ نوفمبر ٢٠٢٦ — ⭐ من غير /api/data_full (٣٢٠ ك.ب)
-     📌 السبب (مقيس): الصفحة الرئيسية كانت بتستنى `octaLoadDB`
-     ⇒ /api/data_full (٣٢٠ ك.ب!) كان بيتحمّل مع **كل** زيارة ⛔
-     ⇒ كروت الصفحة الرئيسية بتتأخر ⇒ البطء اللي Ahmed شاكي منه.
-     📌 ✅ الحل: نستخدم نفس مصدر الدرجات الحيّ (/api/rank) — وهو
-     **نفس المصدر** اللي OS_DB بياخد منه الدرجة والقرار ⛔⇒ نفس
-     الأرقام بالظبط (مفيش مصدر تاني للحقيقة).
-     📌 ⚠️ لو /api/rank فشل ⇒ نرجع لـoctaLoadDB زي ما كان (fallback). */
   if ((typeof OS_DB === 'undefined' || !OS_DB || !OS_DB.length)) {
-    let rows = [];
-    try {
-      const rj = await fetchRetry(B + '/api/rank?limit=400')
-        .then(r => r.json()).catch(() => null);
-      rows = (rj && rj.results) || [];
-    } catch (e) { }
     for (let k = 0; k < rows.length; k++) {
       const r = rows[k];
       if (!r || !r.code) continue;
@@ -306,12 +301,12 @@ async function loadEgypt(){
     if (!Object.keys(scoreMap).length && typeof octaLoadDB === 'function') {
     try { await octaLoadDB(); } catch (e) { }
     if (typeof OS_DB !== 'undefined' && OS_DB && OS_DB.length) {
-    for (var i=0;i<OS_DB.length;i++) scoreMap[OS_DB[i].code] = OS_DB[i];
+      for (var i=0;i<OS_DB.length;i++) scoreMap[OS_DB[i].code] = OS_DB[i];
     }
     }
   } else {
   if (typeof OS_DB !== 'undefined' && OS_DB && OS_DB.length) {
-  for (var i=0;i<OS_DB.length;i++) scoreMap[OS_DB[i].code] = OS_DB[i];
+    for (var i=0;i<OS_DB.length;i++) scoreMap[OS_DB[i].code] = OS_DB[i];
   }
   }
   } catch (e) { }
@@ -319,8 +314,7 @@ async function loadEgypt(){
      ⭐ (من /api/rank + /api/data_full — الاتنين محميين ومتناسقين)
      ⭐ ⇒ كل الأرقام في الكارت من نفس اللحظة (مفيش تضارب) */
   const merged = all.map(function(s){
-  const db = scoreMap[s.code];
-  if (!db) return s;
+  const db = scoreMap[s.code] || s;
   const hasDbPrice = (db.price!=null && db.price!==0);
   return Object.assign({}, s, {
   /* ⭐ السعر: OS_DB (من /api/rank — نفس مصدر الدرجة) */
@@ -331,7 +325,11 @@ async function loadEgypt(){
   score: (db.score!=null)?db.score:(s.score!=null?s.score:null),
   decision: db.decision || s.decision || null,
   conf: (db.conf!=null)?db.conf:(s.conf!=null?s.conf:null),
-  safety: (db.safety!=null)?db.safety:(s.safety!=null?s.safety:null)
+  safety: (db.safety!=null)?db.safety:(s.safety_score!=null?s.safety_score:null),
+  /* ⭐ ١٨ ديسمبر ٢٠٢٦ — القيمة السوقية: /api/rank بيبعتها mkt_cap
+     (و /api/prices كانت بتبعتها market_cap_basic) ⇒ نوحّد الاسم. */
+  market_cap_basic: (db.market_cap_basic!=null)?db.market_cap_basic:
+    ((db.mkt_cap!=null)?db.mkt_cap:((s.market_cap_basic!=null)?s.market_cap_basic:null))
   });
   });
   return{index: idx?{name:'EGX 30',value:idx.value,change:idx.change}:null,
