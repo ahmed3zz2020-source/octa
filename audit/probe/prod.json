@@ -1,0 +1,131 @@
+{
+ "label": "prod",
+ "url": "https://octashares.com",
+ "slow": false,
+ "mobile": false,
+ "console_errors": [],
+ "console_warnings": [],
+ "pageerrors": [],
+ "http_ge_400": [],
+ "failed_requests": [],
+ "slowest": [
+  {
+   "url": "https://octashares.com/api/quotes?market=egypt",
+   "ms": 145
+  },
+  {
+   "url": "https://octashares.com/assets/js/octa-mk-scan.js?v=202612180805",
+   "ms": 102
+  },
+  {
+   "url": "https://octashares.com/assets/js/octa-sectors.js?v=202612180805",
+   "ms": 99
+  },
+  {
+   "url": "https://octashares.com/data/market_names.js",
+   "ms": 92
+  },
+  {
+   "url": "https://octashares.com/assets/js/octa-egx-names.js?v=202612180805",
+   "ms": 84
+  },
+  {
+   "url": "https://octashares.com/assets/js/octa-movers.js?v=202612180805",
+   "ms": 79
+  },
+  {
+   "url": "https://octashares.com/assets/fonts/tajawal-400-lat.woff2?v=202612180805",
+   "ms": 78
+  },
+  {
+   "url": "https://octashares.com/assets/js/octa-public-market.js?v=202612180805",
+   "ms": 74
+  },
+  {
+   "url": "https://octashares.com/assets/fonts/tajawal-800-ar.woff2?v=202612180805",
+   "ms": 74
+  },
+  {
+   "url": "https://octashares.com/assets/fonts/tajawal-700-ar.woff2?v=202612180805",
+   "ms": 73
+  },
+  {
+   "url": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
+   "ms": 65
+  },
+  {
+   "url": "https://octashares.com/assets/fonts/tajawal-900-lat.woff2?v=202612180805",
+   "ms": 65
+  },
+  {
+   "url": "https://octashares.com/assets/fonts/tajawal-700-lat.woff2?v=202612180805",
+   "ms": 64
+  },
+  {
+   "url": "https://scanner.tradingview.com/egypt/scan",
+   "ms": 62
+  },
+  {
+   "url": "https://octashares.com/assets/fonts/tajawal-800-lat.woff2?v=202612180805",
+   "ms": 59
+  },
+  {
+   "url": "https://octashares.com/assets/fonts/tajawal-900-ar.woff2?v=202612180805",
+   "ms": 59
+  },
+  {
+   "url": "https://octashares.com/assets/octa-fonts.css?v=202612180805",
+   "ms": 53
+  },
+  {
+   "url": "https://octashares.com/assets/octa-tokens.css?v=202612180805",
+   "ms": 52
+  },
+  {
+   "url": "https://octashares.com/assets/octa-public-base.css?v=202612180805",
+   "ms": 51
+  },
+  {
+   "url": "https://octashares.com/assets/fonts/tajawal-400-ar.woff2?v=202612180805",
+   "ms": 45
+  },
+  {
+   "url": "https://octashares.com/assets/css-public-market.css?v=202612180805",
+   "ms": 44
+  },
+  {
+   "url": "https://octashares.com/assets/octa-logo.png",
+   "ms": 43
+  },
+  {
+   "url": "https://octashares.com/assets/css-movers.css?v=202612180805",
+   "ms": 40
+  },
+  {
+   "url": "https://octashares.com/assets/octa-logo.png",
+   "ms": 37
+  },
+  {
+   "url": "https://octashares.com/cdn-cgi/rum?",
+   "ms": 9
+  }
+ ],
+ "status": 200,
+ "load_seconds": 0.98,
+ "fcp": 332,
+ "domContentLoaded": 320,
+ "load": 392,
+ "requests": 26,
+ "dom": {
+  "hScroll": false,
+  "hOver": 0,
+  "dupIds": [],
+  "spinners": [],
+  "smallTargets": [],
+  "noAlt": 0,
+  "title": "OCTA — فلتر البورصة: أسعار لحظية لمصر والسعودية والإمارات وأمريكا"
+ },
+ "total_requests": 26,
+ "transfer_kb": 146.9,
+ "screenshot": "/workspace/octa-audit/shots/prod.png"
+}
