@@ -151,12 +151,19 @@
         usdEgpCbe: (D.factors.usd_egp && D.factors.usd_egp.value) || null
       };
       /* التغير اليومي للجرام */
+      /* ⛔⛔⛔ ١٨ ديسمبر ٢٠٢٦ — ⭐ إصلاح **اتجاه** التغير اليومي
+         📌 السبب: الكود كان بيحسب (نقطة الأمس ÷ نقطة اليوم − ١)
+           ⇒ الرقم كان **معكوس** (لما السعر بيطلع بيطلع سالب!).
+           📌 الدليل على البيانات الحقيقية: الجرام ٦٤٢٤٫٨١ (١٦ ديسمبر)
+           ← ٦٤٤١٫٧٥ (١٧ ديسمبر) ⇒ التغير الحقيقي **+٠٫٢٦٪**
+           والقديم كان بيعرض −٠٫٢٦٪ ⛔.
+         📌 ✅ الحل: (نقطة اليوم ÷ نقطة الأمس − ١). */
       var prev = null, chg = null;
       for (var i = D.gold.length - 1; i >= 0 && i > D.gold.length - 12; i--) {
         var g = D.gold[i];
         if (g.gram == null) continue;
         if (prev == null) { prev = g.gram; continue; }
-        chg = (prev != null) ? ((g.gram / prev - 1) * 100) : null;
+        chg = (prev != null) ? ((prev / g.gram - 1) * 100) : null;
         break;
       }
       D.last.gramChangePct = chg;
@@ -217,7 +224,7 @@
     var liveP = jf('/api/gold').catch(function () { return null; });
     LINFLIGHT = Promise.all([
       jf('/api/gold/history?stats=1'),
-      jf('/api/indices/EGX30/analysis?period=1Y'),
+      jf('/api/indices/EGX30/analysis'),
       jf('/api/gold/factors'),
       jf('/api/gold/scenarios'),
       certP, techP, localP, liveP

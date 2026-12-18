@@ -101,8 +101,10 @@ test('كارت الذهب ما بيطلبش السلسلة الكاملة (١٫�
   assert.ok(light, 'مالقيناش loadLight');
   assert.ok(light[0].indexOf('/api/gold/history?stats=1') >= 0,
     'الوضع الخفيف لازم يطلب الملخّص (stats=1) مش السلسلة');
-  assert.ok(light[0].indexOf('/api/indices/EGX30/analysis?period=1Y') >= 0,
-    'المؤشر: سنة واحدة بس');
+  assert.ok(light[0].indexOf('/api/indices/EGX30/analysis') >= 0,
+    'المؤشر: نفس السلسلة اللي المودال بيستخدمها (عشان الميزان يطلع بنفس الرقم)');
+  assert.ok(light[0].indexOf('?period=') < 0,
+    'لازم نفس السلسلة الكاملة للمؤشر — نافذة مختلفة بتدي رقم مختلف');
   assert.ok(light[0].indexOf('/api/gold/history\'') < 0 &&
     light[0].indexOf("/api/gold/history'") < 0,
     'الوضع الخفيف ما بيطلبش السلسلة الكاملة');
