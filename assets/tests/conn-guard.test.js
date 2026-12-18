@@ -66,6 +66,10 @@ test('poll الأسعار مايشتغلش إلا لما يكون فيه حاج�
     'لازم نقف الـpoll لما التبويب مخفي');
   assert.ok(vis[0].indexOf('live-price-') >= 0,
     'لازم نقف الـpoll لما جدول المحرك مش ظاهر');
+  assert.ok(vis[0].indexOf('getBoundingClientRect') >= 0,
+    'العنصر موجود في الـDOM مش معناه ظاهر ⇒ لازم نقيس الارتفاع');
+  assert.ok(vis[0].indexOf("display === 'none'") >= 0,
+    'لازم نفحص الأب المتخفي (جدول المحرك في صفحة تانية)');
   const poll = c.match(/function startLivePriceUpdates\(\)\s*\{[\s\S]*?\n\}/);
   assert.ok(poll, 'مالقيناش startLivePriceUpdates');
   assert.ok(poll[0].indexOf('enginePricesVisible()') >= 0,

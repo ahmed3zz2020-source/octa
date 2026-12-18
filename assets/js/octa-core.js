@@ -2074,7 +2074,20 @@ let livePriceInterval = null;
 function enginePricesVisible() {
   try {
     if (document.hidden) return false;
-    return !!document.querySelector('[id^="live-price-"]');
+    var el = document.querySelector('[id^="live-price-"]');
+    if (!el) return false;
+    /* ⛔⛔ العنصر ممكن يكون موجود في الـDOM بس **مخفي** (جدول المحرك
+       في صفحة تانية) ⇒ Element موجود ≠ ظاهر.
+       📌 القاعدة: لازم ارتفاع حقيقي + مفيش أب مخفي في السلسلة. */
+    var r = el.getBoundingClientRect();
+    if (!r || r.height <= 0) return false;
+    var p = el.parentElement;
+    while (p && p !== document.body) {
+      var st = window.getComputedStyle(p);
+      if (st && (st.display === 'none' || st.visibility === 'hidden')) return false;
+      p = p.parentElement;
+    }
+    return true;
   } catch (e) { return false; }
 }
 function startLivePriceUpdates() {
