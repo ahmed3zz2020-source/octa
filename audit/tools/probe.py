@@ -118,13 +118,17 @@ def probe_one(pw, url, label, slow=False, mobile=False, wait=9000):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("url")
-    ap.add_argument("label", default="prod")
-    ap.add_argument("mode", default="fast", choices=["fast","slow"])
+    #(label + mode اختياريين:Positionals at argparse with default are still required)
+    ap.add_argument("label", nargs="?", default="prod")
+    ap.add_argument("mode", nargs="?", default=None, choices=["fast","slow"])
     ap.add_argument("--mobile", action="store_true")
     a = ap.parse_args()
+    # "prodslow" و"slow" = شبكة ٣G · من غير وضع = سريع
+    mode = a.mode or ("slow" if a.label.startswith("prodslow") else "fast")
     res = {}
     with sync_playwright() as pw:
-        res = probe_one(pw, a.url, a.label, slow=(a.mode=="slow"), mobile=a.mobile)
+        res = probe_one(pw, a.url, a.label, slow=(mode=="slow"), mobile=a.mobile)
+    res["mode"] = mode
     print(json.dumps(res, ensure_ascii=False, indent=1))
     bad = (len(res.get("console_errors",[])) + len(res.get("pageerrors",[]))
            + len(res.get("http_ge_400",[])) + len(res.get("failed_requests",[]))

@@ -11,110 +11,110 @@
  "slowest": [
   {
    "url": "https://octashares.com/assets/js/octa-movers.js?v=202612180805",
-   "ms": 3601
+   "ms": 3483
   },
   {
    "url": "https://octashares.com/assets/js/octa-egx-names.js?v=202612180805",
-   "ms": 2927
+   "ms": 2898
+  },
+  {
+   "url": "https://octashares.com/assets/fonts/tajawal-800-lat.woff2?v=202612181407",
+   "ms": 2653
+  },
+  {
+   "url": "https://octashares.com/assets/fonts/tajawal-700-lat.woff2?v=202612181407",
+   "ms": 2600
+  },
+  {
+   "url": "https://octashares.com/assets/fonts/tajawal-700-ar.woff2?v=202612181407",
+   "ms": 2582
+  },
+  {
+   "url": "https://octashares.com/assets/fonts/tajawal-800-ar.woff2?v=202612181407",
+   "ms": 2553
+  },
+  {
+   "url": "https://octashares.com/assets/fonts/tajawal-900-lat.woff2?v=202612181407",
+   "ms": 2524
+  },
+  {
+   "url": "https://octashares.com/assets/fonts/tajawal-400-lat.woff2?v=202612181407",
+   "ms": 2504
+  },
+  {
+   "url": "https://octashares.com/assets/fonts/tajawal-400-ar.woff2?v=202612181407",
+   "ms": 2414
+  },
+  {
+   "url": "https://octashares.com/assets/fonts/tajawal-900-ar.woff2?v=202612181407",
+   "ms": 2386
   },
   {
    "url": "https://octashares.com/assets/js/octa-public-market.js?v=202612180805",
-   "ms": 2780
-  },
-  {
-   "url": "https://octashares.com/assets/fonts/tajawal-800-lat.woff2?v=202612180805",
-   "ms": 2562
-  },
-  {
-   "url": "https://octashares.com/assets/fonts/tajawal-700-lat.woff2?v=202612180805",
-   "ms": 2539
-  },
-  {
-   "url": "https://octashares.com/assets/fonts/tajawal-900-lat.woff2?v=202612180805",
-   "ms": 2530
-  },
-  {
-   "url": "https://octashares.com/assets/fonts/tajawal-800-ar.woff2?v=202612180805",
-   "ms": 2500
-  },
-  {
-   "url": "https://octashares.com/assets/fonts/tajawal-400-lat.woff2?v=202612180805",
-   "ms": 2474
+   "ms": 2370
   },
   {
    "url": "https://octashares.com/assets/js/octa-mk-scan.js?v=202612180805",
-   "ms": 2400
-  },
-  {
-   "url": "https://octashares.com/assets/fonts/tajawal-400-ar.woff2?v=202612180805",
-   "ms": 2380
-  },
-  {
-   "url": "https://octashares.com/assets/fonts/tajawal-900-ar.woff2?v=202612180805",
-   "ms": 2352
-  },
-  {
-   "url": "https://octashares.com/assets/fonts/tajawal-700-ar.woff2?v=202612180805",
-   "ms": 2265
+   "ms": 2312
   },
   {
    "url": "https://scanner.tradingview.com/egypt/scan",
-   "ms": 1993
+   "ms": 1990
   },
   {
    "url": "https://octashares.com/assets/js/octa-sectors.js?v=202612180805",
-   "ms": 1258
-  },
-  {
-   "url": "https://octashares.com/api/quotes?market=egypt",
-   "ms": 1166
+   "ms": 1140
   },
   {
    "url": "https://octashares.com/assets/octa-public-base.css?v=202612180805",
-   "ms": 1141
+   "ms": 996
+  },
+  {
+   "url": "https://octashares.com/api/quotes?market=egypt",
+   "ms": 960
   },
   {
    "url": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
-   "ms": 1060
+   "ms": 934
   },
   {
    "url": "https://octashares.com/assets/css-movers.css?v=202612180805",
-   "ms": 906
+   "ms": 789
   },
   {
    "url": "https://octashares.com/assets/octa-tokens.css?v=202612180805",
-   "ms": 760
+   "ms": 614
   },
   {
    "url": "https://octashares.com/assets/octa-logo.png",
-   "ms": 642
-  },
-  {
-   "url": "https://octashares.com/assets/css-public-market.css?v=202612180805",
-   "ms": 584
+   "ms": 495
   },
   {
    "url": "https://octashares.com/data/market_names.js",
-   "ms": 435
+   "ms": 494
+  },
+  {
+   "url": "https://octashares.com/assets/css-public-market.css?v=202612180805",
+   "ms": 408
   },
   {
    "url": "https://octashares.com/assets/octa-fonts.css?v=202612180805",
-   "ms": 380
+   "ms": 292
   },
   {
    "url": "https://octashares.com/assets/octa-logo.png",
-   "ms": 250
+   "ms": 255
   },
   {
    "url": "https://octashares.com/cdn-cgi/rum?",
-   "ms": 220
+   "ms": 229
   }
  ],
  "status": 200,
- "load_seconds": 7.14,
- "fcp": 1828,
- "domContentLoaded": 4180,
- "load": 4616,
+ "load_seconds": 6.89,
+ "fcp": 1496,
+ "domContentLoaded": 3890,
+ "load": 4382,
  "requests": 26,
  "dom": {
   "hScroll": false,
@@ -127,5 +127,6 @@
  },
  "total_requests": 26,
  "transfer_kb": 149.5,
- "screenshot": "/workspace/octa-audit/shots/prodslow.png"
+ "screenshot": "/workspace/octa-audit/shots/prodslow.png",
+ "mode": "slow"
 }

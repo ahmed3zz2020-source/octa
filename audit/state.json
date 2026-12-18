@@ -1,13 +1,13 @@
 {
   "day": 5,
-  "runs": 30,
-  "last_run": "2026-12-18T13:00:31+02:00",
+  "runs": 31,
+  "last_run": "2026-12-18T16:00:31+02:00",
   "cron_task_id": "473833588502771",
   "window": "2026-12-14..2026-12-18",
   "last_commit": "389cc66",
-  "published": "preview + prod = v=202612180805 (من غير نشر جديد — مفيش تغيير في الكود)",
+  "published": "preview + prod = v=202612181407 (نشر جديد)",
   "window_closed": true,
-  "next_step": "النافذة اتقفلت: ٣٠ جولة · ٨٦ بند · open ٠. جولة ٣٠ كانت تحقق بعد الإغلاق: الفحص الحي على الثلاثة نضيف (prod 200 · FCP ٣٣٢ms · ٠٫٩٨ ث · prod ٣G 200 · FCP ١٨٢٨ms · ٧٫١٤ ث · preview 200 · FCP ٣٦٠ms · ١٫١١ ث) · npm test ٣٥٣/٣٥٣ · node --check ٥٣ ملف · build ١٤٣ ملف · check-sync مظبوط · مصفوفة الـAPI PROBLEMS [] · مفيش بند جديد ومفيش commit. البندين المتبقيين على المضيف مش من الساندوكس (اتأكدوا تاني في جولة ٣٠): (١) حذف الكرون 473833588502771 — أداة cron_delete مش موجودة في البيئة (فهرس بحث الأدوات رجّع صفر، كتالوج الـconnector فيه ١٧ أداة مفيش cron، مفيش CLI ولا ملف cron) · (٢) تحديث agent-registry.json status=done — الملف مش موجود في أي مكان على نظام الملفات (بحث على كل المسارات) ولا في تاريخ git. لو جولة جديدة: git pull --ff-only · bash audit/restore.sh · probe prod fast/slow + preview · npm test · check-sync. ممنوع: commit efaa692 · أوزان المحرك · العتبات · أرقام الإنتاج · بيانات سوق · /api/admin/* · users.json · الباك octa-prices.",
+  "next_step": "النافذة اتقفلت: ٣١ جولة · ٨٩ بند · open ٠. جولة ٣١: اتصلح F-087 (أداة الفحص probe.py كانت بتطلب الوضع إجباري ⇒ كل أمر موثّق من غير وضع كان بيقع بـexit 2؛ بقى label و mode اختياريين والوضع بيتستنتج من الـlabel prodslow = slow). الفحص اتعاد بالأوامر الموثّقة كلها وطلع نضيف: prod 200 · FCP ٤٢٤ms · ١٫١٨ ث · ٢٦ طلب · prod ٣G 200 · FCP ١٧٨٠ms · ٧٫١١ ث · preview 200 · FCP ٦٠٨ms · ١٫٦٢ ث · صفر خطأ console في الثلاثة. الفحص الثابت: npm test ٣٥٣/٣٥٣ · node --check ٥٣ ملف · build ١٤٣ ملف · مصفوفة الـAPI PROBLEMS []. اتنشر على المعاينة والإنتاج v=202612181407 وفحص ما بعد النشر نضيف (بصمة البناء اتطابقت بعد تالت محاولة). البندين المتبقيين على المضيف مش من الساندوكس (اتأكدوا تالت في جولة ٣١): (١) حذف الكرون 473833588502771 — مفيش أداة cron_delete (فهرس الأدوات رجّع صفر لـ cron و schedule و delete و task · كتالوج الـconnector ١٧ أداة مفيش cron · مفيش CLI ولا ملف cron) · (٢) تحديث agent-registry.json status=done — الملف مش موجود على أي مسار في نظام الملفات ولا في تاريخ git. لو جولة جديدة: git pull --ff-only · bash audit/restore.sh · probe prod fast/slow + preview · npm test · check-sync. ممنوع: commit efaa692 · أوزان المحرك · العتبات · أرقام الإنتاج · بيانات سوق · /api/admin/* · users.json · الباك octa-prices.",
   "note": "audit files persisted in repo (audit/) — restore with: bash audit/restore.sh",
   "final_report": "audit/reports/FINAL-2026-12-18.md",
   "last_audit_commit": "389cc66"

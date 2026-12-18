@@ -4,10 +4,16 @@
 - النافذة: ١٤ ← ١٨ ديسمبر ٢٠٢٦ (توقيت القاهرة)
 - التكرار: كل ٣ ساعات
 - رصيد الآلي: /workspace/octa-audit/state.json
-- سجل الأخطاء: /workspace/octa-audit/LEDGER.md (٨٦ بند · صفر open)
+- سجل الأخطاء: /workspace/octa-audit/LEDGER.md (٨٩ بند · صفر open)
 - أدوات الفحص: /workspace/octa-audit/tools/ (probe.py · api-matrix.py · report.py)
 - نسخة في الريبو: audit/ (عشان تتفقدش مع تصفير الساندوكس)
 - استرجاع بعد التصفير: bash audit/restore.sh
+
+## أوامر الفحص الحي (بعد إصلاح F-087)
+- `python3 /workspace/octa-audit/tools/probe.py https://octashares.com prod` (سريع)
+- `python3 /workspace/octa-audit/tools/probe.py https://octashares.com prodslow slow` (٣G)
+- `python3 /workspace/octa-audit/tools/probe.py https://octa-preview.ahmed3zz2020.workers.dev preview`
+- الوضع دلوقتي اختياري (nargs="?") وبيتستنتج من الـlabel · لو ظهر exit 2 ⇒ الأداة قديمة، استرجع بـ bash audit/restore.sh
 
 ## الإنتاج والمعاينة
 - الإنتاج: https://octashares.com
