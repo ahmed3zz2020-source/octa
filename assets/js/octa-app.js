@@ -175,6 +175,11 @@ async function fetchRetry(url, opts, tries){
 if (typeof window !== 'undefined'){
   setInterval(function () {
   try {
+  /* ⭐⭐⭐ ١٨ ديسمبر ٢٠٢٦ — F-091 — بلا جلسة ⇒ متكررش البناء
+     📌 المسارات المحمية (داشبورد + تكر + رانك) بترجع 401 من غير توكن
+     📌   ⇒ كل ٨ ثواني طلبات ضايعة لزائر مش مسجّل.
+     📌 بعد الدخول (octa:authed) المراقب بيرجع يشتغل لوحده. */
+  try { if (typeof window.octaHasSession === 'function' && !window.octaHasSession()) return; } catch (e) { }
   /* ⛔ ١٦ ديسمبر ٢٠٢٦ — ⭐⭐⭐ الخلل ده كان بيكسر فلتر المحفظة وفرص الأذرع
      📌 السبب: المراقب ده بيعيد بناء ذراع **السوق** (مؤشرات السوق المصري)
        في #armBody — والحاوية دي **مشتركة بين كل الأذرع**!

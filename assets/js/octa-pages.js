@@ -2209,6 +2209,8 @@ function buildOctaVerdictCard(d, results) {
    📌 ✅ الحل: لو التيكر خلص فاشل ⇒ نعيد armMarket بعد ٨ ثواني
      (لحد ٨ محاولات) ⇒ أول ما الداتا توصل الكارت يتحدّث لوحده. */
 let _armMarketRetry = 0;
+/* ⭐ ١٨ ديسمبر ٢٠٢٦ — F-091: سقف ٨ محاولات (زي التعليق «لحد ٨ محاولات») */
+const ARM_MARKET_MAX_RETRY = 8;
 let _armMarketBusy = false;
 async function armMarket(box) {
   if (_armMarketBusy) return;
@@ -2240,6 +2242,16 @@ async function _armMarketRun(box) {  const [d, tk, rank] = await Promise.all([
     || !!(rank && rank.results && rank.results.length);
   if (!_mhas) {
   box.innerHTML = marketLockedHTML();
+  /* ⭐⭐⭐ ١٨ ديسمبر ٢٠٢٦ — F-091 — سقف إعادة البناء التلقائي
+     📌 السبب (مقيس على الإنتاج): armMarket كان بيعيد بناء نفسه **كل ٧
+       ثواني للأبد** طالما الداتا فاضية ⇒ زائر بلا جلسة = ٣ طلبات
+       (داشبورد + تكر + رانك) كل ٧ ثواني + console noise + استنزاف
+       بيانات/بطارية الموبايل.
+     📌 ✅ الحل: (١) من غير جلسة ⇒ متحاولش خالص (المسار محمي وهرجع
+       401)، (٢) مع جلسة ⇒ سقف ٨ محاولات (زي التعليق فوق) وبعدها وقف. */
+  try { if (typeof window.octaHasSession === 'function' && !window.octaHasSession()) return; } catch (e) { }
+  if (_armMarketRetry >= ARM_MARKET_MAX_RETRY) return;
+  _armMarketRetry++;
   setTimeout(function () { try { if (typeof armMarket === 'function') armMarket(box); } catch (e) { } }, 7000);
   return;
   }

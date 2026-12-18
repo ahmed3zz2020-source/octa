@@ -1182,6 +1182,9 @@
      ══════════════════════════════════════════════════════════════════ */
   function tick() {
     if (document.hidden) return;
+    /* ⭐⭐⭐ ١٨ ديسمبر ٢٠٢٦ — F-091 — بلا جلسة ⇒ المسار محمي (401)
+       ⇒ متحملشش طلب كل ٢٠ ثانية على زائر مش مسجّل. */
+    try { if (typeof window.octaHasSession === 'function' && !window.octaHasSession()) return; } catch (e) { }
     getSignal().then(function (s) { injectIntoCard(s); })
       .catch(function () { /* ما نكسرش الصفحة لو السيرفر واقع */ });
   }
@@ -1204,6 +1207,13 @@
       });
       mo.observe(document.body, { childList: true, subtree: true });
     } catch (e) {}
+    /* ⭐⭐⭐ ١٨ ديسمبر ٢٠٢٦ — F-091 — بعد الدخول ⇒ جيب الكارت فورًا
+       (من غير ما تستنى دورة الـpoll). */
+    try {
+    document.addEventListener('octa:authed', function () {
+      setTimeout(function () { try { tick(true); } catch (e) { } }, 150);
+    });
+    } catch (e) { }
     window.openGoldIntel = openGold;
     /* 🏦 فتح المودال على تبويب الادخار (كارت «ذهب/الجرام») */
     window.openGoldSavings = function () { openGold('save'); };

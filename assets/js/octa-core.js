@@ -741,6 +741,17 @@ document.addEventListener('octa:authed', function () {
   setTimeout(function () {
   try {
   const cur = (typeof currentPage !== 'undefined' && currentPage) || OS_NAV.get();
+  /* ⭐⭐⭐ ١٨ ديسمبر ٢٠٢٦ — F-091 — شغّل المحرك بعد الدخول
+     📌 السبب: قبل الدخول المسار محمي وبيرجع 401 ⇒ متحاولش يبقى (F-091).
+     📌   فلو المستخدم قاعد على صفحة «المحرك» وسجّل دخوله ⇒ لازم
+     📌   التحليل يتطلب من جديد، وإلا الصفحة تفضل فاضية.
+     📌 ✅ الحل: نعيد تهيئة المحرك مرة واحدة هنا (زي باقي الـpages). */
+  try {
+  if (cur === 'engine') {
+  if (typeof renderEngine === 'function') renderEngine();
+  if (typeof loadEngineTVWidgets === 'function') loadEngineTVWidgets(currentEngineSymbol);
+  }
+  } catch (e) { }
   if (!cur || cur === OS_NAV_HOME) return;
   octaPageInit(cur);
   } catch (e) { console.warn('authed init:', e.message); }
@@ -1850,6 +1861,14 @@ document.addEventListener('click', e => {
 
 // ============ 🐙 OCTA ANALYSIS ENGINE ============
 let AI_LOADING = false;
+/* ⛔⛔ ١٨ ديسمبر ٢٠٢٦ — F-091 — سقف إعادة المحاولة (مرة واحدة بس)
+   📌 السبب (مقيس على الإنتاج): التعليق تحت بيقول «retry مرة واحدة بعد
+     3 ثواني» بس الكود كان بيعيد الجدولة **للأبد** ⇒ كل فشل = محاولة
+     جديدة ⇒ زائر بلا جلسة = ~٢٠ طلب /api/analyze كل ٣٠ ثانية (401).
+   📌 ✅ الحل: عدّاد لكل رمز + سقف محاولة واحدة (زي التعليق بالظبط). */
+let _aiRetryFor = '';
+let _aiRetryCount = 0;
+const AI_RETRY_MAX = 1;
 
 function renderAiLoading(code) {
   const barsEl = document.getElementById('engineBars');
@@ -1865,9 +1884,16 @@ function renderAiLoading(code) {
   if (dec) dec.innerHTML = '';
 }
 
-async function fetchAiAnalysis(code) {
+async function fetchAiAnalysis(code, force) {
   if (!code) return;
   if (AI_LOADING) return;
+  /* ⭐⭐⭐ ١٨ ديسمبر ٢٠٢٦ — F-091 — بلا جلسة ⇒ متحاولش خالص
+     📌 المسار محمي (401 من غير توكن) ⇒ كل محاولة = طلب ضايع
+     📌   + console noise + استنزاف بيانات الموبايل.
+     📌 بعد الدخول (حدث octa:authed) بنعيد الطلب من جديد. */
+  try { if (typeof window.octaHasSession === 'function' && !window.octaHasSession()) return; } catch (e) { }
+  if (force) { _aiRetryFor = ''; _aiRetryCount = 0; }
+  if (_aiRetryFor !== code) { _aiRetryFor = code; _aiRetryCount = 0; }
   AI_LOADING = true;
   renderAiLoading(code);
   try {
@@ -1883,15 +1909,19 @@ async function fetchAiAnalysis(code) {
   } else {
   renderAiResult(code, data);
   }
+  _aiRetryCount = 0;
   } catch (e) {
   renderAiError(code, e.message);
-  // retry مرة واحدة بعد 3 ثواني
+  // retry مرة واحدة بعد 3 ثواني — **مرة واحدة بس** (F-091: مش حلقة لا نهائية)
+  if (_aiRetryCount < AI_RETRY_MAX) {
+  _aiRetryCount++;
   setTimeout(() => {
   if (currentEngineSymbol === code && !AI_LOADING) {
   AI_LOADING = false;
   fetchAiAnalysis(code);
   }
   }, 3000);
+  }
   } finally {
   AI_LOADING = false;
   }
@@ -1906,7 +1936,7 @@ function renderAiError(code, msg) {
   <div style="font-size:1.6rem;">⚠️</div>
   <div style="color:var(--red2);font-weight:800;margin-top:8px;">تعذر تحميل تحليل AI</div>
   <div style="color:var(--muted);font-size:0.76rem;margin-top:6px;direction:ltr;">${String(msg).slice(0, 80)}</div>
-  <button onclick="AI_LOADING=false; fetchAiAnalysis('${code}')" style="margin-top:12px;background:rgba(212,175,55,0.2);color:var(--gold);padding:8px 18px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:100px;border:1px solid var(--gold);font-weight:700;font-size:0.82rem;cursor:pointer;">🔄 جرّب تاني</button>
+  <button onclick="AI_LOADING=false; fetchAiAnalysis('${code}', true)" style="margin-top:12px;background:rgba(212,175,55,0.2);color:var(--gold);padding:8px 18px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:100px;border:1px solid var(--gold);font-weight:700;font-size:0.82rem;cursor:pointer;">🔄 جرّب تاني</button>
   </div>`;
   }
   if (dec) dec.innerHTML = `<div style="text-align:center;color:var(--muted);font-size:0.8rem;padding:10px;">⏳ محرك OCTA بيحلل — استنى — استنى أو اضغط Retry</div>`;

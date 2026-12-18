@@ -16,6 +16,18 @@
   try { return localStorage.getItem('octa_token') || ''; } catch (e) { return ''; }
   }
 
+  /* ⭐⭐⭐ ١٨ ديسمبر ٢٠٢٦ — F-091 — هل المستخدم داخل ولا زائر؟
+     📌 المصدر: نفس التوكن اللي البوابة (octa-gate.js) بتقرأه بالظبط
+       ⇒ قرار واحد متسق في كل الملفات.
+     📌 ليه مهم: المسارات المحمية (/api/analyze · /api/dashboard ·
+       /api/ticker · /api/rank · /api/gold/signal) بترجع 401 من غير توكن.
+       ⇒ نداءها من زائر = طلبات ضايعة + استنزاف بطارية/بيانات الموبايل.
+     ✅ القاعدة: متطلبش مسار محمي قبل ما يكون فيه توكن؛ وبعد الدخول
+       (حدث octa:authed) بنعيد الطلب. */
+  function hasSession() {
+  try { return !!getToken(); } catch (e) { return false; }
+  }
+
   function setUser(token, user) {
   try {
   localStorage.setItem('octa_token', token);
@@ -209,6 +221,7 @@
   window.OCTAAuth = {
   user: getUser,
   token: getToken,
+  hasSession: hasSession,
   logout: clearUser,
 
   show: function (mode) {
@@ -305,6 +318,9 @@
   watchMkt(b);
   }
   };
+
+  /* ⭐ متاح للملفات التانية (octa-core · octa-pages · octa-app · octa-gold) */
+  window.octaHasSession = hasSession;
 
   /* شغّل لما الصفحة تجهز */
   if (document.readyState === 'loading') {
