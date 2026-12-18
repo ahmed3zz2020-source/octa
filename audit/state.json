@@ -1,0 +1,8 @@
+{
+  "day": 5,
+  "runs": 27,
+  "last_run": "2026-12-18T04:06:32.988803+02:00",
+  "cron_task_id": "473833588502771",
+  "window": "2026-12-14..2026-12-18",
+  "note": "audit files persisted in repo (audit/) — restore with: bash audit/restore.sh"
+}

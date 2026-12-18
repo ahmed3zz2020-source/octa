@@ -1,0 +1,109 @@
+# سجل أخطاء OCTA — ملف الأخطاء هو مصدر الحقيقة
+
+آخر تحديث: جولة ٢٧ (١٨ ديسمبر ٢٠٢٦) · مرجع النسخة: 6fa493b + commit الجولة ٢٧
+البنية: البند | الحالة | الوصف | الدليل | الـcommit
+
+الحالات: fixed = اتصلح في commit · verified = اتراجع على النسخة الحيّة · skipped = خارج النطاق أو مفيش وصف · blocked = القرار في الباك octa-prices
+
+## ملخص
+- إجمالي البنود: ٨٢
+- open: ٠
+- fixed: ٧١
+- verified: ٣
+- skipped: ٦
+- blocked: ٢
+
+تصحيح جولة ٢٧: يوميات الجولات ٢٣ و ٢٥ كانت بتعدّي F-009 و F-015..F-018 و
+F-034..F-036 على إنها skipped، لكن git بيبيّن commit لكل واحد فيهم
+(f132865 · feaac5d · 830b084 · c17a722) ⇒ اتصنّفت fixed هنا.
+كل بنود fixed اتراجع على النسخة الحيّة في جولات ١٩..٢٧ (صفر أخطاء console).
+
+## ١٤ ديسمبر ٢٠٢٦
+- F-001 | fixed | فقاعة الشبكة (#octa-nethint) كانت بتغطي الشعار والبحث | assets/octa.css:7450 | f132865
+- F-002 | fixed | مهلة fetchRetry ثابتة ٩ ث كانت بتقطع الطلبات التقيلة على ٣G | assets/js/octa-app.js:1044 | f132865
+- F-003 | fixed | كارت السوق كان فاضي أبيض وقت التحميل (مفيش skeleton) | assets/js/octa-pages.js | f132865
+- F-004 | fixed | الهيدر مكنش عايز safe-area ولا scroll-padding-top | assets/octa.css | f132865
+- F-005 | fixed | check-sync.sh كان بيقارن market.html بدل index.html (فرق كاذب) | check-sync.sh:57 | f132865
+- F-006 | fixed | check-sync.sh مكنش بيقارن ختم النسخة (BUILD) | check-sync.sh:120 | f132865
+- F-007 | fixed | هيدر CSP report-only كان متجاهَل + خطأ console | assets/js/octa-csp.js:12 | f132865
+- F-008 | fixed | #octa-nethint كان معرّف في css-gold.css مش octa.css | assets/css-gold.css:26 | f132865
+- F-009 | fixed | مراقبة الكارت مكنتش ترجع تصاعدي ⇒ تكرار /api/rank (٨٠٠ ك.ب) | assets/js/octa-app.js | f132865
+- F-010 | fixed | assetsFresh كانت تشيل الـquery من المسار ⇒ كاش الـedge سنة وبيقدّم نسخة قديمة | worker.js:assetsFresh | f132865
+- F-011 | fixed | ١٧ سكربت فحص pointed على chromium-1243 (مش موجود) ⇒ كل أداة كانت تقع | tools/chrome_path.py | 027f409
+- F-012 | fixed | /favicon.ico كان 404 على الإنتاج والمعاينة | worker.js (favicon route) | 027f409
+- F-013 | fixed | check-sync.sh كان بيبلّغ «فرق وهمي» على assets/js/octa-sw.js كل جولة | check-sync.sh:96 | 027f409
+
+## ١٥ ديسمبر ٢٠٢٦
+- F-014 | skipped | مفيش أي وصف له في تاريخ git ولا في اليوميات ⇒ متسجّل بلا تخمين | — | —
+- F-015 | fixed | عدّاد الصفحة العامة كان بيقول «مفيش بيانات» مع فلتر نشط (يفتكر إن السوق فاضي) | assets/js/octa-public-market.js:174 | feaac5d
+- F-016 | fixed | بيئة الاختبار في test-data-routing.js ناقصة location و window.OCTA_DIRECT ⇒ ١٥ اختبار فاشل | tools/test-data-routing.js:1 | 830b084
+- F-017 | fixed | test-index-ui.js و test-usd-ui.js بيعملوا سلسلة أخطاء مضللة ورا البوابة | tools/test-index-ui.js | 830b084
+- F-018 | fixed | محارف تالفة (U+FFFD) في تعليقات ٤ ملفات | assets/js/*.js (تعليقات) | 830b084
+- F-019 | fixed | package.json مربوط على wrangler 3.114.14 ⇒ 503 مع أي npm install | package.json:devDependencies | 6170488
+- F-020 | fixed | ٨ CSS classes مستخدمة في HTML/JS من غير أي قاعدة CSS | assets/octa.css | 6170488
+- F-021 | fixed | #intelPage كلاسه intel-page مش .page ⇒ من غير padding ولا max-width | index.html (intelPage) | 6170488
+- F-022 | fixed | أسطر فيها U+FFFD في SESSION-NOTES.md و docs/SECURITY-AUDIT.md | SESSION-NOTES.md | 6170488
+- F-023 | fixed | أزرار الصفحة العامة على الموبايل أقل من ٤٤ بكسل | assets/css-public-market.css | 6170488
+- F-024 | fixed | لوحة «فرص مبكرة» بتستخدم كلاس opp-grid والقاعدة اسمها تاني | assets/css-opps.css | 924fd40
+- F-025 | fixed | حالة تحميل الفلتر (sc-empty) من غير أي قاعدة CSS ⇒ «بنحمّل» للأبد | assets/css-screener.css | 924fd40
+- F-026 | fixed | شرائح التصفية في الصفحة العامة (pm-chip) ٤١ بكسل ⇒ تحت ٤٤ | assets/css-public-market.css | 924fd40
+- F-027 | fixed | تمرير أفقي ٤ بكسل في صفحة الشارت (ترويسة ocm-head) | assets/chart.html | 924fd40
+- F-028 | fixed | أزرار شريط التطبيق (arm-btn · tool-btn · tb-btn) ٢٤-٣٢ بكسل على الموبايل | assets/octa.css | 61e6386
+- F-029 | skipped | ٢٦ محرف تالف (U+FFFD) في أسماء القطاعات بـ data_full.json ⇒ بيانات سوق، ممنوع | octa-prices/data_full.json | —
+- F-030 | skipped | U+FFFD في private-docs/SECURITY-PLAN.md:91 ⇒ مفيش نسخة نظيفة في تاريخ git | private-docs/SECURITY-PLAN.md:91 | —
+- F-031 | fixed | شعار الصفحة العامة (pm-brand) ٣٥ بكسل ⇒ اتقفل بـ min-height: 44px | assets/css-public-market.css | 61e6386
+- F-032 | fixed | عناصر تحكم تانية في التطبيق والبوابة تحت ٤٤ بكسل على الموبايل | assets/octa.css | 61e6386
+- F-033 | fixed | ٣ كلاسات ميتة من غير قاعدة CSS (dev-hidden · ctx-us · gt-go-login) | assets/octa.css | e8b291e
+- F-034 | fixed | حقول فلترة الصفحة العامة (pmQ/pmSect/pmSort) ٤١-٤٢ بكسل ⇒ ٤٤ | assets/css-public-market.css | c17a722
+- F-035 | fixed | حقول الإدخال في التطبيق (٣٧ عنصر) ٣٦-٤٢ بكسل ⇒ ٤٤ | assets/octa.css | c17a722
+- F-036 | fixed | slider النطاق smMin ١٦ بكسل ⇒ ٤٤ مع مسار رفيع ومقبض ٢٤ | assets/octa.css | c17a722
+- F-037 | fixed | الإشارة بتنفصل عن رقمها ٣٠-٣٨ بكسل في RTL (bidi) | assets/octa.css:direction:ltr | d4f324e
+- F-038 | fixed | أرقام المحرك والمدى وتاريخ الرادار و«ثقة 85%» بتتقلب في RTL | assets/octa.css | b063bdc
+- F-039 | fixed | ٦١ عنصر لمس أقل من ٤٤ بكسل في ١٩ صفحة | assets/octa.css | d4f324e
+- F-040 | fixed | كود الـticker الميت بيندفع /api/tvquote ٤ مرات لكل فتح + ٤ أخطاء console | assets/js/octa-app.js (initHomeTicker) | d4f324e
+- F-041 | blocked | ٥٠٢ على ١٦ مسار لما التطبيق يفتح (burst ٢٠ طلب تقيل) ⇒ القرار في الباك octa-prices وممنوع الـpush | worker.js (proxy) | —
+- F-042 | verified | مربعات الاختيار 13×13 جوّه label أكبر من ٤٤ ⇒ المقاس الفعلي للّمس هو الـlabel | assets/octa.css | d4f324e
+- F-043 | verified | ترتيب الأرقام المختلفة جوّه جملة عربية (سلوك RTL طبيعي) | assets/octa.css | d4f324e
+- F-044 | fixed | ١٣ هدف لمس تحت ٤٤ بكسل (قاعدة AGENTS.md) | assets/octa.css | b2c731b
+
+## ١٦ ديسمبر ٢٠٢٦
+- F-045 | blocked | /api/auth/me بيرجع 401 ⇒ المسار expects جلسة تسجيل دخول مش توكن إدارة | worker.js (session gate) | —
+- F-046 | fixed | صفحة الشارت المستقلة (assets/chart.html): ٥ عناصر تحت ٤٤ بكسل | assets/chart.html | fb1e5e1
+- F-047 | fixed | لوجو الهيدر (octa-logo) قابل للدوس وكان ٣٠ بكسل ارتفاعا | assets/octa.css | fb1e5e1
+- F-048 | verified | كارت السوق فوق فلتر المحفظة: ذراع المحفظة فضل مكانه ١٦ ثانية بعد الفتح | assets/js/octa-app.js | 49809c5
+- F-049 | fixed | ٧ عناصر تحت ٤٤ بكسل في ٧ صفحات (شرائح المحرك · السلة · زرارا الاختيار · شرائح البحث · قائمة القطاعات · عنوان التوزيعات · رابط المصدر · حقل بحث التوزيعات) | assets/octa.css:7994 | b2c731b
+- F-050 | fixed | السيرفر المحلي (tools/devserver.py) مش بيبعت جسم الـPOST ⇒ ٤٠٥ و٥٠١ كاذبة | tools/devserver.py | 61e6386
+- F-051 | fixed | /api/gold/history (١.٦٤ م.ب) كان بيتطلب ٣ مرات ⇒ قفل الـin-flight (٤٧ ⇒ ١٤ طلب · ١٠.٨ ⇒ ٧.٤ م.ب) | assets/js/octa-gold-egy.js | f7636f9
+- F-052 | fixed | تبويب «الادخار» كان بيعيد تحميل ٤ مسارات كل فتح ⇒ كاش ٥ دقايق + قفل طلب جاري | assets/js/octa-gold-savings.js | f7636f9
+- F-053 | fixed | بوابة الـWorker كانت بتتحقق من وجود كوكي octa_token مش صحته ⇒ أي كوكي عشوائي بيعدّي | worker.js:hasSession | a8c66d8
+- F-054 | fixed | رسايل الخطأ والفاضي مكنتش جنبها سبينر تحميل بيلف للأبد | assets/js/octa-pages.js | 167e64f
+- F-055 | fixed | صفحة الأسهم كانت بتقول «جاري تحميل» للأبد (٣ قطع) | assets/js/octa-pages.js | 57869bc
+- F-056 | fixed | كلاس مفقود في زرار «ادخل بالباسورد» في البوابة (مسار ٤٠٩ «الإيميل موجود») | gate.html | 57869bc
+- F-057 | fixed | كود الشريط المتحرك الميت كان بيندفع /api/ticker كل ٦٠ ثانية | assets/js/octa-app.js (ticker) | 25b0759
+
+## ١٧ ديسمبر ٢٠٢٦
+- F-058 | fixed | خريطة الأصول/القطاعات الميتة بالكامل (٦ دوال/ثوابت + ١٤ كلاس CSS) | assets/js/octa-pages.js (buildAssetHeatmap) | 8d342e7
+- F-059 | fixed | /admin/ (بشرطة slash) كان بيرجع 404 فاضي ⇒ الصفحة الميتة | worker.js:1014 | 8bfff31
+- F-060 | fixed | /admin (من غير slash) كان بيقدّم الصفحة على المسار /admin (مسارات نسبية غلط) | worker.js:1020 | 8bfff31
+- F-061 | fixed | ٥٢ دالة JS ميتة في ١٢ ملف (≈٧٤٠ سطر) | assets/js/*.js | 8bfff31
+- F-062 | fixed | اسم كلاس تالف (.dshتAlways) في تعليق | assets/octa.css:2720 | 8bfff31
+- F-063 | fixed | assets/js/octa-indicators.js (٣٥ ك.ب · ٨٤٢ سطر) مش متحمّل في أي صفحة | (محذوف) | dff8f98
+- F-064 | fixed | halan-bridge.js (٣٢٢ سطر) جسر MCP للهالان بقى ميت | (محذوف) | dff8f98
+- F-065 | fixed | ٦٦ تعريف ميت في ٢٢ ملف (≈٤٧٣ سطر): دوال · ثوابت · window exports | assets/js/*.js | dff8f98
+- F-066 | fixed | محرف صيني في تعليق | assets/tests/agent-name-guard.test.js:30 | dff8f98
+- F-067 | fixed | محرف تالف (U+FFFD) في رسالة اختبار | assets/tests/dead-code-guard.test.js:82 | dff8f98
+- F-068 | fixed | ١١٦ كلاس ميت (٢٤٥ قاعدة CSS) في octa.css (٤١٦ ⇒ ٣٨٤ ك.ب) | assets/octa.css | 4d89bbe
+- F-069 | fixed | ١١ سطر في ٦ ملفات توثيق فيها حروف صينية/كورية متسرّبة | ARCHITECTURE.md · DOMAINS.md · docs/* | 4d89bbe
+- F-070 | fixed | background: var(--card2) من غير قيمة بديلة (--card2 في صفحات الإدارة بس) ⇒ قاعدة hover ميتة | assets/css-screener.css:444 | 0427bdc
+- F-071 | fixed | تعريفين لـ function octaEsc (٣٨٨ و ١٦٤٣) ⇒ التاني بيكتب فوق الأول بصمت | assets/js/octa-core.js:1643 | 0427bdc
+- F-072 | skipped | ٧ إيميلات مستخدمين حقيقية في mgmt/public/index.html المتتبَّع في git (الملف مش منشور · 404 على الإنتاج) | mgmt/public/index.html | —
+- F-073 | fixed | صفحة الفلتر (market.html) بتعرض «مفيش نتائج مطابقة» تحت ٤٠ سهم شغّالين ⇒ سمة hidden مكسورة | assets/css-public-market.css:127 | 6a776de
+- F-074 | fixed | نفس العيب في زر «عرض المزيد»: .pm-more { display: block } كسرت [hidden] | assets/css-public-market.css:122 | 6a776de
+- F-075 | fixed | حرفان كوريان جوّه تعليق عربي في .gitignore | .gitignore:21 | 6a776de
+- F-076 | fixed | ٣ سطور صينية/يابانية في ملفين داخل .bak | .bak/octa-armsfilter.js:214 · .bak/octa-config.js:57,59 | 6a776de
+- F-077 | fixed | جملة عربية معطوبة في لقطة Alpha (محرفان كوريان في criteria[6].what_ar) | data/alpha_snapshot.json | 64b7fb0
+- F-078 | skipped | اسم شركة كوري حقيقي في بيانات السوق السعودية (الرمز 8010) ⇒ بيانات سوق، ممنوع | data/data_markets.js | —
+- F-079 | fixed | /data/opp_snapshot.json كان بيرجع 200 على الإنتاج (١.٤٦ م.ب) + alpha_snapshot ⇒ تسريب | worker.js:1014 | 1e7f103
+- F-080 | fixed | زوج محرف U+00B7 مكان حرف عربي في ٧ مواضع (٦ تعليقات + نص بيظهر للزائر في كارت المقارنة) | assets/js/octa-app.js:1983 · assets/js/octa-core.js:1369,1410,1544,1596 · assets/octa.css:3053 · assets/octa-public-base.css:305 | 3f3aef4
+- F-081 | skipped | نفس خلل U+00B7 (١٣ زوج) في data/data_markets.js ⇒ بيانات سوق، ممنوع | data/data_markets.js | —
+- F-082 | fixed | ملف الأخطاء والأدوات بيتفقدوا مع كل تصفير ساندوكس (١٤ مرة) ⇒ اتخزّنوا في الريبو (audit/) مع سكربت استرجاع | audit/LEDGER.md · audit/restore.sh | جولة ٢٧
