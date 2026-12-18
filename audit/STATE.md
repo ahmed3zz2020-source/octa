@@ -4,16 +4,19 @@
 - النافذة: ١٤ ← ١٨ ديسمبر ٢٠٢٦ (توقيت القاهرة)
 - التكرار: كل ٣ ساعات
 - رصيد الآلي: /workspace/octa-audit/state.json
-- سجل الأخطاء: /workspace/octa-audit/LEDGER.md (٩٠ بند · صفر open)
+- سجل الأخطاء: /workspace/octa-audit/LEDGER.md (٩١ بند · صفر open)
 - أدوات الفحص: /workspace/octa-audit/tools/ (probe.py · api-matrix.py · report.py)
 - نسخة في الريبو: audit/ (عشان تتفقدش مع تصفير الساندوكس)
 - استرجاع بعد التصفير: bash audit/restore.sh
 
 ## آخر جولة
-- جولة ٣٢ (١٨ ديسمبر ٢٠٢٦ — ١٩:٠٠ القاهرة): تحقق نهائي بعد تصفير الساندوكس.
-  الفحص الحي على الأربعة (prod سريع · prod ٣G · preview · prod موبايل) نضيف · المشاية التفاعلية على الإنتاج والمعاينة نضيف.
-  الفحص الثابت: npm test ٣٥٣/٣٥٣ · node --check ٥٣ ملف · حارس المحارف ٢/٢ · build ١٤٣ ملف · مصفوفة الـAPI PROBLEMS [] · check-sync: GitHub = الإنتاج (v=202612181658).
-  مفيش تغيير في الكود ⇒ مفيش نشر · البند F-090 (المعاينة متأخرة ختم كاش عن الإنتاج) verified · F-088 و F-089 لسه blocked على المضيف.
+- جولة ٣٣ (١٨ ديسمبر ٢٠٢٦ — ٢٢:٠٠ القاهرة): إصلاح طلبات محمية بلا جلسة (F-091).
+  الاكتشاف: زائر بلا جلسة كان بيولّد طلبات محمية للأبد (~١٫٧ طلب/ثانية) بسبب إعادة محاولة لا نهائية في fetchAiAnalysis وإعادة بناء كل ٧ ثواني في armMarket ومراقب الـ٨ ثواني وكارت الذهب.
+  الإصلاح: مساعد octaHasSession() واحد في octa-auth.js يتقفل بيه كل نداء على مسار محمي من غير جلسة · سقف محاولة واحدة في fetchAiAnalysis · سقف ٨ محاولات في armMarket · إعادة تهيئة المحرك والذهب بعد octa:authed · حارس جديد (٧ اختبارات).
+  القياس: طلبات API للزائر في ٤١ ثانية ٧٥ ⇒ ٢٢ (١٠٩٫٥ ⇒ ٣٢٫١ في الدقيقة) · /api/analyze ٢٦ ⇒ ٠ · أخطاء console ٧٢ ⇒ ١٩.
+  الفحص الثابت: npm test ٣٦٠/٣٦٠ · node --check ٥٣ ملف · build ١٤٤ ملف · مصفوفة الـAPI PROBLEMS [].
+  النشر: commit 9d69824 (الكود) + ee26979 (مزامنة الختم) ⇒ المعاينة v=202612182035 · الإنتاج v=202612182037.
+  F-088 و F-089 لسه blocked على المضيف.
 ## أوامر الفحص الحي (بعد إصلاح F-087)
 - `python3 /workspace/octa-audit/tools/probe.py https://octashares.com prod` (سريع)
 - `python3 /workspace/octa-audit/tools/probe.py https://octashares.com prodslow slow` (٣G)
