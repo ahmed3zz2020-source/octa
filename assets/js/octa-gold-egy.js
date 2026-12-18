@@ -311,15 +311,30 @@
        السلسلة الكاملة) ⇒ نفس الرقم المعروض.
      📌 وسلسلة المؤشر لسنة واحدة تكفي ل ewside المقارنة. */
   function badgeLight(D) {
+    /* ⭐⭐⭐ نفس نافذة المودال **بالظبط** (١٨ ديسمبر ٢٠٢٦)
+       📌 السبب: المودال بيحسب المقارنة على commonTo = min(تاريخ الذهب،
+         آخر نقطة متاحة في المؤشر) — وسلسلة المؤشر بتنتهي ٢٩ أكتوبر
+         ⇒ النافذة بتتقفل قبل تاريخ الذهب ⇒ أي حساب بنافذة تانية
+         (زي نافذة صفّ الادخار) بيدّي رقم مختلف (١٧٫٩٪ بدل ١٧٫٢٪).
+       📌 ✅ الحل: نستخدم **نفس** دالة buildPeriods ⇒ نفس commonTo
+         ⇒ نفس النافذة ⇒ نفس الرقم للمؤشر.
+       📌 ساق الذهب: رقم «الادخار» الرسمي من الباك (نفس نافذة الباك). */
+    var periods = buildPeriods(D);
+    if (!periods || !periods.length) return null;
+    var one = null;
+    for (var i = 0; i < periods.length; i++) {
+      if (periods[i].key === '1Y') { one = periods[i]; break; }
+    }
+    if (!one) one = periods[0];
+    var e = retPct(D.egx, one.from, one.to, 'v');
+    if (!e || e.pct == null) return null;
     var rows = (D && D.savings && D.savings.rows) || [];
     var row = null;
-    for (var i = 0; i < rows.length; i++) {
-      if (Math.round(Number(rows[i].years)) === 1) { row = rows[i]; break; }
+    for (var j = 0; j < rows.length; j++) {
+      if (Math.round(Number(rows[j].years)) === 1) { row = rows[j]; break; }
     }
-    if (!row || row.nominal_pct == null || !row.from || !row.to) return null;
-    var e = retPct(D.egx, row.from, row.to, 'v');
-    if (!e || e.pct == null) return null;
-    return { gold: Number(row.nominal_pct), egx: Number(e.pct), label: 'سنة' };
+    if (!row || row.nominal_pct == null) return null;
+    return { gold: Number(row.nominal_pct), egx: Number(e.pct), label: one.label };
   }
 
   /* ══════════════════════════════════════════════════════════

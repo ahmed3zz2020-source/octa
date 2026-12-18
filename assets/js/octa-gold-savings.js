@@ -302,7 +302,7 @@
     if (libP) return libP;
     libP = new Promise(function (res, rej) {
       var s = document.createElement('script');
-      s.src = 'assets/js/vendor/lightweight-charts.standalone.production.js?v=202612180220';
+      s.src = 'assets/js/vendor/lightweight-charts.standalone.production.js?v=202612180230';
       s.onload = function () { res(window.LightweightCharts); };
       s.onerror = function () { rej(new Error('lib')); };
       document.head.appendChild(s);
