@@ -1,10 +1,11 @@
 {
   "day": 5,
   "runs": 28,
-  "last_run": "2026-12-18T07:35:00.662594+02:00",
+  "last_run": "2026-12-18T07:37:15.676169+02:00",
   "cron_task_id": "473833588502771",
   "window": "2026-12-14..2026-12-18",
   "last_commit": "5a51d74",
   "next_step": "مفيش بنود open. آخر شغل: F-085 (payload تحليل المؤشر) اتقاس واتسجّل skipped مع السبب، والتعليق القديم في octa-gold-egy.js اتصحح في 5a51d74 واتنشر (preview v=202612180534 · prod v=202612180534). أولوية الجولة الجاية: الفحص الحي (prod fast/slow + preview) + npm test + check-sync. لو ظهر خطأ في كارت أعلى 10 أو في التحميل ⇒ صوّره بـprobe على /tools بجلسة، مش على market.html. خلي بالك: ما تطلبش /api/indices/EGX30/analysis?period=1Y في الوضع الخفيف — بغيّر رقم الميزان في الكارت (١٧٫٣٪ بدل ١٧٫٢٪).",
-  "note": "audit files persisted in repo (audit/) — restore with: bash audit/restore.sh"
+  "note": "audit files persisted in repo (audit/) — restore with: bash audit/restore.sh",
+  "final_report": "audit/reports/FINAL-2026-12-18.md"
 }
