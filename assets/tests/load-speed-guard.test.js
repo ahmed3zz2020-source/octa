@@ -94,3 +94,24 @@ test('حارس الشاشة البيضاء ما يحكمش قبل ما الصف�
   assert.ok(m[0].indexOf('readyState') >= 0,
     'لازم نستنى readyState === complete قبل ما نحمّل المستخدم');
 });
+
+/* ═══ 7) ما نطلبش داتا لصفحة مش مفتوحة ═══ */
+test('أسعار المحرك ما تتحمّلش وقت فتح الموقع (المحرك مخفي)', () => {
+  const c = read('assets/js/octa-core.js');
+  const fn = c.match(/function startEnginePriceAutoRefresh\(\)\s*\{[\s\S]*?\n\}/);
+  assert.ok(fn, 'مالقيناش startEnginePriceAutoRefresh');
+  const first = fn[0].indexOf('fetchLivePrices()');
+  const guard = fn[0].indexOf('enginePricesVisible()');
+  assert.ok(guard >= 0, 'لازم فحص enginePricesVisible جوّه الدالة');
+  assert.ok(guard < first,
+    'أول طلب للأسعار لازم يكون بعد فحص enginePricesVisible '
+    + '(وإلا /api/prices = ٧٦٥ ك.ب بيقف قدّام كل طلبات الصفحة)');
+});
+
+test('كارت «أعلى 10» بيتأخر ⇒ داتا الذهب تطلع الأول', () => {
+  const c = read('assets/js/octa-core.js');
+  const fn = c.match(/function renderHome\(\)\s*\{[\s\S]*?\n\}/);
+  assert.ok(fn, 'مالقيناش renderHome');
+  assert.ok(/setTimeout\(\s*function \(\) \{ renderTopMovers\(\); \}/.test(fn[0]),
+    'لازم نأجّل أول نداء لـrenderTopMovers (داتا الذهب فوق خط الطي)');
+});

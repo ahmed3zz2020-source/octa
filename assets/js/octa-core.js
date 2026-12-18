@@ -2049,13 +2049,24 @@ function updateTablePrices() {
 
 // Auto-refresh كل 5 دقايق + لما المستخدم يفتح المحرك
 function startEnginePriceAutoRefresh() {
-  fetchLivePrices().then(() => {
-  updateTablePrices();
-  // ⭐ ١٨ ديسمبر ٢٠٢٦ —Refresh every 5 minutes (بس لما جدول المحرك يكون ظاهر)
+  /* ⭐⭐⭐ ١٨ ديسمبر ٢٠٢٦ — ⭐⭐⭐ ما نطلبش الأسعار لو جدول المحرك مخفي
+  📌 السبب (مقيس): أول نداء كان بيطلب /api/prices = ٧٦٥ ك.ب خام
+  📌   (١٠٤ ك.ب مضغوطة) + ~٢٫٥ ثانية شغل على الباك (gunicorn عامل
+  📌   واحد) ⇒ الطلب ده كان **بيقف قدّام** كل طلبات الصفحة — بما فيها
+  📌   داتا كارت الذهب اللي فوق خط الطي.
+  📌 ✅ الحل: نفس شرط الـpoll (enginePricesVisible) ⇒ نطلب بس لو
+  📌   الجدول ظاهر فعلاً.
+  📌 ⛔ ولما المستخدم يفتح صفحة المحرك ⇒ openEngine() بتطلبها لوحدها. */
+  try {
+  // ⭐ ١٨ ديسمبر ٢٠٢٦ — Refresh every 5 minutes (بس لما جدول المحرك يكون ظاهر)
   setInterval(() => {
   if (!enginePricesVisible()) return;
   fetchLivePrices().then(() => updateTablePrices());
   }, 5 * 60 * 1000);
+  } catch (e) { }
+  if (!enginePricesVisible()) return;
+  fetchLivePrices().then(() => {
+  updateTablePrices();
   });
 }
 
@@ -2422,7 +2433,16 @@ function renderNews() {
 
 function renderHome() {
   // 1) Top Movers (gainers by default)
-  switchTMPeriod(TM_PERIOD);
+  /* ⭐⭐⭐ ١٨ ديسمبر ٢٠٢٦ — ⭐ كارت «أعلى 10» يتأخر ١٫٥ ثانية
+  📌 السبب (مقيس): /api/prices = ٧٦٥ ك.ب بياخد ~٢٫٥ ثانية على الباك
+  📌   (gunicorn عامل واحد) ⇒ وهو **أول** طلب بيترفع ⇒ كل الطلبات
+  📌   اللي بعده (منها داتا الذهب فوق خط الطي) بتستنى وراه.
+  📌 ✅ الحل: نأجّله ١٫٥ ثانية ⇒ داتا الذهب بتطلع الأول.
+  📌 ⛔ الكارت تحت خط الطي على الموبايل ⇒ التأخير مش محسوس. */
+  switchTMPeriod(TM_PERIOD, true);
+  try {
+  setTimeout(function () { renderTopMovers(); }, 1500);
+  } catch (e) { }
   if (typeof TM_INTERVAL !== 'undefined') clearInterval(TM_INTERVAL);
   TM_INTERVAL = setInterval(renderTopMovers, 30000);
   // 2) Sector Heatmap
@@ -2471,11 +2491,12 @@ function toggleTMCard() {
   if (chev) chev.textContent = '▾';
 }
 
-function switchTMPeriod(p) {
+function switchTMPeriod(p, skipFetch) {
   TM_PERIOD = p;
   document.querySelectorAll('.tm-period').forEach(b => {
   b.classList.toggle('active', b.dataset.period === p);
   });
+  if (skipFetch) return;
   renderTopMovers();
 }
 
@@ -2510,6 +2531,20 @@ function tmRow(s, i, side) {
   </div>`;
 }
 
+/* ⭐ ١٨ ديسمبر ٢٠٢٦ — حالة السوق من الساعة المحلية (من غير /api/prices) */
+function tmPhaseLocal() {
+  try {
+  if (window.EGXClock && typeof window.EGXClock.state === 'function') {
+  if (window.EGXClock.weekend && window.EGXClock.weekend()) return 'weekend';
+  var st = window.EGXClock.state();
+  if (st && st.open) return 'open';
+  if (st && st.t === 'قبل الافتتاح') return 'pre';
+  return 'closed';
+  }
+  } catch (e) { }
+  return '';
+}
+
 async function renderTopMovers() {
   const g = document.getElementById('tm-gainers-list');
   const l = document.getElementById('tm-losers-list');
@@ -2520,12 +2555,37 @@ async function renderTopMovers() {
   l.innerHTML = loading;
 
   try {
+  let gainers = [], losers = [], phase = '', lastUpdate = null;
+
+  if (TM_PERIOD === 'change') {
+  /* ⭐⭐⭐ ١٨ ديسمبر ٢٠٢٦ — ⭐⭐⭐ فترة «يوم» من /api/rank (صفر بايتات زيادة)
+  📌 السبب (مقيس على الإنتاج): /api/prices = ٧٦٥ ك.ب خام (١٠٤ ك.ب
+  📌   مضغوطة) + ~٢٫٥ ثانية شغل على الباك (gunicorn عامل واحد)
+  📌   ⇒ الطلب ده كان بيقف قدّام **كل** طلبات الصفحة (ومنها داتا
+  📌   كارت الذهب اللي فوق خط الطي).
+  ✅ الحل: نستخدم /api/rank?limit=400 — وهو **نفس** الطلب اللي
+  📌   الصفحة الرئيسية بتحمّله (ومتخزّن في كاش الـAPI) ⇒ صفر بايتات
+  📌   زيادة + صفر شغل زيادة على الباك.
+  📌 ⛔ الفترات الأطول (أسبوع · شهر · ٣ شهور …) لسه من /api/prices
+  📌   وبتتحمّل بس لما المستخدم يختار الفترة (مش وقت الفتح).
+  📌 ⛔ حالة السوق (مفتوح/مقفول) بقت من الساعة المحلية (EGXClock)
+  📌   ⇒ مش محتاجين /api/prices أصلاً. */
+  const rr = await fetch(OCTA_API + '/api/rank?limit=400');
+  const j = await rr.json();
+  const rows = (j && j.results) || [];
+  const valid = rows.filter(s => s && s.change != null && !isNaN(Number(s.change)));
+  const desc = valid.slice().sort((a, b) => Number(b.change) - Number(a.change));
+  gainers = dedupe(desc.slice(0, 10));
+  losers = dedupe(desc.slice(-10).reverse());
+  phase = tmPhaseLocal();
+  lastUpdate = new Date().toISOString();
+  } else {
   const res = await fetch(OCTA_API + '/api/prices?_=' + Date.now());
   const data = await res.json();
   const tm = (data.top_movers || {})[TM_PERIOD];
 
-  let gainers = dedupe(tm?.gainers);
-  let losers = dedupe(tm?.losers);
+  gainers = dedupe(tm?.gainers);
+  losers = dedupe(tm?.losers);
 
   // fallback: نحسب من egx30 لو الـ API لسه ما حسبش الفترة دي
   if (!gainers.length && data.egx30?.length) {
@@ -2539,14 +2599,17 @@ async function renderTopMovers() {
   losers = dedupe(desc.slice(-10).reverse());
   }
   }
+  phase = data.market_phase;
+  lastUpdate = data.lastUpdate;
+  }
 
   // الوقت والحالة فوق
   const timeEl = document.getElementById('tm-time');
   const phEl = document.getElementById('tm-phase');
-  if (phEl) phEl.textContent = TM_PHASE[data.market_phase] || '⏳';
+  if (phEl) phEl.textContent = TM_PHASE[phase] || '⏳';
   if (timeEl) {
-  timeEl.textContent = data.lastUpdate
-  ? 'آخر تحديث ' + new Date(data.lastUpdate).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
+  timeEl.textContent = lastUpdate
+  ? 'آخر تحديث ' + new Date(lastUpdate).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
   : '—';
   }
 
@@ -2701,8 +2764,16 @@ document.addEventListener('DOMContentLoaded', () => {
   renderEngineStocksTable();
   startEnginePriceAutoRefresh();
   startLivePriceUpdates();
-  // تحديث أولي فوري
-  setTimeout(() => refreshLivePrices(), 1000);
+  /* ⭐⭐⭐ ١٨ ديسمبر ٢٠٢٦ — ⭐ التحديث الأوّلي بيستنى الجدول يبان
+  📌 السبب (مقيس): السطر ده كان بيعمل /api/prices (٧٦٥ ك.ب خام ·
+  📌   ١٠٤ ك.ب مضغوطة) + ~٢٫٥ ثانية على الباك **وقت الفتح** —
+  📌   من غير ما حد يكون فتح صفحة المحرك أصلاً.
+  ✅ الحل: نفس شرط الـpoll (enginePricesVisible) ⇒ الطلب يطلع بس
+  📌   لو جدول المحرك ظاهر فعلاً؛ ولما المستخدم يفتح سهم ⇒
+  📌   analyzeStock() بتطلب الأسعار لوحدها. */
+  setTimeout(function () {
+  try { if (enginePricesVisible()) refreshLivePrices(); } catch (e) { }
+  }, 1000);
 });
 
 // ============================================
