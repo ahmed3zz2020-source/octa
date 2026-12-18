@@ -10,100 +10,100 @@
  "failed_requests": [],
  "slowest": [
   {
-   "url": "https://octashares.com/assets/js/octa-movers.js?v=202612180805",
-   "ms": 3483
+   "url": "https://octashares.com/assets/js/octa-movers.js?v=202612181407",
+   "ms": 3572
   },
   {
-   "url": "https://octashares.com/assets/js/octa-egx-names.js?v=202612180805",
-   "ms": 2898
+   "url": "https://octashares.com/assets/js/octa-egx-names.js?v=202612181407",
+   "ms": 3104
   },
   {
    "url": "https://octashares.com/assets/fonts/tajawal-800-lat.woff2?v=202612181407",
-   "ms": 2653
+   "ms": 2662
   },
   {
    "url": "https://octashares.com/assets/fonts/tajawal-700-lat.woff2?v=202612181407",
-   "ms": 2600
+   "ms": 2609
+  },
+  {
+   "url": "https://octashares.com/assets/js/octa-public-market.js?v=202612181407",
+   "ms": 2605
   },
   {
    "url": "https://octashares.com/assets/fonts/tajawal-700-ar.woff2?v=202612181407",
-   "ms": 2582
+   "ms": 2593
   },
   {
    "url": "https://octashares.com/assets/fonts/tajawal-800-ar.woff2?v=202612181407",
-   "ms": 2553
+   "ms": 2563
   },
   {
    "url": "https://octashares.com/assets/fonts/tajawal-900-lat.woff2?v=202612181407",
-   "ms": 2524
-  },
-  {
-   "url": "https://octashares.com/assets/fonts/tajawal-400-lat.woff2?v=202612181407",
-   "ms": 2504
+   "ms": 2533
   },
   {
    "url": "https://octashares.com/assets/fonts/tajawal-400-ar.woff2?v=202612181407",
-   "ms": 2414
+   "ms": 2481
   },
   {
-   "url": "https://octashares.com/assets/fonts/tajawal-900-ar.woff2?v=202612181407",
-   "ms": 2386
+   "url": "https://octashares.com/assets/fonts/tajawal-400-lat.woff2?v=202612181407",
+   "ms": 2480
   },
   {
-   "url": "https://octashares.com/assets/js/octa-public-market.js?v=202612180805",
+   "url": "https://octashares.com/assets/js/octa-mk-scan.js?v=202612181407",
    "ms": 2370
   },
   {
-   "url": "https://octashares.com/assets/js/octa-mk-scan.js?v=202612180805",
-   "ms": 2312
+   "url": "https://octashares.com/assets/fonts/tajawal-900-ar.woff2?v=202612181407",
+   "ms": 2337
   },
   {
    "url": "https://scanner.tradingview.com/egypt/scan",
    "ms": 1990
   },
   {
-   "url": "https://octashares.com/assets/js/octa-sectors.js?v=202612180805",
-   "ms": 1140
+   "url": "https://octashares.com/assets/js/octa-sectors.js?v=202612181407",
+   "ms": 1258
   },
   {
-   "url": "https://octashares.com/assets/octa-public-base.css?v=202612180805",
-   "ms": 996
-  },
-  {
-   "url": "https://octashares.com/api/quotes?market=egypt",
-   "ms": 960
+   "url": "https://octashares.com/assets/octa-public-base.css?v=202612181407",
+   "ms": 1141
   },
   {
    "url": "https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092",
-   "ms": 934
+   "ms": 1053
   },
   {
-   "url": "https://octashares.com/assets/css-movers.css?v=202612180805",
+   "url": "https://octashares.com/api/quotes?market=egypt",
+   "ms": 1020
+  },
+  {
+   "url": "https://octashares.com/assets/css-movers.css?v=202612181407",
+   "ms": 906
+  },
+  {
+   "url": "https://octashares.com/assets/octa-tokens.css?v=202612181407",
    "ms": 789
   },
   {
-   "url": "https://octashares.com/assets/octa-tokens.css?v=202612180805",
-   "ms": 614
+   "url": "https://octashares.com/assets/octa-logo.png",
+   "ms": 700
   },
   {
-   "url": "https://octashares.com/assets/octa-logo.png",
-   "ms": 495
+   "url": "https://octashares.com/assets/css-public-market.css?v=202612181407",
+   "ms": 584
   },
   {
    "url": "https://octashares.com/data/market_names.js",
-   "ms": 494
+   "ms": 524
   },
   {
-   "url": "https://octashares.com/assets/css-public-market.css?v=202612180805",
-   "ms": 408
-  },
-  {
-   "url": "https://octashares.com/assets/octa-fonts.css?v=202612180805",
-   "ms": 292
+   "url": "https://octashares.com/assets/octa-fonts.css?v=202612181407",
+   "ms": 380
   },
   {
    "url": "https://octashares.com/assets/octa-logo.png",
-   "ms": 255
+   "ms": 256
   },
   {
    "url": "https://octashares.com/cdn-cgi/rum?",
@@ -111,10 +111,10 @@
   }
  ],
  "status": 200,
- "load_seconds": 6.89,
- "fcp": 1496,
- "domContentLoaded": 3890,
- "load": 4382,
+ "load_seconds": 7.04,
+ "fcp": 1660,
+ "domContentLoaded": 4006,
+ "load": 4528,
  "requests": 26,
  "dom": {
   "hScroll": false,

@@ -4,11 +4,16 @@
 - النافذة: ١٤ ← ١٨ ديسمبر ٢٠٢٦ (توقيت القاهرة)
 - التكرار: كل ٣ ساعات
 - رصيد الآلي: /workspace/octa-audit/state.json
-- سجل الأخطاء: /workspace/octa-audit/LEDGER.md (٨٩ بند · صفر open)
+- سجل الأخطاء: /workspace/octa-audit/LEDGER.md (٩٠ بند · صفر open)
 - أدوات الفحص: /workspace/octa-audit/tools/ (probe.py · api-matrix.py · report.py)
 - نسخة في الريبو: audit/ (عشان تتفقدش مع تصفير الساندوكس)
 - استرجاع بعد التصفير: bash audit/restore.sh
 
+## آخر جولة
+- جولة ٣٢ (١٨ ديسمبر ٢٠٢٦ — ١٩:٠٠ القاهرة): تحقق نهائي بعد تصفير الساندوكس.
+  الفحص الحي على الأربعة (prod سريع · prod ٣G · preview · prod موبايل) نضيف · المشاية التفاعلية على الإنتاج والمعاينة نضيف.
+  الفحص الثابت: npm test ٣٥٣/٣٥٣ · node --check ٥٣ ملف · حارس المحارف ٢/٢ · build ١٤٣ ملف · مصفوفة الـAPI PROBLEMS [] · check-sync: GitHub = الإنتاج (v=202612181658).
+  مفيش تغيير في الكود ⇒ مفيش نشر · البند F-090 (المعاينة متأخرة ختم كاش عن الإنتاج) verified · F-088 و F-089 لسه blocked على المضيف.
 ## أوامر الفحص الحي (بعد إصلاح F-087)
 - `python3 /workspace/octa-audit/tools/probe.py https://octashares.com prod` (سريع)
 - `python3 /workspace/octa-audit/tools/probe.py https://octashares.com prodslow slow` (٣G)
