@@ -24,6 +24,17 @@ def ledger_counts():
     c["total"] = sum(c.values())
     return c
 
+def _cnt(v):
+    """console_errors/console_errors ممكن تكون قائمة أو رقم (أداة measure-poll بترجع رقم) => نطبّع الاتنين."""
+    if isinstance(v, bool):
+        return 0
+    if isinstance(v, (int, float)):
+        return int(v)
+    if isinstance(v, list):
+        return len(v)
+    return 0
+
+
 def probe_summary():
     rows = []
     for f in sorted(glob.glob(os.path.join(AUDIT, "probe", "*.json"))):
@@ -38,10 +49,10 @@ def probe_summary():
             "fcp": d.get("fcp"),
             "load": d.get("load_seconds"),
             "req": d.get("total_requests"),
-            "console_errors": len(d.get("console_errors", []) or []),
-            "pageerrors": len(d.get("pageerrors", []) or []),
-            "http_ge_400": len(d.get("http_ge_400", []) or []),
-            "failed_requests": len(d.get("failed_requests", []) or []),
+            "console_errors": _cnt(d.get("console_errors")),
+            "pageerrors": _cnt(d.get("pageerrors")),
+            "http_ge_400": _cnt(d.get("http_ge_400")),
+            "failed_requests": _cnt(d.get("failed_requests")),
             "hScroll": dom.get("hScroll"),
             "dupIds": dom.get("dupIds"),
             "spinners": len(dom.get("spinners", []) or []),

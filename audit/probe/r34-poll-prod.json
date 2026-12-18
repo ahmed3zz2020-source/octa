@@ -1,0 +1,35 @@
+{
+  "label": "r34-prod",
+  "base": "https://octashares.com",
+  "status": 200,
+  "elapsed_s": 40.9,
+  "requests_total": 111,
+  "api_requests": 22,
+  "api_per_min": 32.3,
+  "api_paths": {
+    "/api/prices": 5,
+    "/api/rank": 4,
+    "/api/ticker": 3,
+    "/api/engine-weights": 3,
+    "/api/auth/me": 2,
+    "/api/health": 2,
+    "/api/track": 1,
+    "/api/dividends": 1,
+    "/api/dashboard": 1
+  },
+  "status_401": 7,
+  "status_200": 85,
+  "console_errors": 19,
+  "pageerrors": 0,
+  "console_sample": [
+    "Failed to load resource: the server responded with a status of 401 ()",
+    "Failed to load resource: the server responded with a status of 401 ()",
+    "Failed to load resource: the server responded with a status of 401 ()"
+  ],
+  "gate": {
+    "gateFound": true,
+    "gateText": "تسجيل الدخول\nأريد مساعدة\n🐙\nOCTA\n\nأخطبوط",
+    "appShell": false,
+    "pmRows": 0
+  }
+}
