@@ -1,14 +1,14 @@
 # سجل أخطاء OCTA — ملف الأخطاء هو مصدر الحقيقة
 
-آخر تحديث: جولة ٣٥ (١٩ ديسمبر ٢٠٢٦) · مرجع النسخة: bb9ed21 (جولة ٣٤ — تصحيح عدّاد البنود في التقرير النهائي) · آخر جولة: تحقق نهائي بعد إغلاق النافذة + تصحيح عدّاد التقرير النهائي
+آخر تحديث: جولة ٣٦ (١٩ ديسمبر ٢٠٢٦) · مرجع النسخة: e18b767 (جولة ٣٦ — F-094 إصلاح الفهرسة) · آخر جولة: إصلاح الفهرسة (F-094) + نشر على المعاينة والإنتاج
 البنية: البند | الحالة | الوصف | الدليل | الـcommit
 
 الحالات: fixed = اتصلح في commit · verified = اتراجع على النسخة الحيّة · skipped = خارج النطاق أو مفيش وصف · blocked = القرار في الباك octa-prices
 
 ## ملخص
-- إجمالي البنود: ٩٣
+- إجمالي البنود: ٩٤
 - open: ٠
-- fixed: ٧٧
+- fixed: ٧٨
 - verified: ٥
 - skipped: ٧
 - blocked: ٤
@@ -202,3 +202,24 @@ F-034..F-036 على إنها skipped، لكن git بيبيّن commit لكل و�
   البند الجديد: F-093 (عدّاد التقرير النهائي وSTATE.md قديم) ⇒ اتصلح · ولا إصلاح في كود الموقع
   القرار: مفيش نشر (مفيش تغيير في كود الموقع — الـbuild غيّر ختم الكاش بس ورجّعناه تاني) · F-088 و F-089 لسه blocked على المضيف (فحص متجدد: tool_search رجّع صفر لـ cron و schedule و task وللـregex cron|schedul|timer · كتالوج الـconnector ١٧ أداة كلّها وسائط/multimedia · مفيش CLI ولا ملف cron · مفيش agent-registry.json على أي مسار ولا في تاريخ git ⇒ اتعمل ملف تسليم جاهز في audit/agent-registry.json)
   الإغلاق: ٣٥ جولة · ٩٣ بند (٧٧ fixed · ٥ verified · ٧ skipped · ٤ blocked) · open صفر · آخر نشر على الإنتاج v=202612182037 (commit 9d69824) والمعاينة v=202612182035 · commit السجل والتقارير: 633c2df + ceefdc3
+
+- F-094 | fixed | الصفحة العامة (فلتر السوق) كانت محجوبة عن الفهرجة بسطر `<meta name="robots" content="noindex, nofollow">` اتزرق بالنسخ من index.html في commit 81c9210 (١٤ نوفمبر) — والرسالة بتاعته كانت عن كارت لوحة المتحرّكين ومنع الترجمة التلقائية، فيهاوش أي ذكر للفهرسة | market.html:7 | e18b767
+  الخلل: commit 81c9210 عدّل market.html و index.html مع بعض (سطر notranslate + سطر noindex) ⇒ سطر noindex اتحط على الصفحة العامة من غير سبب في الـSEO
+  التناقض اللي أثبت إن ده خطأ مش اختيار: commit 1941b25 (٩ نوفمبر · «الصفحة العامة = فلتر السوق (قرار المالك) + فهرسة جوجل») قال إن index.html هو اللي يبقى noindex · robots.txt يسمح بـ / و /market.html و /markets و /stocks وبيقول صراحة «الصفحة العامة (فلتر السوق) هي اللي بتتفهرس» · sitemap.xml بيسجّل https://octashares.com/ و https://octashares.com/markets · وبحث الويب عن octashares.com رجّع مواقع منافسة بس (openstockeg · foudalens) ⇒ لا أثر ليه على جوجل
+  الأثر: الزائر المجهول على / و /markets و /stocks و /market.html كان بياخد صفحة public محجوبة ⇒ جوجل مش هيفهرس الصفحة العامة نهائياً رغم إن robots.txt و sitemap.xml بيقولوا العكس
+  الإصلاح: market.html بقى `index, follow` + حارس جديد assets/tests/seo-robots-guard.test.js (٥ اختبارات) بيمنع رجوع الخلل وبيثبّت إن index.html يفضل noindex, follow و gate.html يفضل noindex, nofollow
+  الدليل الحي بعد النشر: الإنتاج والمعاينة بيرجعوا index, follow على / و /markets و /stocks و /market.html · /tools بيفضل noindex, follow · /gate.html بيفضل noindex, nofollow
+  قرار متعمّد: مفيش canonical جديد على market.html — الـ4 مسارات دي نفس الصفحة بالظبط والـsitemap بيسجّل جذر و /markets ⇒ تكرار المسارات زي ما هو (قرار فهرسة) · sitemap.xml و robots.txt اتسجّلوا زي ما هما (مش في نطاق التعديل)
+  ليه الفحص الحي ما كشفش: probe.py بيفحص console و pageerror و ٤٠٠+ والتمرير والـDOM — سطر robots مبيظهرش في أي منهم والصفحة بترجع 200 سليمة ⇒ لازم فحص robots/canonical منفصل
+
+- جولة ٣٦ (١٩ ديسمبر ٢٠٢٦ — ٠٥:٤٥ القاهرة · إصلاح الفهرسة F-094 + نشر) | verified | git pull Already up to date · git status فاضي ⇒ مفيش جولة تانية شغالة · HEAD = c3911f1 متزامن مع origin/main · السجل ٩٣ بند · open صفر
+  الفحص الحي قبل الإصلاح: prod سريع ٢٠٠ · FCP ١١٨٨ms · تحميل ٢٫٢٦ ث · ٢٦ طلب · prod ٣G ٢٠٠ · FCP ١٦٦٤ms · تحميل ٧٫٠٨ ث · ٢٦ طلب · preview ٢٠٠ · FCP ٦٥٦ms · تحميل ١٫٣٧ ث · ٢٤ طلب · prod موبايل ٣٩٠ ٢٠٠ · FCP ٥٢٤ms · تحميل ١٫٣١ ث · ٢٦ طلب — الأربعة بصفر خطأ console و pageerror و ٤٠٠+ و طلب فاشل
+  قياس الطلبات لزائر بلا جلسة (قبل): prod ٢٢ طلب API · ٣٢٫٣/دقيقة · /api/analyze صفر · ١٩ خطأ console ⇒ نفس أرقام F-091 ⇒ مفيش رجوع
+  الفحص الثابت قبل الإصلاح: npm test ٣٦٠/٣٦٠ · node --check ٥٣ ملف · build ١٤٤ ملف · مصفوفة الـAPI PROBLEMS [] على الإنتاج والمعاينة · check-sync: GitHub = الإنتاج (٦٨ أصل)
+  البند الجديد: F-094 (الصفحة العامة محجوبة عن الفهرسة) ⇒ اتصلح (commit e18b767) + حارس جديد ٥ اختبارات ⇒ npm test ٣٦٥/٣٦٥ · build ١٤٥ ملف (٧٫٥٥ م.ب) وحارس النشر نظيف
+  النشر: المعاينة أولاً (ختم v=202612190542 · فحص: ٢٠٠ · ٢٤ طلب · FCP ٣٦٠ms · بصمة البناء مطابقة) ⇒ بعدين الإنتاج (ختم v=202612190542 · / ٢٠٠ · /api/health ٢٠٠ · /api/rank ٤٠١ · بصمة مطابقة)
+  الفحص الحي بعد النشر: prod سريع ٢٠٠ · FCP ٣٧٦ms · تحميل ١٫١٥ ث · ٢٦ طلب · ١٤٧٫٠ ك.ب · prod ٣G ٢٠٠ · FCP ١٦٤٨ms · تحميل ٧٫٠٧ ث · ٢٦ طلب · preview ٢٠٠ · FCP ٣٦٠ms · تحميل ١٫١٤ ث · ٢٤ طلب · prod موبايل ٣٩٠ ٢٠٠ · FCP ٣٦٤ms · تحميل ١٫٠٤ ث · ٢٦ طلب — الأربعة بصفر خطأ console و pageerror و ٤٠٠+ و طلب فاشل
+  app-walk بعد النشر على الإنتاج والمعاينة: صفر خطأ (٤٠ صف · ٢٩٨ سهم · ٨٩ صاعد · ١٤٢ هابط · بحث ٣ صفوف · فلتر ١٩ · عرض المزيد ٤٠←٨٠) · measure-poll: prod ٢٢ طلب API · ٣٢٫٤/دقيقة · preview ٢٢ · ٣٢٫٤/دقيقة · /api/analyze صفر · ١٩ خطأ console ⇒ نفس أرقام F-091 ⇒ مفيش رجوع
+  مصفوفة الـAPI بعد النشر: PROBLEMS [] على الإنتاج والمعاينة
+  F-088 (حذف الكرون 473833588502771) و F-089 (agent-registry.json على المضيف) لسه blocked: tool_search رجّع صفر لـ cron و scheduled task و delete و job وللـregex cron|schedul|timer|recurring|job · كتالوج الـconnector ١٧ أداة (email_workbench_credentials ×٢ + matrix ×١٥) مفيش فيهم إدارة مهام · مفيش CLI ولا ملف cron على النظام
+  الإغلاق: ٣٦ جولة · ٩٤ بند (٧٨ fixed · ٥ verified · ٧ skipped · ٤ blocked) · open صفر · الإنتاج v=202612190542 · المعاينة v=202612190542
