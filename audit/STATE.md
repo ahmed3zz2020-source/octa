@@ -4,12 +4,22 @@
 - النافذة: ١٤ ← ١٨ ديسمبر ٢٠٢٦ (توقيت القاهرة)
 - التكرار: كل ٣ ساعات
 - رصيد الآلي: /workspace/octa-audit/state.json
-- سجل الأخطاء: /workspace/octa-audit/LEDGER.md (٩٤ بند · صفر open · آخر تحديث جولة ٤٠)
+- سجل الأخطاء: /workspace/octa-audit/LEDGER.md (٩٤ بند · صفر open · آخر تحديث جولة ٤١)
 - أدوات الفحص: /workspace/octa-audit/tools/ (probe.py · api-matrix.py · report.py)
 - نسخة في الريبو: audit/ (عشان تتفقدش مع تصفير الساندوكس)
 - استرجاع بعد التصفير: bash audit/restore.sh
 
 ## آخر جولة
+
+- جولة ٤١ (١٩ ديسمبر ٢٠٢٦ — 22:05 القاهرة): تحقق نهائي بعد تصفير الساندوكس.
+  بوتستراب كامل (نسخ الريبوين بهوية git + استرجاع السجل والأدوات بـ audit/restore.sh) · git pull ⇒ Already up to date · git status فاضي ⇒ مفيش جولة تانية شغالة · HEAD = 7bb3fce · السجل رجع ٩٤ بند · open صفر.
+  الفحص الحي: prod سريع ٢٠٠ (FCP ١٠٢٠ms · تحميل ٢٫٤٣ ث · ٢٦ طلب · ١٤٦٫٩ ك.ب) · prod على ٣G ٢٠٠ (FCP ١٥٩٦ms · تحميل ٧٫٠١ ث · ٢٦ طلب · ١٤٩٫٤ ك.ب) · preview ٢٠٠ (FCP ٤٤٤ms · تحميل ١٫١٥ ث · ٢٤ طلب · ١٤٦٫٧ ك.ب) · prod موبايل ٣٩٠ ٢٠٠ (FCP ٥٦٤ms · تحميل ١٫٣٨ ث · ٢٦ طلب · ١٤٦٫٩ ك.ب) — الأربعة بصفر خطأ console وصفر pageerror وصفر ٤٠٠+ وصفر طلب فاشل.
+  app-walk على الإنتاج والمعاينة: صفر خطأ · measure-poll: prod ٢٢ طلب API · preview ٢٢ طلب API · ١٩ خطأ console (٤٠١ المتوقّع) ⇒ نفس أرقام F-091 ⇒ مفيش رجوع.
+  الفحص الثابت: npm test ٣٦٥/٣٦٥ · node --check ٥٣ ملف · حارس المحارف ٢/٢ · build ١٤٥ ملف (٧٫٥٥ م.ب) وحارس النشر نظيف · الفرق ختم الكاش بس واترجع ⇒ مفيش تغيير في الكود · مصفوفة الـAPI PROBLEMS [] على الإنتاج والمعاينة · check-sync: GitHub = الإنتاج (٦٨ أصل · بصمة v=202612190542 مطابقة).
+  فحص إضافي: سطور robots الحية ⇒ / و /market.html و /markets و /stocks = index, follow · /tools = noindex, follow · /gate.html = noindex, nofollow (ثبات F-094) · sitemap.xml ٢٠٠ · robots.txt ٢٠٠ · /api/health ٢٠٠ · صفر محرف صيني حقيقي.
+  القرار: مفيش إصلاح في كود الموقع ولا نشر · F-088 لسه blocked على المضيف (مفيش أداة cron_delete في البيئة — قياس متجدد: tool_search صفر حتى للـregex catch-all · ١٧ أداة connector مفيش إدارة مهام · مفيش CLI ولا ملف cron).
+  الحالة: ٤١ جولة · ٩٤ بند (٧٩ fixed · ٥ verified · ٧ skipped · ٣ blocked) · open صفر · الإنتاج v=202612190542 · المعاينة v=202612190542.
+
 - جولة ٤٠ (١٩ ديسمبر ٢٠٢٦ — ١٩:٠٠ القاهرة): تحقق نهائي بعد تصفير الساندوكس.
   بوتستراب كامل (نسخ الريبوين بهوية git + استرجاع السجل والأدوات بـ audit/restore.sh) · git pull ⇒ Already up to date · git status فاضي ⇒ مفيش جولة تانية شغالة · HEAD = 261a95e · السجل رجع ٩٤ بند · open صفر.
   الفحص الحي: prod سريع ٢٠٠ (FCP ٣٩٢ms · تحميل ١٫١٣ ث · ٢٦ طلب · ١٤٦٫٩ ك.ب) · prod على ٣G ٢٠٠ (FCP ١٦٢٤ms · تحميل ٧٫٠١ ث · ٢٦ طلب · ١٤٩٫٤ ك.ب) · preview ٢٠٠ (FCP ٥٢٨ms · تحميل ١٫٣٦ ث · ٢٤ طلب · ١٤٦٫٧ ك.ب) · prod موبايل ٣٩٠ ٢٠٠ (FCP ٣٤٤ms · تحميل ١٫٠٧ ث · ٢٦ طلب · ١٤٦٫٩ ك.ب) — الأربعة بصفر خطأ console وصفر pageerror وصفر ٤٠٠+ وصفر طلب فاشل.
