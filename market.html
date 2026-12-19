@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google" content="notranslate">
-<meta name="robots" content="noindex, nofollow">
+<!-- F-094 (19 ديسمبر 2026): الصفحة العامة (فلتر السوق) بترجع تتفهرس تاني.
+     القرار: commit 1941b25 (9 نوفمبر) — الصفحة العامة = فلتر السوق + فهرسة جوجل.
+     الخلل: commit 81c9210 (14 نوفمبر) دخّل سطر noindex بالنسخ من index.html،
+     والرسالة بتاعته ما فيهاش أي ذكر للفهرسة (كانت عن كارت المتحرّkin والترجمة).
+     النتيجة: robots.txt و sitemap.xml بيقولوا إن الصفحة العامة بتتفهرس،
+     والتطبيق (index.html) هو اللي محمي — بس سطر robots كان يمنع ده فعلياً.
+     index.html بيفضل noindex, follow (قرار المالك) · gate.html بيفضل noindex, nofollow. -->
+<meta name="robots" content="index, follow">
 
 <meta name="theme-color" content="#0a1929">
 <title>OCTA — فلتر البورصة: أسعار لحظية لمصر والسعودية والإمارات وأمريكا</title>
@@ -28,11 +35,11 @@
 <meta name="twitter:description" content="مصر · السعودية · الإمارات · أمريكا — فلتر أسهم مجاني بالاسم أو الرمز.">
 <meta name="twitter:image" content="https://octashares.com/assets/og-cover.jpg">
 
-<link rel="stylesheet" href="/assets/octa-fonts.css?v=202612182037">
-<link rel="stylesheet" href="/assets/octa-tokens.css?v=202612182037">
-<link rel="stylesheet" href="/assets/octa-public-base.css?v=202612182037">
-<link rel="stylesheet" href="/assets/css-public-market.css?v=202612182037">
-<link rel="stylesheet" href="/assets/css-movers.css?v=202612182037">
+<link rel="stylesheet" href="/assets/octa-fonts.css?v=202612190541">
+<link rel="stylesheet" href="/assets/octa-tokens.css?v=202612190541">
+<link rel="stylesheet" href="/assets/octa-public-base.css?v=202612190541">
+<link rel="stylesheet" href="/assets/css-public-market.css?v=202612190541">
+<link rel="stylesheet" href="/assets/css-movers.css?v=202612190541">
 
 <!-- 🐙 بيانات عامة فقط (بدون جلسة) -->
 <!-- 🏷️ خريطة القطاعات (نفس ملف التطبيق) -->
@@ -57,9 +64,9 @@
   } catch (e) { }
 })();
 </script>
-<script defer src="/assets/js/octa-sectors.js?v=202612182037"></script>
-<script defer src="/assets/js/octa-egx-names.js?v=202612182037"></script>
-<script defer src="/assets/js/octa-mk-scan.js?v=202612182037"></script>
+<script defer src="/assets/js/octa-sectors.js?v=202612190541"></script>
+<script defer src="/assets/js/octa-egx-names.js?v=202612190541"></script>
+<script defer src="/assets/js/octa-mk-scan.js?v=202612190541"></script>
 </head>
 <body class="pm-body">
 
@@ -163,8 +170,8 @@
   <span>الأسعار من مصادر السوق العامة · التحليل والقرار بعد الدخول</span>
 </footer>
 
-<script defer src="/assets/js/octa-public-market.js?v=202612182037"></script>
-<script defer src="/assets/js/octa-movers.js?v=202612182037"></script>
+<script defer src="/assets/js/octa-public-market.js?v=202612190541"></script>
+<script defer src="/assets/js/octa-movers.js?v=202612190541"></script>
 <!-- ⭐ إخفاء شاشة التحميل: أول ما البيانات ترسم، أو بعد ٢٠ ثانية رسالة صريحة -->
 <script>
 (function () {
