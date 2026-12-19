@@ -4,12 +4,21 @@
 - النافذة: ١٤ ← ١٨ ديسمبر ٢٠٢٦ (توقيت القاهرة)
 - التكرار: كل ٣ ساعات
 - رصيد الآلي: /workspace/octa-audit/state.json
-- سجل الأخطاء: /workspace/octa-audit/LEDGER.md (٩٤ بند · صفر open · آخر تحديث جولة ٤١)
+- سجل الأخطاء: /workspace/octa-audit/LEDGER.md (٩٤ بند · صفر open · آخر تحديث جولة ٤٢)
 - أدوات الفحص: /workspace/octa-audit/tools/ (probe.py · api-matrix.py · report.py)
 - نسخة في الريبو: audit/ (عشان تتفقدش مع تصفير الساندوكس)
 - استرجاع بعد التصفير: bash audit/restore.sh
 
 ## آخر جولة
+
+- جولة ٤٢ (٢٠ ديسمبر ٢٠٢٦ — 01:٠٠ القاهرة): تحقق نهائي بعد تصفير الساندوكس.
+  بوتستراب كامل (نسخ الريبو بهوية git + استرجاع السجل والأدوات بـ audit/restore.sh) · git pull ⇒ Already up to date · git status فاضي ⇒ مفيش جولة تانية شغالة · HEAD = 026139e · السجل رجع ٩٤ بند · open صفر.
+  الفحص الحي: prod سريع ٢٠٠ (FCP ٦٩٢ms · تحميل ١٫٦٣ ث · ٢٦ طلب · ١٤٦٫٩ ك.ب) · prod على ٣G ٢٠٠ (FCP ١٦٤٤ms · تحميل ٧٫٠٧ ث · ٢٦ طلب · ١٤٩٫٤ ك.ب) · preview ٢٠٠ (FCP ٤٨٤ms · تحميل ١٫٢٨ ث · ٢٤ طلب · ١٤٦٫٦ ك.ب) · prod موبايل ٣٩٠ ٢٠٠ (FCP ٦٩٢ms · تحميل ١٫٤٥ ث · ٢٦ طلب · ١٤٧٫١ ك.ب) — الأربعة بصفر خطأ console وصفر pageerror وصفر ٤٠٠+ وصفر طلب فاشل.
+  app-walk على الإنتاج والمعاينة: صفر خطأ · measure-poll: prod ٢٢ طلب API (٣٢٫١/دقيقة) · preview ٢٢ طلب API (٣٢٫٣/دقيقة) · ١٩ خطأ console (٤٠١ المتوقّع) ⇒ نفس أرقام F-091 ⇒ مفيش رجوع.
+  الفحص الثابت: npm test ٣٦٥/٣٦٥ · node --check ٥٣ ملف · حارس المحارف ٢/٢ · grep -c '<script' index.html = ٦٠ · build ١٤٥ ملف (٧٫٥٥ م.ب) وحارس النشر نظيف · الفرق ختم الكاش بس (١٠٢ سطر) واترجع ⇒ مفيش تغيير في الكود · مصفوفة الـAPI PROBLEMS [] على الإنتاج والمعاينة · check-sync: GitHub = الإنتاج (٦٨ أصل · بصمة v=202612190542 مطابقة).
+  فحص إضافي: سطور robots الحية ⇒ / و /market.html و /markets و /stocks = index, follow · /tools = noindex, follow · /gate.html = noindex, nofollow (ثبات F-094) · sitemap.xml ٢٠٠ · robots.txt ٢٠٠ · /api/health ٢٠٠ · version.json على الإنتاج والمعاينة v=202612190542.
+  القرار: مفيش إصلاح في كود الموقع ولا نشر · F-088 لسه blocked على المضيف (مفيش أداة cron_delete في البيئة — قياس متجدد في جولة ٤٢: tool_search صفر نتيجة حتى للـregex catch-all · ١٧ أداة connector مفيش إدارة مهام · مفيش port ولا ملف cron).
+  الحالة: ٤٢ جولة · ٩٤ بند (٧٩ fixed · ٥ verified · ٧ skipped · ٣ blocked) · open صفر · الإنتاج v=202612190542 · المعاينة v=202612190542 · التقرير النهائي audit/reports/FINAL-2026-12-18.md.
 
 - جولة ٤١ (١٩ ديسمبر ٢٠٢٦ — 22:05 القاهرة): تحقق نهائي بعد تصفير الساندوكس.
   بوتستراب كامل (نسخ الريبوين بهوية git + استرجاع السجل والأدوات بـ audit/restore.sh) · git pull ⇒ Already up to date · git status فاضي ⇒ مفيش جولة تانية شغالة · HEAD = 7bb3fce · السجل رجع ٩٤ بند · open صفر.

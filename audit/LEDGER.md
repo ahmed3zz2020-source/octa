@@ -1,6 +1,6 @@
 # سجل أخطاء OCTA — ملف الأخطاء هو مصدر الحقيقة
 
-آخر تحديث: جولة ٣٨ (١٩ ديسمبر ٢٠٢٦) · مرجع النسخة: e18b767 (جولة ٣٦ — F-094 إصلاح الفهرسة) · آخر جولة: تحقق نهائي — مفيش إصلاح ولا نشر (النافذة مقفولة)
+آخر تحديث: جولة ٤٢ (٢٠ ديسمبر ٢٠٢٦) · مرجع النسخة: e18b767 (جولة ٣٦ — F-094 إصلاح الفهرسة) · آخر جولة: تحقق نهائي — مفيش إصلاح ولا نشر (النافذة مقفولة)
 البنية: البند | الحالة | الوصف | الدليل | الـcommit
 
 الحالات: fixed = اتصلح في commit · verified = اتراجع على النسخة الحيّة · skipped = خارج النطاق أو مفيش وصف · blocked = القرار في الباك octa-prices
@@ -8,10 +8,10 @@
 ## ملخص
 - إجمالي البنود: ٩٤
 - open: ٠
-- fixed: ٧٨
+- fixed: ٧٩
 - verified: ٥
 - skipped: ٧
-- blocked: ٤
+- blocked: ٣
 
 تصحيح جولة ٢٧: يوميات الجولات ٢٣ و ٢٥ كانت بتعدّي F-009 و F-015..F-018 و
 F-034..F-036 على إنها skipped، لكن git بيبيّن commit لكل واحد فيهم
@@ -137,7 +137,7 @@ F-034..F-036 على إنها skipped، لكن git بيبيّن commit لكل و�
 - F-088 | blocked | حذف كرون المراجعة (المعرّف 473833588502771) بعد إغلاق النافذة ⇒ لسه مفيش أداة cron_delete في البيئة (قياس جولة ٣٩: tool_search رجّع صفر نتيجة لكل استعلام cron و schedule و delete و job وللـregex catch-all «.» ⇒ فهرس الأدوات نفسه مش متاح في الساندوكس · الكتالوج الكامل للـconnector ١٧ أداة مع partial=false و provider_failures=[] ⇒ مفيش إدارة مهام · mcode-tools مفيهوش غير auth و connector و get-asset-url و upload-temp-url · مفيش CLI اسمه mavis على المضيف · مفيش port مفتوح ولا socket ولا API محلية للمنصة · المجلد الوحيد في /etc/cron.d فيه e2scrub_all بس وهو debian افتراضي) | (على المضيف) | — · قياس جولة ٤٠: tool_search رجّع صفر نتيجة لكل استعلام (cron · cron_delete · schedule · task · والـregex catch-all «.») ⇒ فهرس الأدوات نفسه مش متاح · الاستعلام بالكلمات المفتاحية في كتالوج الـconnector (cron و schedule و job و timer) ⇒ مصفوفة فاضية مع partial=false · مفيش port محلي (3000/5000/8080/9000/7860 كلهم 000) ولا socket · مفيش مجلد cron غير /etc/cron.d وفيه e2scrub_all بس · نص المعرّف 473833588502771 طلع في ملفات السجل بتاعي فقط ⇒ الكرون شغّال في خادم المنصة بره الساندوكس · محتاج حد عنده وصول للمنصة.
   سبب الحجز: أداة الحذف شغالة في خادم المنصة خارج الساندوكس والساندوكس مفيهوش مسار ليها ⇒ اتسجّل blocked مش open عشان مينفعش يتقفل من جوه
   اللي اتعمله في جولة ٣٩: قياس أدق (٥ استعلامات للفهرس + الكتالوج الكامل + فحص الشبكات والمسارات) ⇒ اتأكد إن الحجز شرط المضيف مش نقص بحث · التسليم: معرّف الكرون 473833588502771 مكتوب في agent-registry.json على المضيف وفي state.json ⇒ حد عنده وصول للمنصة يحذفه
-  قياس نهائي في جولة ٣٩: بحث في كل المسارات عن نص معرّف الكرون 473833588502771 ⇒ طلع بس في ملفات السجل بتاعي (audit/LEDGER.md · audit/agent-registry.json · audit/state.json · SESSION-NOTES.md) · مفيش /var/spool/cron · المجلد الوحيد في /etc/cron.d هو e2scrub_all وهو debian افتراضي · مفيش port مفتوح ولا socket ولا API محلية للمنصة ⇒ الكرون شغّال في خادم المنصة بره الساندوكس · الطestone المتبقي: حذف 473833588502771 من لوحة المنصة أو cron_delete من session فيها الأداة
+  قياس نهائي في جولة ٣٩: بحث في كل المسارات عن نص معرّف الكرون 473833588502771 ⇒ طلع بس في ملفات السجل بتاعي (audit/LEDGER.md · audit/agent-registry.json · audit/state.json · SESSION-NOTES.md) · مفيش /var/spool/cron · المجلد الوحيد في /etc/cron.d هو e2scrub_all وهو debian افتراضي · مفيش port مفتوح ولا socket ولا API محلية للمنصة ⇒ الكرون شغّال في خادم المنصة بره الساندوكس · الطestone المتبقي: حذف 473833588502771 من لوحة المنصة أو cron_delete من session فيها الأداة · قياس جولة ٤٢ (٢٠ ديسمبر ٢٠٢٦): tool_search رجّع صفر نتيجة للاستعلام cron delete scheduled task وللـregex catch-all «.» ⇒ فهرس الأدوات نفسه مش متاح · الكتالوج الكامل للـconnector ١٧ أداة (partial=false · provider_failures=[]) والاستعلام بالكلمات cron · schedule · job · timer · delete ⇒ مصفوفة فاضية · الاستعلام بالكلمة task ⇒ ٤ أدوات توليد وفهم فيديو (matrix_submit_video_generation · matrix_query_video_generation · matrix_search_images · matrix_videos_understand) مش فيها إدارة مهام · مفيش port مفتوح · مفيش /var/spool/cron · المجلد الوحيد في /etc/cron.d هو e2scrub_all (debian افتراضي) ⇒ الكرون بره الساندوكس ومحتاج حد عنده وصول للمنصة
 
 - F-089 | fixed | تحديث agent-registry.json (status: done) ⇒ اتقفل في جولة ٣٩: الملف لقيته على المضيف في /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/octa/audit/agent-registry.json (نفس مجلد عمل المضيف اللي اتربط في الساندوكس) وهو قابل للكتابة ⇒ اتكتب فيه النسخة المتحدّثة (status: done · rounds: 39 · open_items: 0) واتحطّت كمان في الريبو audit/agent-registry.json | /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/octa/audit/agent-registry.json | 5bb357a
   سبب الفشل في الجولات اللي فاتت: البحث كان على /run و /root و /workspace و /etc و /opt و /usr/local و /home و /var/lib بس من غير ما يوصل لعمق نقطة الربط /run/csi/mount-root/nas/<id> ⇒ نتيجة «مش موجود على أي مسار» كانت نتيجة بحث ناقص مش غياب حقيقي
@@ -273,3 +273,12 @@ F-034..F-036 على إنها skipped، لكن git بيبيّن commit لكل و�
   البند الجديد: مفيش · البند اللي اتقفل: مفيش.
   القرار: مفيش إصلاح في كود الموقع ولا نشر (مفيش تغيير في الكود) · F-088 (حذف الكرون 473833588502771) لسه blocked على المضيف: قياس متجدد في جولة ٤١ — tool_search رجّع صفر نتيجة لكل استعلام (cron · cron_delete · schedule · delete job timer · والـregex catch-all «.») ⇒ فهرس الأدوات نفسه مش متاح · الكتالوج الكامل للـconnector ١٧ أداة (partial=false · provider_failures=[]) والاستعلام بالكلمات cron و schedule و job و timer ⇒ مصفوفة فاضية · الاستعلام بالكلمة task ⇒ ٤ أدوات وكلها توليد/فهم فيديو (matrix_submit_video_generation · matrix_query_video_generation · matrix_search_images · matrix_videos_understand) مش فيها إدارة مهام · mcode-tools CLI مفيهوش غير auth و connector و get-asset-url و upload-temp-url · مفيش /var/spool/cron · المجلد الوحيد في /etc/cron.d هو e2scrub_all (debian افتراضي) ⇒ الكرون بره الساندوكس ومحتاج حد عنده وصول للمنصة.
   الإغلاق: ٤١ جولة · ٩٤ بند (٧٩ fixed · ٥ verified · ٧ skipped · ٣ blocked) · open صفر · الإنتاج v=202612190542 · المعاينة v=202612190542 (commit e18b767).
+
+- جولة ٤٢ (٢٠ ديسمبر ٢٠٢٦ — 01:٠٠ القاهرة · تحقق نهائي بعد تصفير الساندوكس) | verified | الساندوكس اتصفّر ⇒ بوتستراب كامل (نسخ الريبو بهوية git + استرجاع السجل والأدوات بـ audit/restore.sh) · git pull ⇒ Already up to date · git status فاضي ⇒ مفيش جولة تانية شغالة · HEAD = 026139e · السجل رجع ٩٤ بند · open صفر.
+  الفحص الحي على الأربعة: prod سريع ٢٠٠ · FCP ٦٩٢ms · تحميل ١٫٦٣ ث · ٢٦ طلب · ١٤٦٫٩ ك.ب · prod على ٣G ٢٠٠ · FCP ١٦٤٤ms · تحميل ٧٫٠٧ ث · ٢٦ طلب · ١٤٩٫٤ ك.ب · preview ٢٠٠ · FCP ٤٨٤ms · تحميل ١٫٢٨ ث · ٢٤ طلب · ١٤٦٫٦ ك.ب · prod موبايل ٣٩٠ ٢٠٠ · FCP ٦٩٢ms · تحميل ١٫٤٥ ث · ٢٦ طلب · ١٤٧٫١ ك.ب — الأربعة بصفر خطأ console وصفر pageerror وصفر استجابة ٤٠٠ أو أعلى وصفر طلب فاشل · مفيش تمرير أفقي ولا معرّفات مكرّرة ولا spinner عالق ولا هدف لمس تحت ٤٤ بكسل.
+  المشاية التفاعلية (app-walk) على الإنتاج والمعاينة: صفر خطأ في الاتنين (٤٠ صف · ٢٩٨ سهم · ٨٩ صاعد · ١٤٢ هابط · بحث ٣ صفوف · فلتر ١٩ · عرض المزيد ٤٠←٨٠ · سمة الفاضي مخفية صح) · قياس الطلبات الدورية (measure-poll لزائر بلا جلسة في ٤٠ ثانية): prod ٢٢ طلب API (٣٢٫١/دقيقة · ١١١ طلب · ٨٥×٢٠٠ · ٧×٤٠١) · preview ٢٢ (٣٢٫٣/دقيقة · ١٠٩ · ٨٤×٢٠٠ · ٧×٤٠١) · ١٩ خطأ console (٤٠١ المتوقّع من المسارات المحمية) · صفر pageerror ⇒ نفس أرقام F-091 ⇒ مفيش رجوع ولا تسريب جديد.
+  الفحص الثابت: npm test ٣٦٥/٣٦٥ · node --check على ٥٣ ملف نضيف · حارس المحارف ٢/٢ · grep -c '<script' index.html = ٦٠ · npm run build ١٤٥ ملف (٧٫٥٥ م.ب) وحارس النشر نظيف · مقارنة الـbuild بالريبو: الفرق ١٠٢ سطر كلهم أرقام ختم الكاش (202612190542 ← 202612192301) ⇒ اترجع ⇒ مفيش تغيير في الكود · مصفوفة الـAPI PROBLEMS [] على الإنتاج والمعاينة (المسارات المحمية كلها ٤٠٤ · مفيش تسريب) · check-sync: GitHub = الإنتاج (٦٨ أصل · بصمة v=202612190542 مطابقة · صفر اختلافات).
+  فحص إضافي خارج الأدوات: سطور robots الحية ⇒ / و /market.html و /markets و /stocks = index, follow · /tools = noindex, follow · /gate.html = noindex, nofollow (ثبات F-094) · sitemap.xml ٢٠٠ · robots.txt ٢٠٠ · /api/health ٢٠٠ · version.json على الإنتاج والمعاينة v=202612190542.
+  البند الجديد: مفيش · البند اللي اتقفل: مفيش.
+  القرار: مفيش إصلاح في كود الموقع ولا نشر (مفيش تغيير في الكود) · F-088 (حذف الكرون 473833588502771) لسه blocked على المضيف: قياس متجدد في جولة ٤٢ (التفاصيل في سطر البند) · التقرير النهائي موجود بالفعل في audit/reports/FINAL-2026-12-18.md · agent-registry.json اتحدّث (status: done · rounds: ٤٢) · تقرير اليوم اتبعت لتيليجرام.
+  الإغلاق: ٤٢ جولة · ٩٤ بند (٧٩ fixed · ٥ verified · ٧ skipped · ٣ blocked) · open صفر · الإنتاج v=202612190542 · المعاينة v=202612190542 (commit e18b767).
