@@ -1,0 +1,44 @@
+{
+ "label": "r35-preview",
+ "base": "https://octa-preview.ahmed3zz2020.workers.dev",
+ "errors": [],
+ "steps": {
+  "initial_rows": 40,
+  "count_text": "298 سهم · بورصة مصر",
+  "empty_hidden_at_start": true,
+  "tabs": [
+   {
+    "tab": "الكل",
+    "rows": 40,
+    "count": "298 سهم · بورصة مصر"
+   },
+   {
+    "tab": "▲ صاعد",
+    "rows": 40,
+    "count": "89 سهم · بورصة مصر"
+   },
+   {
+    "tab": "▼ هابط",
+    "rows": 40,
+    "count": "142 سهم · بورصة مصر"
+   }
+  ],
+  "search_rows": 3,
+  "search_count": "3 سهم · بورصة مصر",
+  "empty_hidden_with_search": true,
+  "empty_text": "مفيش نتائج مطابقة\n    جرّب تغيّر البحث أو احذف الفلتر.",
+  "filter_rows": 19,
+  "filter_empty_hidden": true,
+  "filter_count": "19 سهم · بورصة مصر",
+  "more": {
+   "rows_before": 40,
+   "rows_after": 80,
+   "label": "عرض المزيد (102 باقي)",
+   "visible_before": true,
+   "visible_after": true
+  },
+  "h_scroll": false,
+  "dup_ids": [],
+  "small_targets": []
+ }
+}
