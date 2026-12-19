@@ -1,5 +1,5 @@
 {
-  "_note": "سجل الوكلاء: النسخة دي متكتبة على المضيف في /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/octa/audit/agent-registry.json (جولة ٣٩) · بند F-089 اتقفل. المتبقي على المضيف: حذف الكرون 473833588502771 (F-088).",
+  "_note": "سجل الوكلاء: النسخة دي متكتبة على المضيف في /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/octa/audit/agent-registry.json (نفس الـinode بتاع /workspace/octa/audit/agent-registry.json ⇒ أي كتابة في الريبو بتوصل المضيف) · جولة ٤٠. المتبقي على المضيف: حذف الكرون 473833588502771 (F-088).",
   "schema_hint": "متأكدينش من شكل الملف على المضيف — ده الحد الأدنى المعقول حسبInstruction: agent_name + status: done",
   "agents": [
     {
@@ -8,8 +8,8 @@
       "status": "done",
       "task": "مراجعة وإصلاح أخطاء تقنية وواجهة على octashares.com والمعاينة",
       "window": "2026-12-14..2026-12-18",
-      "rounds": 39,
-      "last_run": "2026-12-19T16:07:05+02:00",
+      "rounds": 40,
+      "last_run": "2026-12-19T19:07:22+02:00",
       "open_items": 0,
       "ledger_items": 94,
       "final_report": "audit/reports/FINAL-2026-12-18.md",
@@ -20,7 +20,7 @@
       "cron_task_id": "473833588502771",
       "cron_status": "pending_host_delete",
       "host_actions_remaining": [
-        "حذف الكرون بالمعرّف 473833588502771 (أداة cron_delete مش متاحة من جوه الساندوكس — محتاج وصول للمنصة)"
+        "حذف الكرون بالمعرّف 473833588502771 (أداة cron_delete غير متاحة من جوه الساندوكس — محتاج وصول للمنصة)"
       ],
       "registry_host_path": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/octa/audit/agent-registry.json"
     }
