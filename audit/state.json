@@ -4,12 +4,12 @@
   "last_run": "2026-12-19T04:00:37+02:00",
   "cron_task_id": "473833588502771",
   "window": "2026-12-14..2026-12-18",
-  "last_commit": "9d69824",
+  "last_commit": "633c2df",
   "published": "preview = v=202612182035 · prod = v=202612182037 (commit 9d69824) · جولة ٣٥ (تحقق): prod سريع ٢٠٠ · FCP ٥٤٠ms · ١٫٣٢ ث · ٢٦ طلب · prod ٣G ٢٠٠ · FCP ١٧٠٠ms · ٧٫١٧ ث · ٢٦ طلب · preview ٢٠٠ · FCP ٣٩٢ms · ١٫٠٧ ث · ٢٤ طلب · prod موبايل ٢٠٠ · FCP ٥٧٢ms · ١٫٤١ ث · ٢٦ طلب — الأربعة بصفر خطأ console و pageerror و ٤٠٠+ و طلب فاشل · app-walk على الإنتاج والمعاينة: صفر خطأ · قياس طلبات زائر بلا جلسة: prod ٣١٫٦/دقيقة · preview ٣١٫٤/دقيقة · /api/analyze صفر (نفس أرقام ما بعد F-091 ⇒ مفيش رجوع) · npm test ٣٦٠/٣٦٠ · node --check ٥٣ ملف · حارس المحارف ٢/٢ · build ١٤٤ ملف · مصفوفة الـAPI PROBLEMS [] · check-sync: GitHub = الإنتاج (٦٨ أصل · بصمة v=202612182037 · صفر اختلافات) · مفيش نشر (مفيش تغيير في الكود)",
   "window_closed": true,
   "next_step": "النافذة اتقفلت رسميًا (٣٥ جولة · ٩٣ بند · open ٠ · ٧٧ fixed · ٥ verified · ٧ skipped · ٤ blocked). جولة ٣٥: تحقق نهائي بعد تصفير الساندوكس — بوتستراب كامل (نسخ الريبو + استرجاع السجل بـ audit/restore.sh) · git pull Already up to date · git status فاضي · الفحص الحي على الأربعة (prod سريع + prod ٣G + preview + prod موبايل) نضيف بالكامل (صفر خطأ console · صفر pageerror · صفر ٤٠٠+ · صفر طلب فاشل · مفيش تمرير أفقي ولا spinner عالق) · app-walk على الإنتاج والمعاينة بصفر خطأ · قياس الطلبات لزائر بلا جلسة ٣١٫٦/دقيقة على الإنتاج و٣١٫٤ على المعاينة (/api/analyze صفر) ⇒ نفس أرقام F-091 ⇒ مفيش رجوع · npm test ٣٦٠/٣٦٠ · node --check ٥٣ ملف · build ١٤٤ ملف · مصفوفة الـAPI PROBLEMS [] · check-sync: GitHub = الإنتاج (v=202612182037) · البند F-093 اتصلح (عدّاد التقرير النهائي وSTATE.md كان قديم) · مفيش إصلاح في كود الموقع ولا نشر. F-088 (حذف الكرون 473833588502771) و F-089 (agent-registry.json status: done) لسه blocked على المضيف: tool_search رجّع صفر لـ cron و schedule و task وللـregex cron|schedul|timer · كتالوج الـconnector ١٧ أداة كلّها وسائط/multimedia · مفيش CLI ولا ملف cron · مفيش agent-registry.json على أي مسار في النظام ولا في تاريخ git ⇒ اتعمل ملف تسليم جاهز في audit/agent-registry.json. لو جولة جديدة: git pull --ff-only · bash audit/restore.sh · probe prod fast/slow + preview + prod --mobile · measure-poll على /tools · app-walk · npm test · node --check · build · check-sync · مصفوفة الـAPI. ممنوع: commit efaa692 · أوزان المحرك · العتبات · أرقام الإنتاج · بيانات سوق · /api/admin/* · users.json · الباك octa-prices.",
   "note": "audit files persisted in repo (audit/) — restore with: bash audit/restore.sh",
   "final_report": "audit/reports/FINAL-2026-12-18.md",
-  "last_audit_commit": "a4ba640",
+  "last_audit_commit": "633c2df",
   "round_in_progress": false
 }
