@@ -16,7 +16,7 @@
   "final_report": [
     "audit/reports/FINAL-2026-12-18.md"
   ],
-  "last_audit_commit": "8188348",
+  "last_audit_commit": "d84cf65",
   "round_in_progress": false,
   "registry_host_path": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/octa/audit/agent-registry.json",
   "registry_status": [
@@ -26,6 +26,6 @@
     "audit/reports/2026-12-20.md"
   ],
   "round_note": [
-    "جولة ٤٦ خلصت — مفيش بند جديد ومفيش إصلاح ولا نشر · اتأكد إن الموقع سليم على الأربعة (prod سريع/٣G/موبايل + preview) · F-088 لسه blocked على المضيف"
+    "جولة ٤٦ خلصت — مفيش بند جديد ومفيش إصلاح ولا نشر · commit السجل d84cf65 · F-088 لسه blocked على المضيف"
   ]
 }
