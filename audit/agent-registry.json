@@ -9,7 +9,7 @@
       "task": "مراجعة وإصلاح أخطاء تقنية وواجهة على octashares.com والمعاينة",
       "window": "2026-12-14..2026-12-18",
       "rounds": 44,
-      "last_run": "2026-12-20T05:10:51",
+      "last_run": "2026-12-20T05:12:55",
       "open_items": 0,
       "ledger_items": 98,
       "final_report": "audit/reports/FINAL-2026-12-18.md",
@@ -23,7 +23,7 @@
         "حذف الكرون بالمعرّف 473833588502771 (أداة cron_delete غير متاحة من جوه الساندوكس — محتاج وصول للمنصة)"
       ],
       "registry_host_path": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/octa/audit/agent-registry.json",
-      "last_audit_commit": "(جولة ٤٤)"
+      "last_audit_commit": "bf6fa54"
     }
   ]
 }

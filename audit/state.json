@@ -1,7 +1,7 @@
 {
   "day": 5,
   "runs": 44,
-  "last_run": "2026-12-20T05:11:31",
+  "last_run": "2026-12-20T05:12:55",
   "cron_task_id": "473833588502771",
   "window": "2026-12-14..2026-12-18",
   "last_commit": "e18b767",
@@ -10,7 +10,7 @@
   "next_step": "النافذة اتقفلت رسميًا (٤٤ جولة · ٩٨ بند · open ٠ · ٨٣ fixed · ٥ verified · ٧ skipped · ٣ blocked). جولة ٤٤: تحقق نهائي بعد تصفير الساندوكس (بوتستراب + استرجاع السجل بـ audit/restore.sh) + إصلاح F-097 (ترويسة LEDGER.md كانت بتقول ٩٤ بند وfixed ٧٩ وجولة ٤٢ بينما الجسم ٩٦ و٨١ وجولة ٤٣ ⇒ اتصلحت) + F-098 (agent-registry.json كان rounds 42 وledger_items 94 ⇒ بقى ٤٤ و٩٨) + أداة جديدة audit/tools/ledger-counts.py بتعدّ البنود من جسم السجل و--check بيرجّع 1 عند التعارض. الفحص الحي على الأربعة نضيف · app-walk صفر خطأ · measure-poll ٢٢ طلب API على الإنتاج و٢٢ على المعاينة (نفس أرقام F-091) · npm test ٣٦٥/٣٦٥ · build ١٤٥ ملف · مصفوفة الـAPI PROBLEMS [] · check-sync مطابق · سطور robots الحية سليمة. القرار: مفيش إصلاح ولا نشر في كود الموقع. F-088 (حذف الكرون 473833588502771) لسه blocked على المضيف: قياس نهائي في جولة ٤٤ — tool_search صفر نتيجة لكل استعلام (cron · cron_delete · scheduled task management · والـregex catch-all «.» · وكمان استعلام عن أدوات موجودة فعلاً مثل file/read/write/bash ⇒ الفهرس نفسه مش متاح مش مشكلة في الكرون بس) · كتالوج الـconnector ١٧ أداة (email_workbench_credentials ×٢ + matrix ×١٥) والاستعلام بالكلمات cron وschedule وtask ⇒ مصفوفة فاضية · mcode-tools CLI مفيهوش غير auth وconnector وget-asset-url وupload-temp-url · مفيش port مفتوح · مفيش /var/spool/cron · /etc/cron.d فيه e2scrub_all بس ⇒ الكرون بره الساندوكس ومحتاج حد عنده وصول للمنصة. لو جولة جديدة: git pull --ff-only · bash audit/restore.sh · probe prod fast/slow + preview + prod --mobile · measure-poll · app-walk · npm test · node --check · build · check-sync · مصفوفة الـAPI · سطور robots · فحص الصفحات الفرعية · python3 audit/tools/ledger-counts.py --check. ممنوع: commit efaa692 · أوزان المحرك · العتبات · أرقام الإنتاج · بيانات سوق · /api/admin/* · users.json · الباك octa-prices.",
   "note": "audit files persisted in repo (audit/) — restore with: bash audit/restore.sh",
   "final_report": "audit/reports/FINAL-2026-12-18.md",
-  "last_audit_commit": "8788c56",
+  "last_audit_commit": "bf6fa54",
   "round_in_progress": false,
   "registry_host_path": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/octa/audit/agent-registry.json",
   "registry_status": "done (rounds 44) — written on host mount /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/octa/audit/agent-registry.json (same inode as /workspace/octa/audit/agent-registry.json) · rounds 44 · ledger_items 98 · verified from host path",
