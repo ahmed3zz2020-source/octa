@@ -16,7 +16,7 @@
   "final_report": [
     "audit/reports/FINAL-2026-12-18.md"
   ],
-  "last_audit_commit": "commit جولة ٤٨ (الهاش في السجل غير المتتبَّع /workspace/octa-audit/state.json)",
+  "last_audit_commit": "3ca79c5 (جولة ٤٨)",
   "round_in_progress": false,
   "registry_host_path": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/octa/audit/agent-registry.json",
   "registry_status": [

@@ -25,7 +25,7 @@
         "حذف الكرون بالمعرّف 473833588502771 (أداة cron_delete غير متاحة من جوه الساندوكس — محتاج وصول للمنصة · المنصة وقّفت المهمة آلياً بعد ٥٠ تشغيل فبقت paused)"
       ],
       "registry_host_path": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/octa/audit/agent-registry.json",
-      "last_audit_commit": "d84cf65",
+      "last_audit_commit": "3ca79c5",
       "last_round_note": "جولة ٤٨ — تحقق نهائي بعد تصفير الساندوكس · مفيش أخطاء جديدة ولا إصلاح ولا نشر في كود الموقع · F-088 لسه blocked على المضيف"
     }
   ]
