@@ -1,14 +1,14 @@
 {
   "day": 5,
-  "runs": 46,
-  "last_run": "2026-12-20T13:06:02",
+  "runs": 47,
+  "last_run": "2026-12-20T16:05:00+0200",
   "cron_task_id": "473833588502771",
   "window": "2026-12-14..2026-12-18",
   "last_commit": "e18b767",
-  "published": "preview = v=202612190542 · prod = v=202612190542 (commit e18b767) · جولة ٤٦ (تحقق نهائي بعد تصفير الساندوكس: بوتستراب + استرجاع السجل بـ audit/restore.sh · مفيش إصلاح ولا نشر في كود الموقع): prod سريع ٢٠٠ · FCP ٤٨٠ms · ١٫٤٧ ث · ٢٦ طلب · ١٤٦٫٧ ك.ب · prod ٣G ٢٠٠ · FCP ١٦٣٢ms · ٧٫٠٠ ث · ٢٦ طلب · ١٤٩٫١ ك.ب · preview ٢٠٠ · FCP ٥٠٠ms · ١٫٢٦ ث · ٢٤ طلب · ١٤٦٫٥ ك.ب · prod موبايل ٣٩٠ ٢٠٠ · FCP ٣٨٠ms · ١٫٢٧ ث · ٢٦ طلب · ١٤٦٫٨ ك.ب — الأربعة بصفر خطأ console وpageerror و٤٠٠+ وطلب فاشل · app-walk على الإنتاج والمعاينة نضيف ومتطابقين (٤٠ صف · ٢٩٨ سهم · بحث ٢ · فلتر ٤ · عرض المزيد مخفي) · measure-poll: prod ٢٢ طلب API (٣٢٫٢/دقيقة) · preview ٢٢ (٣٢٫٤/دقيقة) · ١٩ خطأ console (٤٠١ المتوقّع) ⇒ نفس أرقام F-091 · npm test ٣٦٥/٣٦٥ · node --check ٥٣ ملف + حارس المحارف ٢/٢ · build ١٤٥ ملف (٧٫٥٥ م.ب) والفرق ١٠٢ سطر ختم كاش بس (اترجع) ⇒ مفيش تغيير في كود الموقع · مصفوفة الـAPI PROBLEMS [] على الإنتاج والمعاينة · check-sync: GitHub = الإنتاج (٦٨ أصل · بصمة v=202612190542 مطابقة) · ١٢ مسار كلهم ٢٠٠ · سطور robots سليمة · اختبار ضغط ٢٠×٢٠ على الإنتاج والمعاينة ⇒ مفيش رجع لخطأ ٥٣٠ (F-099) · صفر محرف صيني حقيقي · data/data_markets.js ٤٠٤ على الإنتاج والمعاينة (حارس النشر build:strict) ⇒ مفيش تسريب · ledger-counts.py --check رجّع 0",
+  "published": "preview = v=202612190542 · prod = v=202612190542 (commit e18b767) · جولة ٤٧ (إصلاح F-100 في سجل الأخطاء فقط: تسرّب محرفين كوريين في audit/LEDGER.md:331 كان بيكسّر npm test على main ٣٦٤/٣٦٥ ⇒ اتصلح ⇒ ٣٦٥/٣٦٥ · لا تغيير في كود الموقع ولا نشر): prod سريع ٢٠٠ · FCP ٣٩٢ms · ١٫١٣ ث · ٢٦ طلب · ١٤٦٫٩ ك.ب · prod ٣G ٢٠٠ · FCP ١٩٥٢ms · ٧٫٣٥ ث · ٢٦ طلب · ١٤٩٫٢ ك.ب · preview ٢٠٠ · FCP ٤٥٦ms · ١٫١٩ ث · ٢٤ طلب · ١٤٦٫٥ ك.ب · prod موبايل ٣٩٠ ٢٠٠ · FCP ٩٧٢ms · ٢٫٠٣ ث · ٢٦ طلب · ١٤٦٫٨ ك.ب — الأربعة بصفر خطأ console وpageerror و٤٠٠+ وطلب فاشل · app-walk على الإنتاج والمعاينة نضيف ومتطابقين (٤٠ صف · ٢٩٨ سهم · بحث صف · فلتر ٥ صفوف · عرض المزيد مخفي) · measure-poll: prod ٢٢ طلب API (٣١٫٥/دقيقة) · preview ٢٢ (٣١٫١/دقيقة) · ١٩ خطأ console (٤٠١ المتوقّع) ⇒ نفس أرقام F-091 · node --check ٥٣ ملف + حارس المحارف ٢/٢ · build ١٤٥ ملف (٧٫٥٥ م.ب) والفرق ختم كاش بس (اترجع) ⇒ مفيش تغيير في كود الموقع · مصفوفة الـAPI PROBLEMS [] على الإنتاج والمعاينة · check-sync: GitHub = الإنتاج (٦٨ أصل · بصمة v=202612190542 مطابقة) · ١٢ مسار كلهم ٢٠٠ · سطور robots سليمة · ledger-counts.py --check رجّع 0",
   "window_closed": true,
   "next_step": [
-    "النافذة اتقفلت رسميًا (٤٦ جولة · ٩٩ بند · open ٠ · ٨٣ fixed · ٥ verified · ٨ skipped · ٣ blocked). جولة ٤٦: تحقق نهائي بعد تصفير الساندوكس (بوتستراب + استرجاع السجل بـ audit/restore.sh) — الفحص الحي على الأربعة نضيف، app-walk نضيف ومتساوي بين الإنتاج والمعاينة، measure-poll بنفس أرقام F-091، ٣٦٥/٣٦٥ في الاختبارات، الـbuild ماتغيّرش في الكود (ختم كاش بس)، check-sync مطابق. القرار: مفيش إصلاح ولا نشر في كود الموقع. F-088 (حذف الكرون 473833588502771) لسه blocked على المضيف: قياس نهائي في جولة ٤٦ — tool_search صفر نتيجة لكل استعلام (cron · cron_delete · scheduled task · والـregex catch-all) ⇒ الفهرس نفسه مش متاح · كتالوج الـconnector ١٧ أداة مفيش فيهم إدارة مهام · mcode-tools CLI مفيهوش غير auth وconnector وget-asset-url وupload-temp-url · مفيش crontab ولا /var/spool/cron · /etc/cron.d فيه e2scrub_all بس · معرّف الكرون موجود كنص في ملفات السجل بتاعنا مش في أي مجدول ⇒ الكرون بره الساندوكس ومحتاج حد عنده وصول للمنصة. لو جولة جديدة: git pull --ff-only · bash audit/restore.sh · npm install · probe prod fast/slow + preview + prod --mobile · app-walk · measure-poll · npm test · node --check · build · check-sync · مصفوفة الـAPI · سطور robots · ledger-counts.py --check. ممنوع: commit efaa692 · أوزان المحرك · العتبات · أرقام الإنتاج · بيانات سوق · /api/admin/* · users.json · الباك octa-prices."
+    "النافذة اتقفلت رسميًا (٤٧ جولة · ١٠٠ بند · open ٠ · ٨٤ fixed · ٥ verified · ٨ skipped · ٣ blocked). جولة ٤٧: اتصلح F-100 (تسرّب محرفين كوريين في سجل الأخطاء كان بيكسّر npm test على main) · مفيش إصلاح ولا نشر في كود الموقع. F-088 (حذف الكرون 473833588502771) لسه blocked على المضيف: tool_search رجّع صفر نتيجة لكل استعلام (cron · cron_delete · scheduled task · والـregex catch-all «.») ⇒ فهرس الأدوات نفسه مش متاح ⇒ الكرون بره الساندوكس ومحتاج حد عنده وصول للمنصة. لو جولة جديدة: git pull --ff-only · bash audit/restore.sh · npm install · probe prod fast/slow + preview + prod --mobile · app-walk · measure-poll · npm test · node --check · build · check-sync · مصفوفة الـAPI · سطور robots · ledger-counts.py --check. ممنوع: commit efaa692 · أوزان المحرك · العتبات · أرقام الإنتاج · بيانات سوق · /api/admin/* · users.json · الباك octa-prices."
   ],
   "note": [
     "audit files persisted in repo (audit/) — restore with: bash audit/restore.sh"
@@ -16,16 +16,16 @@
   "final_report": [
     "audit/reports/FINAL-2026-12-18.md"
   ],
-  "last_audit_commit": "d84cf65",
+  "last_audit_commit": "commit جولة ٤٧ (الهاش في السجل غير المتتبَّع /workspace/octa-audit/state.json)",
   "round_in_progress": false,
   "registry_host_path": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/octa/audit/agent-registry.json",
   "registry_status": [
-    "done (rounds 46) — written on host mount /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/octa/audit/agent-registry.json (same inode as /workspace/octo/audit/agent-registry.json) · rounds 46 · ledger_items 99 · open 0"
+    "done (rounds 47) — written on host mount /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/octa/audit/agent-registry.json (same inode as /workspace/octa/audit/agent-registry.json) · rounds 47 · ledger_items 100 · open 0"
   ],
   "daily_report": [
     "audit/reports/2026-12-20.md"
   ],
   "round_note": [
-    "جولة ٤٦ خلصت — مفيش بند جديد ومفيش إصلاح ولا نشر · commit السجل d84cf65 · F-088 لسه blocked على المضيف"
+    "جولة ٤٧ خلصت (commit جولة ٤٧) — اتصلح F-100 · مفيش إصلاح ولا نشر في كود الموقع · F-088 لسه blocked على المضيف"
   ]
 }
