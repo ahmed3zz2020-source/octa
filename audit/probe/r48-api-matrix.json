@@ -1,0 +1,89 @@
+{
+ "results": [
+  {
+   "label": "prod",
+   "base": "https://octashares.com",
+   "api": {
+    "/api/health": 200,
+    "/api/quotes?market=egypt": 200,
+    "/api/prices": 401,
+    "/api/markets": 401,
+    "/api/rank": 401,
+    "/api/intelligence": 401,
+    "/api/technical/<CODE>": 401,
+    "/api/engines": 401,
+    "/api/gold": 401,
+    "/api/gold/signal": 401,
+    "/api/strategies": 401,
+    "/api/movers": 401,
+    "/api/news": 401,
+    "/api/alerts/state": 401
+   },
+   "pages": {
+    "/": 200,
+    "/market.html": 200,
+    "/gate.html": 200,
+    "/reset.html": 200,
+    "/admin/": 200,
+    "/chart": 200,
+    "/tools": 200
+   },
+   "protected": {
+    "/admin/users.json": 404,
+    "/admin/data.json": 404,
+    "/mgmt/": 404,
+    "/docs/": 404,
+    "/private-docs/": 404,
+    "/content/": 404,
+    "/data/data_markets.js": 404,
+    "/data/opp_snapshot.json": 404,
+    "/data/alpha_snapshot.json": 404,
+    "/data_full.json": 404,
+    "/users.json": 404
+   }
+  },
+  {
+   "label": "preview",
+   "base": "https://octa-preview.ahmed3zz2020.workers.dev",
+   "api": {
+    "/api/health": 200,
+    "/api/quotes?market=egypt": 200,
+    "/api/prices": 401,
+    "/api/markets": 401,
+    "/api/rank": 401,
+    "/api/intelligence": 401,
+    "/api/technical/<CODE>": 401,
+    "/api/engines": 401,
+    "/api/gold": 401,
+    "/api/gold/signal": 401,
+    "/api/strategies": 401,
+    "/api/movers": 401,
+    "/api/news": 401,
+    "/api/alerts/state": 401
+   },
+   "pages": {
+    "/": 200,
+    "/market.html": 200,
+    "/gate.html": 200,
+    "/reset.html": 200,
+    "/admin/": 200,
+    "/chart": 200,
+    "/tools": 200
+   },
+   "protected": {
+    "/admin/users.json": 404,
+    "/admin/data.json": 404,
+    "/mgmt/": 404,
+    "/docs/": 404,
+    "/private-docs/": 404,
+    "/content/": 404,
+    "/data/data_markets.js": 404,
+    "/data/opp_snapshot.json": 404,
+    "/data/alpha_snapshot.json": 404,
+    "/data_full.json": 404,
+    "/users.json": 404
+   }
+  }
+ ],
+ "raw_tail": "PROBLEMS: []"
+}

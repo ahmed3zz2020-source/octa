@@ -1,14 +1,14 @@
 {
   "day": 5,
-  "runs": 47,
-  "last_run": "2026-12-20T16:05:00+0200",
+  "runs": 48,
+  "last_run": "2026-12-20T19:06:26+0200",
   "cron_task_id": "473833588502771",
   "window": "2026-12-14..2026-12-18",
   "last_commit": "e18b767",
-  "published": "preview = v=202612190542 · prod = v=202612190542 (commit e18b767) · جولة ٤٧ (إصلاح F-100 في سجل الأخطاء فقط: تسرّب محرفين كوريين في audit/LEDGER.md:331 كان بيكسّر npm test على main ٣٦٤/٣٦٥ ⇒ اتصلح ⇒ ٣٦٥/٣٦٥ · لا تغيير في كود الموقع ولا نشر): prod سريع ٢٠٠ · FCP ٣٩٢ms · ١٫١٣ ث · ٢٦ طلب · ١٤٦٫٩ ك.ب · prod ٣G ٢٠٠ · FCP ١٩٥٢ms · ٧٫٣٥ ث · ٢٦ طلب · ١٤٩٫٢ ك.ب · preview ٢٠٠ · FCP ٤٥٦ms · ١٫١٩ ث · ٢٤ طلب · ١٤٦٫٥ ك.ب · prod موبايل ٣٩٠ ٢٠٠ · FCP ٩٧٢ms · ٢٫٠٣ ث · ٢٦ طلب · ١٤٦٫٨ ك.ب — الأربعة بصفر خطأ console وpageerror و٤٠٠+ وطلب فاشل · app-walk على الإنتاج والمعاينة نضيف ومتطابقين (٤٠ صف · ٢٩٨ سهم · بحث صف · فلتر ٥ صفوف · عرض المزيد مخفي) · measure-poll: prod ٢٢ طلب API (٣١٫٥/دقيقة) · preview ٢٢ (٣١٫١/دقيقة) · ١٩ خطأ console (٤٠١ المتوقّع) ⇒ نفس أرقام F-091 · node --check ٥٣ ملف + حارس المحارف ٢/٢ · build ١٤٥ ملف (٧٫٥٥ م.ب) والفرق ختم كاش بس (اترجع) ⇒ مفيش تغيير في كود الموقع · مصفوفة الـAPI PROBLEMS [] على الإنتاج والمعاينة · check-sync: GitHub = الإنتاج (٦٨ أصل · بصمة v=202612190542 مطابقة) · ١٢ مسار كلهم ٢٠٠ · سطور robots سليمة · ledger-counts.py --check رجّع 0",
+  "published": "preview = v=202612190542 · prod = v=202612190542 (commit e18b767) · جولة ٤٨ (تحقق نهائي بعد تصفير الساندوكس: مفيش إصلاح ولا نشر في كود الموقع — الفرق بعد الـbuild ٢٢٦ سطر أرقام ختم الكاش بس واترجع): prod سريع ٢٠٠ · FCP ٤٧٢ms · ١٫٢٣ ث · ٢٦ طلب · ١٤٦٫٨ ك.ب · prod ٣G ٢٠٠ · FCP ١٧٦٠ms · ٧٫٢٢ ث · ٢٦ طلب · ١٤٩٫٣ ك.ب · prod موبايل ٣٩٠ ٢٠٠ · FCP ٣٩٦ms · ١٫١٥ ث · ٢٦ طلب · ١٤٦٫٩ ك.ب · preview ٢٠٠ · FCP ٥٠٨ms · ١٫٢٩ ث · ٢٤ طلب · ١٤٦٫٥ ك.ب — الأربعة بصفر خطأ console وpageerror و٤٠٠+ وطلب فاشل · app-walk على الإنتاج والمعاينة نضيف ومتطابقين (٤٠ صف · ٢٩٨ سهم · تبويب الكل ٤٠ · صاعد ٤٠ · هابط ٣٩ · بحث صف · فلتر ٥ صفوف · عرض المزيد مخفي) · measure-poll: prod ٢٢ طلب API (٣٢٫٢/دقيقة · ١١١ طلب · ٨٥×٢٠٠ · ٧×٤٠١) · preview ٢٢ (٣٢٫٢/دقيقة · ١٠٩ · ٨٤×٢٠٠ · ٧×٤٠١) · ١٩ خطأ console (٤٠١ المتوقّع) و صفر pageerror ⇒ نفس أرقام F-091 · node --check ٥٣ ملف + حارس المحارف ٢/٢ + npm test ٣٦٥/٣٦٥ · build ١٤٥ ملف (٧٫٥٥ م.ب) وحارس النشر نظيف (٢٢ فحص) ⇒ مفيش تغيير في كود الموقع · مصفوفة الـAPI PROBLEMS [] على الإنتاج والمعاينة (المسارات المحمية كلها ٤٠٤) · check-sync: GitHub = الإنتاج (٦٨ أصل · بصمة v=202612190542 مطابقة) · ١٣ مسار على الإنتاج كلهم ٢٠٠ · سطور robots سليمة · data/data_markets.js ٤٠٤ على الإنتاج والمعاينة · ضغط ٢٠×٢٠ على الاتنين كلهم ٢٠٠ · ledger-counts.py --check رجّع ٠",
   "window_closed": true,
   "next_step": [
-    "النافذة اتقفلت رسميًا (٤٧ جولة · ١٠٠ بند · open ٠ · ٨٤ fixed · ٥ verified · ٨ skipped · ٣ blocked). جولة ٤٧: اتصلح F-100 (تسرّب محرفين كوريين في سجل الأخطاء كان بيكسّر npm test على main) · مفيش إصلاح ولا نشر في كود الموقع. F-088 (حذف الكرون 473833588502771) لسه blocked على المضيف: tool_search رجّع صفر نتيجة لكل استعلام (cron · cron_delete · scheduled task · والـregex catch-all «.») ⇒ فهرس الأدوات نفسه مش متاح ⇒ الكرون بره الساندوكس ومحتاج حد عنده وصول للمنصة. لو جولة جديدة: git pull --ff-only · bash audit/restore.sh · npm install · probe prod fast/slow + preview + prod --mobile · app-walk · measure-poll · npm test · node --check · build · check-sync · مصفوفة الـAPI · سطور robots · ledger-counts.py --check. ممنوع: commit efaa692 · أوزان المحرك · العتبات · أرقام الإنتاج · بيانات سوق · /api/admin/* · users.json · الباك octa-prices."
+    "النافذة اتقفلت رسميًا (٤٨ جولة · ١٠٠ بند · open ٠ · ٨٤ fixed · ٥ verified · ٨ skipped · ٣ blocked). جولة ٤٨: تحقق نهائي بعد تصفير الساندوكس — مفيش أخطاء جديدة ولا إصلاح ولا نشر في كود الموقع. F-088 (حذف الكرون 473833588502771) لسه blocked على المضيف: tool_search رجّع صفر نتيجة لكل استعلام (cron_delete · scheduled task · والـregex catch-all «.») ⇒ فهرس الأدوات نفسه مش متاح ⇒ الكرون بره الساندوكس ومحتاج حد عنده وصول للمنصة. note: المنصة وقّفت المهمة المجدولة آلياً بعد ٥٠ تشغيل فبقت paused. لو جولة جديدة: git pull --ff-only · bash audit/restore.sh · npm ci · probe prod fast/slow + preview + prod --mobile · app-walk · measure-poll · npm test · node --check · build · check-sync · مصفوفة الـAPI · سطور robots · ledger-counts.py --check. ممنوع: commit efaa692 · أوزان المحرك · العتبات · أرقام الإنتاج · بيانات سوق · /api/admin/* · users.json · الباك octa-prices."
   ],
   "note": [
     "audit files persisted in repo (audit/) — restore with: bash audit/restore.sh"
@@ -16,16 +16,16 @@
   "final_report": [
     "audit/reports/FINAL-2026-12-18.md"
   ],
-  "last_audit_commit": "commit جولة ٤٧ (الهاش في السجل غير المتتبَّع /workspace/octa-audit/state.json)",
+  "last_audit_commit": "commit جولة ٤٨ (الهاش في السجل غير المتتبَّع /workspace/octa-audit/state.json)",
   "round_in_progress": false,
   "registry_host_path": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/octa/audit/agent-registry.json",
   "registry_status": [
-    "done (rounds 47) — written on host mount /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/octa/audit/agent-registry.json (same inode as /workspace/octa/audit/agent-registry.json) · rounds 47 · ledger_items 100 · open 0"
+    "done (rounds 48) — written on host mount /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/octa/audit/agent-registry.json (same inode as /workspace/octa/audit/agent-registry.json) · rounds 48 · ledger_items 100 · open 0"
   ],
   "daily_report": [
     "audit/reports/2026-12-20.md"
   ],
   "round_note": [
-    "جولة ٤٧ خلصت (commit جولة ٤٧) — اتصلح F-100 · مفيش إصلاح ولا نشر في كود الموقع · F-088 لسه blocked على المضيف"
+    "جولة ٤٨ خلصت — تحقق نهائي بعد تصفير الساندوكس · مفيش أخطاء جديدة ولا إصلاح ولا نشر في كود الموقع · F-088 لسه blocked على المضيف"
   ]
 }

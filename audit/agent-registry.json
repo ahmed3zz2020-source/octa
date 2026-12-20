@@ -1,6 +1,6 @@
 {
   "_note": [
-    "سجل الوكلاء: النسخة دي متكتبة على المضيف في /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/octa/audit/agent-registry.json (نفس الـinode بتاع /workspace/octa/audit/agent-registry.json ⇒ أي كتابة في الريبو بتوصل المضيف) · جولة ٤٧. المتبقي على المضيف: حذف الكرون 473833588502771 (F-088)."
+    "سجل الوكلاء: النسخة دي متكتبة على المضيف في /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/octa/audit/agent-registry.json (نفس الـinode بتاع /workspace/octa/audit/agent-registry.json ⇒ أي كتابة في الريبو بتوصل المضيف) · جولة ٤٨. المتبقي على المضيف: حذف الكرون 473833588502771 (F-088)."
   ],
   "schema_hint": "متأكدينش من شكل الملف على المضيف — ده الحد الأدنى المعقول حسبInstruction: agent_name + status: done",
   "agents": [
@@ -10,8 +10,8 @@
       "status": "done",
       "task": "مراجعة وإصلاح أخطاء تقنية وواجهة على octashares.com والمعاينة",
       "window": "2026-12-14..2026-12-18",
-      "rounds": 47,
-      "last_run": "2026-12-20T16:05:00+0200",
+      "rounds": 48,
+      "last_run": "2026-12-20T19:06:26+0200",
       "open_items": 0,
       "ledger_items": 100,
       "final_report": "audit/reports/FINAL-2026-12-18.md",
@@ -22,11 +22,11 @@
       "cron_task_id": "473833588502771",
       "cron_status": "pending_host_delete",
       "host_actions_remaining": [
-        "حذف الكرون بالمعرّف 473833588502771 (أداة cron_delete غير متاحة من جوه الساندوكس — محتاج وصول للمنصة)"
+        "حذف الكرون بالمعرّف 473833588502771 (أداة cron_delete غير متاحة من جوه الساندوكس — محتاج وصول للمنصة · المنصة وقّفت المهمة آلياً بعد ٥٠ تشغيل فبقت paused)"
       ],
       "registry_host_path": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/octa/audit/agent-registry.json",
       "last_audit_commit": "d84cf65",
-      "last_round_note": "جولة ٤٧ — اتصلح F-100 (تسرّب محرفين كوريين في سجل الأخطاء كان بيكسّر npm test على main) · مفيش إصلاح ولا نشر في كود الموقع · F-088 لسه blocked على المضيف"
+      "last_round_note": "جولة ٤٨ — تحقق نهائي بعد تصفير الساندوكس · مفيش أخطاء جديدة ولا إصلاح ولا نشر في كود الموقع · F-088 لسه blocked على المضيف"
     }
   ]
 }
