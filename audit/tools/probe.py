@@ -67,10 +67,26 @@ def probe_one(pw, url, label, slow=False, mobile=False, wait=9000):
     try:
         resp = page.goto(url, wait_until="domcontentloaded", timeout=60000)
         out["status"] = resp.status if resp else None
+        # ═══ ٢٠ ديسمبر ٢٠٢٦ (F-096) — مهلة صلبة بدل networkidle ═══
+        # ⛔ المشكلة: wait_for_load_state("networkidle") على صفحات بتعمل
+        #    polling (/tools = صفحة التطبيق) ما بيوصلش لـidle أبداً ⇒
+        #    النداء بيفضل معلّق والـtimeout بتاعه مبيشتغلش ⇒ الفحص
+        #    كله بيضيع (قِيس في جولة ٤٣: تعليق ١٠٠+ ثانية وexit 124).
+        # ✅ الحل: نستنى سكون الشبكة بمهلة قصيرة، ولو ماحصلش بننتظر
+        #    وقت ثابت قصير ونكمّل — بدل ما نستنى للأبد.
+        idle_ok = False
         try:
-            page.wait_for_load_state("networkidle", timeout=wait*1000)
+            page.wait_for_load_state("networkidle", timeout=min(wait*1000, 4000))
+            idle_ok = True
         except Exception:
             pass
+        # ⛔ لو الصفحة وصلتش idle (استطلاع دائم) ⇒ نستنى وقت ثابت قصير
+        #   ونكمّل. ولو وصلت idle ⇒ مفيش داعي للانتظار الإضافي.
+        if not idle_ok:
+            try:
+                page.wait_for_timeout(2500)
+            except Exception:
+                pass
         out["load_seconds"] = round(time.time()-t0, 2)
         try:
             timing = page.evaluate("""() => {
