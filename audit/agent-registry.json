@@ -1,5 +1,5 @@
 {
-  "_note": "سجل الوكلاء: النسخة دي متكتبة على المضيف في /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/octa/audit/agent-registry.json (نفس الـinode بتاع /workspace/octo/audit/agent-registry.json ⇒ أي كتابة في الريبو بتوصل المضيف) · جولة ٤٤. المتبقي على المضيف: حذف الكرون 473833588502771 (F-088).",
+  "_note": "سجل الوكلاء: النسخة دي متكتبة على المضيف في /run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/octa/audit/agent-registry.json (نفس الـinode بتاع /workspace/octa/audit/agent-registry.json ⇒ أي كتابة في الريبو بتوصل المضيف) · جولة ٤٥. المتبقي على المضيف: حذف الكرون 473833588502771 (F-088).",
   "schema_hint": "متأكدينش من شكل الملف على المضيف — ده الحد الأدنى المعقول حسبInstruction: agent_name + status: done",
   "agents": [
     {
@@ -8,10 +8,10 @@
       "status": "done",
       "task": "مراجعة وإصلاح أخطاء تقنية وواجهة على octashares.com والمعاينة",
       "window": "2026-12-14..2026-12-18",
-      "rounds": 44,
-      "last_run": "2026-12-20T05:12:55",
+      "rounds": 45,
+      "last_run": "2026-12-20T10:08:24",
       "open_items": 0,
-      "ledger_items": 98,
+      "ledger_items": 99,
       "final_report": "audit/reports/FINAL-2026-12-18.md",
       "daily_report": "audit/reports/2026-12-20.md",
       "prod_build": "v=202612190542",
