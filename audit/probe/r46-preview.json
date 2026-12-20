@@ -1,0 +1,124 @@
+{
+ "label": "preview",
+ "url": "https://octa-preview.ahmed3zz2020.workers.dev",
+ "slow": false,
+ "mobile": false,
+ "console_errors": [],
+ "console_warnings": [],
+ "pageerrors": [],
+ "http_ge_400": [],
+ "failed_requests": [],
+ "slowest": [
+  {
+   "url": "https://octa-preview.ahmed3zz2020.workers.dev/api/quotes?market=egypt",
+   "ms": 178
+  },
+  {
+   "url": "https://octa-preview.ahmed3zz2020.workers.dev/assets/js/octa-sectors.js?v=202612190542",
+   "ms": 141
+  },
+  {
+   "url": "https://octa-preview.ahmed3zz2020.workers.dev/assets/js/octa-egx-names.js?v=202612190542",
+   "ms": 140
+  },
+  {
+   "url": "https://octa-preview.ahmed3zz2020.workers.dev/assets/js/octa-public-market.js?v=202612190542",
+   "ms": 140
+  },
+  {
+   "url": "https://octa-preview.ahmed3zz2020.workers.dev/assets/js/octa-mk-scan.js?v=202612190542",
+   "ms": 139
+  },
+  {
+   "url": "https://octa-preview.ahmed3zz2020.workers.dev/assets/js/octa-movers.js?v=202612190542",
+   "ms": 139
+  },
+  {
+   "url": "https://scanner.tradingview.com/egypt/scan",
+   "ms": 139
+  },
+  {
+   "url": "https://octa-preview.ahmed3zz2020.workers.dev/assets/fonts/tajawal-400-lat.woff2?v=202612190542",
+   "ms": 114
+  },
+  {
+   "url": "https://octa-preview.ahmed3zz2020.workers.dev/assets/fonts/tajawal-700-ar.woff2?v=202612190542",
+   "ms": 113
+  },
+  {
+   "url": "https://octa-preview.ahmed3zz2020.workers.dev/assets/fonts/tajawal-800-ar.woff2?v=202612190542",
+   "ms": 112
+  },
+  {
+   "url": "https://octa-preview.ahmed3zz2020.workers.dev/assets/fonts/tajawal-900-lat.woff2?v=202612190542",
+   "ms": 110
+  },
+  {
+   "url": "https://octa-preview.ahmed3zz2020.workers.dev/assets/fonts/tajawal-700-lat.woff2?v=202612190542",
+   "ms": 106
+  },
+  {
+   "url": "https://octa-preview.ahmed3zz2020.workers.dev/assets/fonts/tajawal-800-lat.woff2?v=202612190542",
+   "ms": 94
+  },
+  {
+   "url": "https://octa-preview.ahmed3zz2020.workers.dev/assets/fonts/tajawal-400-ar.woff2?v=202612190542",
+   "ms": 91
+  },
+  {
+   "url": "https://octa-preview.ahmed3zz2020.workers.dev/assets/fonts/tajawal-900-ar.woff2?v=202612190542",
+   "ms": 90
+  },
+  {
+   "url": "https://octa-preview.ahmed3zz2020.workers.dev/assets/css-movers.css?v=202612190542",
+   "ms": 86
+  },
+  {
+   "url": "https://octa-preview.ahmed3zz2020.workers.dev/assets/octa-public-base.css?v=202612190542",
+   "ms": 85
+  },
+  {
+   "url": "https://octa-preview.ahmed3zz2020.workers.dev/assets/css-public-market.css?v=202612190542",
+   "ms": 75
+  },
+  {
+   "url": "https://octa-preview.ahmed3zz2020.workers.dev/assets/octa-tokens.css?v=202612190542",
+   "ms": 74
+  },
+  {
+   "url": "https://octa-preview.ahmed3zz2020.workers.dev/assets/octa-logo.png",
+   "ms": 73
+  },
+  {
+   "url": "https://octa-preview.ahmed3zz2020.workers.dev/assets/octa-fonts.css?v=202612190542",
+   "ms": 65
+  },
+  {
+   "url": "https://octa-preview.ahmed3zz2020.workers.dev/data/market_names.js",
+   "ms": 32
+  },
+  {
+   "url": "https://octa-preview.ahmed3zz2020.workers.dev/assets/octa-logo.png",
+   "ms": 14
+  }
+ ],
+ "status": 200,
+ "load_seconds": 1.26,
+ "fcp": 500,
+ "domContentLoaded": 397,
+ "load": 598,
+ "requests": 24,
+ "dom": {
+  "hScroll": false,
+  "hOver": 0,
+  "dupIds": [],
+  "spinners": [],
+  "smallTargets": [],
+  "noAlt": 0,
+  "title": "OCTA — فلتر البورصة: أسعار لحظية لمصر والسعودية والإمارات وأمريكا"
+ },
+ "total_requests": 24,
+ "transfer_kb": 146.5,
+ "screenshot": "/workspace/octa-audit/shots/preview.png",
+ "mode": "fast"
+}
