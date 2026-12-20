@@ -23,7 +23,7 @@
         "حذف الكرون بالمعرّف 473833588502771 (أداة cron_delete غير متاحة من جوه الساندوكس — محتاج وصول للمنصة)"
       ],
       "registry_host_path": "/run/csi/mount-root/nas/eab0d61a99b6696edb3d2aff87b585e8/octa/audit/agent-registry.json",
-      "last_audit_commit": "bf6fa54"
+      "last_audit_commit": "8188348"
     }
   ]
 }
